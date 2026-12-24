@@ -57,12 +57,18 @@ header .whatsapp{flex-direction:column;gap:0;border-radius:16px;padding:8px 17px
 <main><div class="team">Te atiende el equipo de Surtidora de Aves JL</div><p>Precios en pesos colombianos. El envío se cotiza por WhatsApp.</p><label>¿Cómo quieres tu pedido?<select id="service"><option>A domicilio</option><option>Recoger en el restaurante</option><option>En mesa</option></select></label><input id="search" type="search" aria-label="Buscar en la carta" placeholder="Buscar un plato o bebida">
 <nav id="filters"></nav><div id="items"></div>
 <footer><b>Domicilios · <a href="https://wa.me/573215611353?text=%C2%A1Hola%2C%20equipo%20de%20Surtidora%20de%20Aves%20JL!%20Vi%20la%20carta%20y%20quisiera%20hacer%20una%20consulta.">WhatsApp 321 561 1353 ↗</a></b><p>Te atiende el equipo de Surtidora de Aves JL</p><p>Barrio Boyacá, Duitama</p>
-<details><summary>Privacidad del pedido</summary><p>Surtidora de Aves JL mantiene tu selección en esta pantalla. Al continuar, se comparte el texto del pedido con WhatsApp para preparar el mensaje. Solo lo recibimos cuando lo envías. Indica tu dirección directamente en el chat. Para consultas sobre tus datos, <a href="tel:+573215611353">llama al restaurante</a>.</p></details></footer>
+<details><summary>Privacidad del pedido</summary><p>Surtidora de Aves JL mantiene tu selección en esta pantalla. Al continuar, se comparte el texto del pedido con WhatsApp para preparar el mensaje. Solo lo recibimos cuando lo envías. Para domicilios, el mensaje incluye la dirección y el celular que escribas. Puedes borrar estos datos con «Vaciar pedido». Para consultas sobre tus datos, <a href="tel:+573215611353">llama al restaurante</a>.</p></details></footer>
 <div class="dock"><button id="review" disabled aria-live="polite">Agrega un producto para empezar</button></div></main>
 <dialog id="cart"><div class="row"><h2>Tu pedido</h2><button class="light" id="edit">Editar</button></div><ul id="list"></ul><p id="sum" aria-live="polite"></p>
 <label>Entrega<select id="mode"><option>A domicilio</option><option>Recoger en el restaurante</option><option>En mesa</option></select></label>
 <label>Notas de cocina (opcional)<textarea maxlength="200" id="notes" placeholder="Ej. Salsa aparte"></textarea></label>
-<p id="help"></p><a class="send" id="send">Continuar en WhatsApp ↗</a><p>Te atiende el equipo de Surtidora de Aves JL. Revisa tu pedido y pulsa Enviar en WhatsApp. Espera nuestra confirmación.</p><button class="light" id="reset">Vaciar pedido</button></dialog>
+<div id="delivery">
+<label for="address">Dirección de entrega del pedido</label>
+<input type="text" id="address" autocomplete="street-address" maxlength="180" placeholder="Calle, número, barrio y apartamento">
+<label for="phone">Número de celular</label>
+<input type="tel" inputmode="tel" id="phone" autocomplete="tel" maxlength="24" placeholder="Ej. 300 123 4567">
+</div>
+<p id="help"></p><button class="send" id="send" type="button">Continuar en WhatsApp ↗</button><p>Te atiende el equipo de Surtidora de Aves JL. Revisa tu pedido y pulsa Enviar en WhatsApp. Espera nuestra confirmación.</p><button class="light" id="reset">Vaciar pedido</button></dialog>
 <script>
 const groups=[
 ['Pollo asado','Incluye papa y arepa.',[
@@ -113,7 +119,7 @@ function render(){
 }
 function change(i,n){
  qty[i]=Math.min(99,Math.max(0,qty[i]+n));render();
- if($('cart').open){if(total())prepare();else $('cart').close()}
+ if($('cart').open){if(total())prepare();else $('reset').onclick()}
 }
 function prepare(){
  const lines=[];let html='';
@@ -127,17 +133,30 @@ function prepare(){
  const home=$('mode').selectedIndex===0;
  const label=(home?'Subtotal sin envío':'Total')+' · '+money(total());
  $('sum').textContent=label;
- $('help').textContent=home?'El envío se confirma por WhatsApp. Comparte tu dirección en el chat.':$('mode').selectedIndex===1?'Confirma la hora de recogida por WhatsApp.':'Indica tu mesa en las notas.';
- const message=['¡Hola, equipo de Surtidora de Aves JL! Quisiera pedir:',$('mode').value,...lines,label,$('notes').value.trim()?'Notas: '+$('notes').value.trim():'',home?'¿Me confirman disponibilidad, tiempo y total con envío?':'¿Me confirman disponibilidad y tiempo?'].filter(Boolean).join('\n');
- $('send').href='https://wa.me/573215611353?text='+encodeURIComponent(message);
+ $('delivery').hidden=!home;
+ for(const field of [$('address'),$('phone')]){
+  field.disabled=!home;field.required=home;field.setCustomValidity('');
+ }
+ $('help').textContent=home?'Al continuar, tu dirección y celular se incluirán en el mensaje de WhatsApp. Te confirmaremos el costo del envío.':$('mode').selectedIndex===1?'Confirma la hora de recogida por WhatsApp.':'Indica tu mesa en las notas.';
+ $('send').onclick=()=>{
+ const address=$('address').value.trim(),phone=$('phone').value.trim();
+ if(home){
+  const digits=phone.replace(/[ ()-]/g,'');
+  $('address').setCustomValidity(address?'':'Escribe la dirección de entrega del pedido.');
+  $('phone').setCustomValidity(/^(?:3[0-9]{9}|(?:[+]?57)3[0-9]{9}|[+](?!57)[1-9][0-9]{6,14})$/.test(digits)?'':'Escribe los 10 dígitos del celular colombiano o un número internacional con + y código de país.');
+  if(!$('address').reportValidity()||!$('phone').reportValidity())return;
+ }
+ const message=['¡Hola, equipo de Surtidora de Aves JL! Quisiera pedir:',$('mode').value,...lines,label,$('notes').value.trim()?'Notas: '+$('notes').value.trim():'',home?'Dirección de entrega del pedido: '+address:'',home?'Número de celular: '+phone:'',home?'¿Me confirman disponibilidad, tiempo y total con envío?':'¿Me confirman disponibilidad y tiempo?'].filter(Boolean).join('\n');
+ window.location.href='https://wa.me/573215611353?text='+encodeURIComponent(message);
+ };
 }
 $('search').oninput=()=>{category=-1;render()};
 $('review').onclick=()=>{prepare();$('cart').showModal();$('cart').scrollTop=0};
 $('mode').onchange=()=>{$('service').selectedIndex=$('mode').selectedIndex;render();prepare()};
 $('service').onchange=()=>{$('mode').selectedIndex=$('service').selectedIndex;render()};
-$('notes').oninput=prepare;
+for(const field of [$('address'),$('phone')])field.oninput=()=>field.setCustomValidity('');
 $('edit').onclick=()=>$('cart').close();
-$('reset').onclick=()=>{qty.fill(0);$('notes').value='';choose(-1);$('cart').close()};
+$('reset').onclick=()=>{qty.fill(0);$('notes').value=$('address').value=$('phone').value='';choose(-1);$('cart').close()};
 $('mode').selectedIndex=$('service').selectedIndex;
 render();
 </script></body></html>
