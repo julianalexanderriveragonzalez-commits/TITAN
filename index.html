@@ -182,6 +182,19 @@ article.mixed{display:block}.mixpick{display:flex;align-items:center;gap:12px}.m
 @keyframes saludoJL{50%{transform:rotate(19deg)}}
 @keyframes asienteJL{35%{transform:rotate(-6deg)}70%{transform:rotate(3deg)}}
 @keyframes parpadeoJL{0%,77%,87%,100%{transform:scaleY(1)}82%{transform:scaleY(.08)}}
+
+.holaJL .jlBtns{display:flex;flex-wrap:wrap;gap:8px}
+#vozJL{border:1px solid #ab360b;color:#82140b;background:#fffdf4;display:flex;gap:7px;align-items:center;justify-content:center}
+#vozJL[hidden]{display:none}
+#vozJL span{margin:0}
+#vozJL:focus-visible{outline:3px solid #623312;outline-offset:2px}
+#vozInfo:empty{display:none}
+@media(max-width:540px){.holaJL .jlBtns button{width:100%}.holaJL .jlBtns{gap:5px}}
+@media(prefers-reduced-motion:no-preference){
+.holaJL.hablando .picoJL{transform-origin:110px 93px;animation:picoJL .46s linear infinite}
+.holaJL.hablando .alaJL{animation:saludoJL .6s ease-in-out 2}
+@keyframes picoJL{0%,42%,100%{transform:scaleY(.25)}22%,80%{transform:scaleY(1)}60%{transform:scaleY(.62)}}
+}
 </style><script type="text/javascript">
 (()=>{const month=new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:'America/Bogota'});
 function season(){document.documentElement.classList.toggle('dic',month.format(new Date())==='12')}
@@ -217,16 +230,19 @@ season();window.addEventListener('pageshow',season);document.addEventListener('v
 <g fill="white"><circle cx="92" cy="74" r="2.5"/><circle cx="130" cy="73" r="2.5"/></g>
 </g>
 <g fill="#ff8545" stroke="none"><ellipse cx="75" cy="92" rx="10" ry="5"/><ellipse cx="139" cy="90" rx="8" ry="5"/></g>
-<path fill="#7f241a" d="M96 92Q109 124 126 92Z"/>
+<g class="picoJL"><path fill="#7f241a" d="M96 92Q109 124 126 92Z"/>
 <path fill="#ff7560" stroke="none" d="M105 102Q110 96 118 102Q112 110 105 102"/>
-<path fill="#ff8716" d="M94 91Q109 72 128 90Q119 99 94 91Z"/>
+</g><path fill="#ff8716" d="M94 91Q109 72 128 90Q119 99 94 91Z"/>
 <path stroke="#ffe392" stroke-width="2" d="M106 86l6-1"/>
 </g></g>
 <text x="105" y="164" fill="#a30c0b" font-family="system-ui,sans-serif" font-weight="1000" font-size="27" text-anchor="middle">JL</text>
 </svg>
 <div><h2 id="holaTitle">¡Bienvenido, vecinito!</h2>
-<p>Soy el Gallito JL. ¿Qué se te antoja hoy? Descubre nuestro pollo asado, el broaster y mucho más.</p>
+<p>Soy el Gallito JL. ¿Qué se te antoja hoy?</p>
+<div class="jlBtns"><button type="button" id="vozJL" hidden><span aria-hidden="true" id="vozIcon">▶</span><span id="vozLabel">Escuchar saludo</span></button>
 <button id="verCartaJL" type="button">Ver toda la carta <span aria-hidden="true">↓</span></button></div>
+
+<p id="vozInfo" role="status"></p><details><summary>Leer saludo</summary><p id="vozTexto">¡Hola, vecinito! Bienvenido a Surtidora de Aves JL, el punto perfecto del sabor. Hoy tenemos deliciosos platos preparados con mucho cariño para ti y tu familia. ¡Conoce nuestra carta y déjate antojar con nuestro delicioso sabor boyacense!</p></details></div>
 </section>
 
 <section hidden id="statsConsent" style="padding:14px;background:#fff5de;border-radius:14px;margin:0 0 14px">
@@ -658,5 +674,45 @@ addEventListener('hashchange',showVisit);showVisit();
  };
  let saved;try{saved=localStorage.getItem(key)}catch{}
  if(saved==='yes')start();else if(saved!=='no')box.hidden=false
+})();
+</script><script type="text/javascript">
+(()=>{
+ const btn=$('vozJL'),clip=$('saludoJL'),label=$('vozLabel'),info=$('vozInfo'),hero=btn.closest('section');
+ const synth=window.speechSynthesis;
+ let utter=null,active=false;
+ function state(playing,title){
+  active=playing;hero.classList.toggle('hablando',playing);
+  label.textContent=title;$('vozIcon').textContent=playing?'Ⅱ':'▶'
+ }
+ function stop(){
+  if(clip)clip.pause();
+  if(utter){utter=null;synth.cancel();state(false,'Escuchar saludo')}
+ }
+ const fail=()=>{state(false,'Reintentar saludo');info.textContent='No se pudo reproducir el audio. Puedes leer el saludo aquí abajo.'};
+ if(!clip&&(!synth||!window.SpeechSynthesisUtterance)){info.textContent='Puedes leer mi saludo aquí abajo.';return}
+ btn.hidden=false;
+ if(clip){
+  clip.onplaying=()=>state(true,'Pausar saludo');
+  clip.onpause=()=>state(false,clip.ended?'Volver a escuchar':'Seguir escuchando');
+  clip.onended=()=>state(false,'Volver a escuchar');
+  clip.onerror=fail;
+ }
+ btn.onclick=()=>{
+  info.textContent='';
+  if(active){stop();return}
+  if(clip){if(clip.error)clip.load();clip.play().catch(e=>{if(e.name!=='AbortError')fail()});return}
+  const line=new SpeechSynthesisUtterance($('vozTexto').textContent.replace(' JL,',' jota ele,'));
+  const voices=synth.getVoices();
+  const voice=voices.find(v=>/^es[-_]CO/i.test(v.lang))||voices.find(v=>/^es[-_](MX|US|419)/i.test(v.lang))||voices.find(v=>/^es/i.test(v.lang));
+  if(voice)line.voice=voice;
+  line.lang=voice?.lang||'es-CO';line.pitch=1.08;line.rate=1;
+  utter=line;state(true,'Detener saludo');$('vozIcon').textContent='■';
+  line.onend=()=>{if(utter===line){utter=null;state(false,'Volver a escuchar')}};
+  line.onerror=()=>{if(utter===line){utter=null;fail()}};
+  synth.speak(line);
+ };
+ for(const id of ['watch','verCartaJL','review','orderSoup'])$(id).addEventListener('click',stop);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+ window.addEventListener('pagehide',stop);
 })();
 </script></body></html>
