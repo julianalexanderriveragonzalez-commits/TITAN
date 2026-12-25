@@ -114,7 +114,7 @@ const groups=[
 ['Sopas','El precio cambia según elijas mesa o para llevar. El domicilio usa el precio para llevar.',[
 ['Consomé',7000,'',6000],['Menudencias',8500,'',7500],['Mondongo',9500,'Sábados y domingos',8500],['Ajiaco con pollo',17000,'Solo festivos',15000]]],
 ['Comidas rápidas','',[
-['Hamburguesa sencilla',16500],['Hamburguesa mixta',20000],['Perro caliente',12000],['Súper perro',15000],['Chori perro',15000],['Salchipapa',16000],['Choripapa',16000],['Mazorcada',30000]]],
+['Hamburguesa sencilla',16500,'Incluye papas a la francesa'],['Hamburguesa doble',20000,'Incluye papas a la francesa'],['Perro caliente',12000],['Súper perro',15000],['Chori perro',15000],['Salchipapa',16000],['Choripapa',16000],['Mazorcada',30000]]],
 ['Porciones','',[
 ['Ensalada',6000],['Papa salada',6000],['Papa a la francesa',7000],['Yuca frita',7000],['Patacón',6000],['Maduro',7000],['Arepa',6000],['Arroz blanco',4000],['Maduro con queso',8000]]],
 ['Bebidas','',[
@@ -194,7 +194,7 @@ function suggestions(){
  const mains=ordered.filter(p=>pairings[group(p)]);
  if(!mains.length)return [];
  const byDish=mains.map(p=>{
-  if(/^Salchipapa|^Choripapa|^Mazorcada/.test(p.name))return ['Gaseosa 250 cc'];
+  if(/^Hamburguesa |^Salchipapa|^Choripapa|^Mazorcada/.test(p.name))return ['Gaseosa 250 cc'];
   if(p.name.startsWith('Alitas'))return ['Maduro','Gaseosa 350 cc'];
   return pairings[group(p)];
  });
@@ -216,6 +216,7 @@ function suggestions(){
 function renderExtras(){
  const list=suggestions();
  $('extras').hidden=!list.length;
+ $('extrasTitle').textContent=list.length===1&&products[list[0]].name==='Gaseosa 250 cc'?'¿Deseas agregar una gaseosa?':'¿Con qué quieres acompañar tu pedido?';
  for(let k=0;k<3;k++){
   const i=list[k];
   $('rowExtra'+k).hidden=i===undefined;
@@ -248,7 +249,7 @@ function prepare(){
    });
    return;
   }
-  const line=qty[i]+' × '+p.name+' · '+money(qty[i]*unit(p));
+  const line=qty[i]+' × '+p.name+(p.name.startsWith('Hamburguesa ')?' (con papas a la francesa)':'')+' · '+money(qty[i]*unit(p));
   lines.push(line+(p.table&&p.desc?' ('+p.desc+')':''));
   html+='<li class="row"><span>'+line+'</span><button class="light" aria-label="Quitar una unidad de '+p.name+'" onclick="change('+i+',-1)">−</button></li>';
  });
