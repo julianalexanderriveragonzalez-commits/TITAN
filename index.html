@@ -160,6 +160,11 @@ article.mixed{display:block}.mixpick{display:flex;align-items:center;gap:12px}.m
 .dic header .brand{border-radius:8px;box-shadow:0 0 0 2px #ffca4a,0 6px 16px #4b000044}
 @media(max-width:380px){.dic header{gap:9px;padding-inline:7px}.dic header .brand{width:42vw}}
 @media(max-width:335px){.dic header .whatsapp{font-size:12px;padding:7px}.dic header p{font-size:12px}}
+#feeInfo,#breakdown{background:#fff5dc;border:1px solid #ffd281;padding:11px 14px;border-radius:13px;color:#62110b;margin:10px 0 14px}
+#breakdown div{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:3px 0}
+#breakdown #sum{border-top:1px solid #edc681;margin:7px 0 0;padding-top:7px}
+#extraTotal{margin:14px 0;text-align:center}
+.dock button small{font-size:13px;color:inherit;margin:2px 0 0;font-weight:500}
 </style><script type="text/javascript">
 (()=>{const month=new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:'America/Bogota'});
 function season(){document.documentElement.classList.toggle('dic',month.format(new Date())==='12')}
@@ -187,7 +192,7 @@ season();window.addEventListener('pageshow',season);document.addEventListener('v
 <h2 id="ajiacoTitle">Ajiaco con pollo</h2>
 <p>¡Un festivo sabe mejor con un buen ajiaco! Lo servimos con pollo desmenuzado, aguacate y arroz blanco.</p>
 <div class="cost">En mesa <strong id="soupTable">$15.000</strong></div>
-<div class="cost">Para llevar o a domicilio <strong id="soupTake">$17.000</strong></div>
+<div class="cost">Para llevar o a domicilio (sin envío) <strong id="soupTake">$17.000</strong></div>
 <button type="button" id="orderSoup">Agregar ajiaco al pedido</button></div></section>
 <section class="promo" aria-label="Pollo asado de Surtidora de Aves JL">
 <div class="cut"><video id="teaser" muted playsinline loop preload="none" poster="portada.webp" aria-label="Corte del pollo asado y pollos girando en el horno"></video><button type="button" id="motion">▶ Reproducir</button></div>
@@ -195,7 +200,7 @@ season();window.addEventListener('pageshow',season);document.addEventListener('v
 <div class="actions"><button id="seeChicken">Ver porciones ↓</button><button id="watch">▶ Ver video · 0:22</button></div></div>
 </section>
 <dialog id="movie" aria-label="Video del restaurante"><div class="row"><b>Surtidora de Aves JL</b><button class="light" id="closeFilm">Cerrar</button></div><video id="film" controls playsinline preload="none" aria-label="Nuestro horno, pollo asado y restaurante en Duitama. Música sin diálogo."></video></dialog>
-<div class="team">Te atiende el equipo de Surtidora de Aves JL</div><p>Precios en pesos colombianos. El envío se cotiza por WhatsApp.</p><label>¿Cómo quieres tu pedido?<select id="service"><option>A domicilio</option><option>Recoger en el restaurante</option><option>En mesa</option></select></label><details id="visita"><summary>Cómo llegar · Google Maps</summary>
+<div class="team">Te atiende el equipo de Surtidora de Aves JL</div><p>Precios en pesos colombianos. Recoger o comer en mesa no tiene recargo.</p><label>¿Cómo quieres tu pedido?<select id="service"><option>A domicilio</option><option>Recoger en el restaurante</option><option>En mesa</option></select></label><p id="feeInfo"><b>Domicilio en todo Duitama · $5.500</b><br>Se suma una sola vez por pedido. Elige tu barrio al revisar el pedido.</p><details id="visita"><summary>Cómo llegar · Google Maps</summary>
 <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3969.2077556954896!2d-73.0455308!3d5.8263041!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e6a3f9f58b24d33%3A0x290ffc0403ebc767!2sSURTIDORA%20DE%20AVES%20JL!5e0!3m2!1ses!2sco!4v1798158631423!5m2!1ses!2sco" title="Surtidora de Aves JL en Google Maps, Duitama" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
 <div class="local"><h2>Visítanos en Duitama</h2><p>Barrio Boyacá, Duitama</p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Surtidora+de+Aves+JL+Duitama&amp;destination_place_id=ChIJM02yWJ8_ao4RZ8frAwT8Dyk" target="_blank" rel="noopener noreferrer">Cómo llegar ↗</a></div>
 </details><a class="opinLink" href="#opiniones">Opiniones en Google ↓</a><input id="search" type="search" aria-label="Buscar en la carta" placeholder="Buscar un plato o bebida">
@@ -212,14 +217,17 @@ season();window.addEventListener('pageshow',season);document.addEventListener('v
 <b>¡Gracias por elegirnos!</b><p>Barrio Boyacá, Duitama · 321 561 1353</p></div>
 <div class="qrActions"><button onclick="window.print()">Imprimir QR</button>
 <a href="https://wa.me/?text=%C2%A1Gracias%20por%20elegir%20Surtidora%20de%20Aves%20JL!%20%C2%BFC%C3%B3mo%20te%20fue%20con%20tu%20pedido%3F%20Nos%20ayudas%20mucho%20si%20compartes%20tu%20experiencia%20en%20Google.%20https%3A%2F%2Fsearch.google.com%2Flocal%2Fwritereview%3Fplaceid%3DChIJM02yWJ8_ao4RZ8frAwT8Dyk" target="_blank" rel="noopener noreferrer">Compartir por WhatsApp ↗</a></div></details></section><footer><p><a href="#visita" onclick="document.getElementById('visita').open=true">Volver al mapa ↑</a></p><b>Domicilios · <a href="https://wa.me/573215611353?text=%C2%A1Hola%2C%20equipo%20de%20Surtidora%20de%20Aves%20JL!%20Vi%20la%20carta%20y%20quisiera%20hacer%20una%20consulta.">WhatsApp 321 561 1353 ↗</a></b><p>Te atiende el equipo de Surtidora de Aves JL</p><p>Barrio Boyacá, Duitama</p>
-<details><summary>Privacidad del pedido</summary><p>Surtidora de Aves JL mantiene tu selección en esta pantalla. Al continuar, se comparte el texto del pedido con WhatsApp para preparar el mensaje. Solo lo recibimos cuando lo envías. Para domicilios, el mensaje incluye la dirección y el celular que escribas. Puedes borrar estos datos con «Vaciar pedido». Para consultas sobre tus datos, <a href="tel:+573215611353">llama al restaurante</a>.</p></details><button class="light" id="statsSettings" hidden type="button">Privacidad y estadísticas</button></footer>
+<details><summary>Privacidad del pedido</summary><p>Surtidora de Aves JL mantiene tu selección en esta pantalla. Al continuar, se comparte el texto del pedido con WhatsApp para preparar el mensaje. Solo lo recibimos cuando lo envías. Para domicilios, el mensaje incluye el barrio, la dirección y el celular que escribas. Puedes borrar estos datos con «Vaciar pedido». Para consultas sobre tus datos, <a href="tel:+573215611353">llama al restaurante</a>.</p></details><button class="light" id="statsSettings" hidden type="button">Privacidad y estadísticas</button></footer>
 <div class="dock"><button id="review" disabled aria-live="polite">Agrega un producto para empezar</button></div></main>
-<dialog id="cart"><div class="row"><h2>Tu pedido</h2><button class="light" id="edit">Editar</button></div><ul id="list"></ul><p id="sum" aria-live="polite"></p>
+<dialog id="cart"><div class="row"><h2>Tu pedido</h2><button class="light" id="edit">Editar</button></div><ul id="list"></ul><div id="breakdown" aria-live="polite"><section id="shippingLines"><div>Productos <b id="productAmount"></b></div><div>Domicilio en Duitama <b id="deliveryAmount"></b></div></section><p id="sum"></p></div>
 <label>Entrega<select id="mode"><option>A domicilio</option><option>Recoger en el restaurante</option><option>En mesa</option></select></label>
 <label>Notas de cocina (opcional)<textarea maxlength="200" id="notes" placeholder="Ej. Salsa aparte"></textarea></label>
 <div id="delivery">
+<label for="district">Barrio de entrega en Duitama</label>
+<select id="district" required><option value="">Elige tu barrio</option><option>Boyacá</option><option>Centro</option><option>La Floresta</option><option>San José</option><option value="otro">Otro barrio o sector de Duitama</option></select>
+<div hidden id="customDistrict"><label for="districtName">Nombre del barrio o sector</label><input id="districtName" type="text" maxlength="80" placeholder="Escribe tu barrio o sector"></div>
 <label for="address">Dirección de entrega del pedido</label>
-<input type="text" id="address" autocomplete="street-address" maxlength="180" placeholder="Calle, número, barrio y apartamento">
+<input type="text" id="address" autocomplete="street-address" maxlength="180" placeholder="Calle, número y apartamento">
 <label for="phone">Número de celular</label>
 <input type="tel" inputmode="tel" id="phone" autocomplete="tel" maxlength="24" placeholder="Ej. 300 123 4567">
 </div>
@@ -234,8 +242,8 @@ season();window.addEventListener('pageshow',season);document.addEventListener('v
 <div class="addition" id="rowExtra0" hidden><div><b id="nameExtra0"></b><small id="cost0"></small></div><div class="qty"><button type="button" id="sub0">−</button><span id="num0">0</span><button type="button" id="add0">+</button></div></div>
 <div class="addition" id="rowExtra1" hidden><div><b id="nameExtra1"></b><small id="cost1"></small></div><div class="qty"><button type="button" id="sub1">−</button><span id="num1">0</span><button type="button" id="add1">+</button></div></div>
 <div class="addition" id="rowExtra2" hidden><div><b id="nameExtra2"></b><small id="cost2"></small></div><div class="qty"><button type="button" id="sub2">−</button><span id="num2">0</span><button type="button" id="add2">+</button></div></div>
-<p id="extraTotal" aria-live="polite"></p>
 </section>
+<p id="extraTotal" aria-live="polite"></p>
 <button class="send" id="send" type="button">Continuar en WhatsApp ↗</button><p>Te atiende el equipo de Surtidora de Aves JL. Revisa tu pedido y pulsa Enviar en WhatsApp. Espera nuestra confirmación.</p><button class="light" id="reset">Vaciar pedido</button></dialog>
 <script>
 const groups=[
@@ -266,6 +274,16 @@ const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'
 const unit=p=>$('mode').selectedIndex===2&&p.table?p.table:p.price;
 const total=()=>products.reduce((sum,p,i)=>sum+qty[i]*unit(p),0);
 
+const fee=()=>total()>0&&$('mode').selectedIndex===0?5500:0;
+const payable=()=>total()+fee();
+function districtState(){
+ const home=$('mode').selectedIndex===0, custom=home&&$('district').value==='otro';
+ $('district').disabled=!home;$('district').required=home;
+ $('customDistrict').hidden=!custom;$('districtName').disabled=!custom;$('districtName').required=custom;
+ $('district').setCustomValidity('');$('districtName').setCustomValidity('');
+}
+$('district').onchange=districtState;
+$('districtName').oninput=()=>$('districtName').setCustomValidity('');
 const meats=['Carne de res','Cerdo','Trucha','Pechuga'];
 const variants=products.map(p=>{
  if(!p.name.startsWith('Tabla mixta'))return null;
@@ -304,7 +322,9 @@ function render(){
  $('items').innerHTML=html||'<p>No encontramos ese producto. Prueba con otro nombre.</p>';
  const count=qty.reduce((a,b)=>a+b,0);
  $('review').disabled=!count;
- $('review').textContent=count?'Ver pedido ('+count+') · '+money(total()):'Agrega un producto para empezar';
+ $('review').textContent=count?'Ver pedido ('+count+') · '+money(payable()):'Agrega un producto para empezar';
+ $('feeInfo').hidden=$('mode').selectedIndex!==0;
+ if(fee()&&$('review').insertAdjacentHTML)$('review').insertAdjacentHTML('beforeend','<small>Incluye '+money(fee())+' de domicilio</small>');
 }
 function change(i,n,j=variants[i]?.selected){
  const m=variants[i];
@@ -400,18 +420,26 @@ function prepare(){
  });
  $('list').innerHTML=html;
  const home=$('mode').selectedIndex===0;
- const label=(home?'Subtotal sin envío':'Total')+' · '+money(total());
- $('sum').textContent=label;
- $('extraTotal').textContent=label;
+ const amount='Total · '+money(payable());
+ const label=(home?'Productos · '+money(total())+'\nDomicilio en Duitama · '+money(fee())+'\n':'')+amount;
+ $('shippingLines').hidden=!home;
+ $('productAmount').textContent=money(total());$('deliveryAmount').textContent=money(fee());
+ $('sum').textContent=amount;
+ $('extraTotal').textContent=home?'Total con domicilio · '+money(payable()):amount;
+ districtState();
  renderExtras();
  $('delivery').hidden=!home;$('routeCart').hidden=home;
  for(const field of [$('address'),$('phone')]){
   field.disabled=!home;field.required=home;field.setCustomValidity('');
  }
- $('help').textContent=home?'Al continuar, tu dirección y celular se incluirán en el mensaje de WhatsApp. Te confirmaremos el costo del envío.':$('mode').selectedIndex===1?'Confirma la hora de recogida por WhatsApp.':'Indica tu mesa en las notas.';
+ $('help').textContent=home?'El total ya incluye el domicilio. Enviaremos tu barrio, dirección y celular en el mensaje de WhatsApp.':$('mode').selectedIndex===1?'Confirma la hora de recogida por WhatsApp.':'Indica tu mesa en las notas.';
  $('send').onclick=()=>{
+ const district=$('district').value==='otro'?$('districtName').value.trim():$('district').value;
  const address=$('address').value.trim(),phone=$('phone').value.trim();
  if(home){
+  $('district').setCustomValidity($('district').value?'':'Selecciona tu barrio de Duitama.');
+  $('districtName').setCustomValidity($('district').value==='otro'&&!district?'Escribe tu barrio o sector.':'');
+  if(!$('district').reportValidity()||($('district').value==='otro'&&!$('districtName').reportValidity()))return;
   const digits=phone.replace(/[ ()-]/g,'');
   $('address').setCustomValidity(address?'':'Escribe la dirección de entrega del pedido.');
   $('phone').setCustomValidity(/^(?:3[0-9]{9}|(?:[+]?57)3[0-9]{9}|[+](?!57)[1-9][0-9]{6,14})$/.test(digits)?'':'Escribe los 10 dígitos del celular colombiano o un número internacional con + y código de país.');
@@ -419,7 +447,7 @@ function prepare(){
  }
  if(!$('transfer').checked&&!$('cash').checked){$('transfer').reportValidity();return}
  const method=$('transfer').checked?'Nequi o llave · 3215611353 (Julián Rivera)':'Efectivo';
- const message=['¡Hola, equipo de Surtidora de Aves JL! Quisiera pedir:',$('mode').value,...lines,label,$('notes').value.trim()?'Notas: '+$('notes').value.trim():'',home?'Dirección de entrega del pedido: '+address:'',home?'Número de celular: '+phone:'','Método de pago: '+method,home?'¿Me confirman disponibilidad, tiempo y total con envío?':'¿Me confirman disponibilidad y tiempo?'].filter(Boolean).join('\n');
+ const message=['¡Hola, equipo de Surtidora de Aves JL! Quisiera pedir:',$('mode').value,...lines,label,$('notes').value.trim()?'Notas: '+$('notes').value.trim():'',home?'Barrio: '+district+' · Duitama':'',home?'Dirección de entrega del pedido: '+address:'',home?'Número de celular: '+phone:'','Método de pago: '+method,'¿Me confirman disponibilidad y tiempo?'].filter(Boolean).join('\n');
  window.jlEvent?.('pedido_whatsapp');window.location.href='https://wa.me/573215611353?text='+encodeURIComponent(message);
  };
 }
@@ -430,7 +458,7 @@ $('service').onchange=()=>{$('visita').open=$('service').selectedIndex!==0;$('mo
 for(const field of [$('address'),$('phone')])field.oninput=()=>field.setCustomValidity('');
 $('edit').onclick=()=>$('cart').close();
 $('transfer').onchange=$('cash').onchange=()=>{$('transferHelp').hidden=!$('transfer').checked};
-$('reset').onclick=()=>{window.jlEvent?.('cart_clear');$('transfer').checked=$('cash').checked=false;$('transferHelp').hidden=true;pickedExtras.clear();qty.fill(0);variants.forEach(m=>{if(m){m.counts.fill(0);m.selected=0}});$('notes').value=$('address').value=$('phone').value='';choose(-1);$('cart').close()};
+$('reset').onclick=()=>{window.jlEvent?.('cart_clear');$('transfer').checked=$('cash').checked=false;$('transferHelp').hidden=true;pickedExtras.clear();qty.fill(0);variants.forEach(m=>{if(m){m.counts.fill(0);m.selected=0}});$('district').value=$('districtName').value='';districtState();$('notes').value=$('address').value=$('phone').value='';choose(-1);$('cart').close()};
 $('mode').selectedIndex=$('service').selectedIndex;
 render();
 </script><script>
