@@ -688,7 +688,7 @@ addEventListener('hashchange',showVisit);showVisit();
   if(clip)clip.pause();
   if(utter){utter=null;synth.cancel();state(false,'Escuchar saludo')}
  }
- const fail=()=>{state(false,'Reintentar saludo');info.textContent='No se pudo reproducir el audio. Puedes leer el saludo aquí abajo.'};
+ const fail=()=>{state(false,'Reintentar saludo');info.textContent='No se pudo reproducir el audio en este dispositivo.';$('vozTexto').closest('details').open=true;};
  if(!clip&&(!synth||!window.SpeechSynthesisUtterance)){info.textContent='Puedes leer mi saludo aquí abajo.';return}
  btn.hidden=false;
  if(clip){
@@ -704,12 +704,12 @@ addEventListener('hashchange',showVisit);showVisit();
   const line=new SpeechSynthesisUtterance($('vozTexto').textContent.replace(' JL,',' jota ele,'));
   const voices=synth.getVoices();
   const voice=voices.find(v=>/^es[-_]CO/i.test(v.lang))||voices.find(v=>/^es[-_](MX|US|419)/i.test(v.lang))||voices.find(v=>/^es/i.test(v.lang));
-  if(voice)line.voice=voice;
+  if(!voice&&voices.length){fail();return}if(voice)line.voice=voice;
   line.lang=voice?.lang||'es-CO';line.pitch=1.08;line.rate=1;
   utter=line;state(true,'Detener saludo');$('vozIcon').textContent='■';
   line.onend=()=>{if(utter===line){utter=null;state(false,'Volver a escuchar')}};
   line.onerror=()=>{if(utter===line){utter=null;fail()}};
-  synth.speak(line);
+  try{synth.speak(line)}catch{utter=null;fail()}
  };
  for(const id of ['watch','verCartaJL','review','orderSoup'])$(id).addEventListener('click',stop);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
