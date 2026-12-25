@@ -512,7 +512,7 @@ addEventListener('hashchange',showVisit);showVisit();
 })();
 </script><script>
 (()=>{
- const id=''; // Activar solo con el flujo web verificado de JL y medición mejorada desactivada.
+ const id='G-7MV9FSWMTE';
  if(!/^G-[A-Z0-9]{6,20}$/.test(id)||location.hostname!=='surtidora-de-aves-jl.onrender.com')return;
  const key='jl.stats.v1',box=$('statsConsent'),settings=$('statsSettings');
  let enabled=false,seen=new Set(),observer,started=false;
@@ -533,7 +533,7 @@ addEventListener('hashchange',showVisit);showVisit();
   window.jlEvent=(event,i)=>{
    if(!enabled)return;
    if(event==='add_to_cart'&&!started){started=true;emit('cart_started')}
-   if(event==='cart_clear')started=false;
+   if(event==='cart_clear'||(event==='remove_from_cart'&&!total()))started=false;
    if(Number.isInteger(i))emit(event,{currency:'COP',value:unit(products[i]),items:[item(i)]});
    else if(event==='begin_checkout'||event==='pedido_whatsapp')emit(event,{currency:'COP',value:total(),items:qty.flatMap((n,k)=>n?[{...item(k),quantity:n}]:[])});
    else emit(event)
