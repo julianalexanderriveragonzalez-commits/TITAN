@@ -1,0 +1,13 @@
+{
+ "id":"/","scope":"/","start_url":"/","lang":"es-CO",
+ "name":"Surtidora de Aves JL","short_name":"Aves JL",
+ "description":"Carta, domicilios y recogida en el barrio Boyacá de Duitama.",
+ "theme_color":"#a10b0b","background_color":"#ffffff","display":"standalone",
+ "categories":["food"],
+ "icons":[
+ {"src":"/jl-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+ {"src":"/jl-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+ {"src":"/jl-mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+ ],
+ "shortcuts":[{"name":"Ver la carta","url":"/#service"},{"name":"Cómo llegar","url":"/#visita"}]
+}
