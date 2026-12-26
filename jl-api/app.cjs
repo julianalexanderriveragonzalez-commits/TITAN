@@ -41,13 +41,14 @@ const server=http.createServer(async(req,res)=>{
  if(!ans||ans!==String(body.answer))return reply(422,{})
  const customer=o.mode===0?digest('phone:'+body.phone):null
  if(customer&&!await limit('customer:'+customer,6,900))return reply(429,{})
- const fingerprint=digest(JSON.stringify([ip,customer,o]))
+ const browser=typeof body.browser==='string'?body.browser.slice(0,50):''
+ const fingerprint=digest(JSON.stringify([ip,customer||browser,o]))
  const ref='JL-'+id().slice(0,12)
  const prior=await db.set('same:'+fingerprint,ref,'NX','EX',90)
  if(!prior){const old=await db.get('same:'+fingerprint);if(old&&await db.exists('o:'+old))return reply(200,{ref:old,total:o.total,duplicate:true});return reply(409,{})}
  o.ref=ref;o.time=Date.now();o.customer=customer;o.last=customer?body.phone.slice(-4):'';o.consent='2.1'
  await db.set('o:'+ref,JSON.stringify(o),'EX',ttl)
- await db.zadd('recent',o.time,ref);await db.zremrangebyscore('recent',0,o.time-ttl*1000)
+ await db.zadd('recent',o.time,ref);await db.expire('recent',ttl);await db.zremrangebyscore('recent',0,o.time-ttl*1000)
  return reply(200,{ref,total:o.total})
  }
  if(!crypto.timingSafeEqual(Buffer.from(digest(String(req.headers.authorization))),Buffer.from(digest('Bearer '+env.JL_ADMIN)))){
@@ -64,7 +65,15 @@ const server=http.createServer(async(req,res)=>{
  }
  valid(req.url==='/change'&&/^JL-[0-9A-F]{12}$/.test(body.ref))
  const key='o:'+body.ref,raw=await db.get(key);valid(raw)
- const o=update(JSON.parse(raw),body)
+ const previous=JSON.parse(raw)
+ if(previous.customer&&body.status==='Confirmado'&&!previous.checked){
+ const d=String(body.chat||'').replace(/[^0-9]/g,'')
+ if(digest('phone:'+(d.length===10&&d.startsWith('3')&&!String(body.chat).startsWith('+')?'57':'')+d)!==previous.customer)return reply(422,{})
+ const flags=await db.hget('h:'+previous.customer,'revisar')
+ if((flags||previous.gps==='revisar')&&body.called!==true)return reply(412,{})
+ if(flags||previous.gps==='revisar')previous.call=true
+ }
+ const o=update(previous,body)
  const mark=body.fraud===true&&o.status==='Cancelado'?'revisar':o.status==='Entregado'?'entregados':''
  if(mark==='revisar')o.status='Fraude revisado'
  const saved=await db.eval("if redis.call('get',KEYS[1])~=ARGV[1] then return 0 end redis.call('set',KEYS[1],ARGV[2],'KEEPTTL') if ARGV[3]~='' then redis.call('hincrby',KEYS[2],ARGV[3],1) redis.call('expire',KEYS[2],604800) end return 1",2,key,'h:'+o.customer,raw,JSON.stringify(o),o.customer?mark:'')

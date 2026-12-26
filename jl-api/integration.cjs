@@ -16,8 +16,9 @@ module.exports=async(port,origin,pass)=>{
  const list=()=>send('list',{},200,true)
  const rows=await list()
  a.equal(rows.length,1);a.equal(rows[0].ref,ref);a.equal(rows[0].last,'4567')
- const update={ref,version:0,paid:0,status:'Confirmado'}
+ const update={ref,chat:'3111234567',version:0,paid:0,status:'Confirmado'}
  await send('change',update,400,true)
+ await send('change',{...update,checked:true,chat:'3117654321'},422,true)
  await send('change',{...update,checked:true},200,true)
  a.equal((await list())[0].status,'Confirmado')
  console.log('JL integration OK')
