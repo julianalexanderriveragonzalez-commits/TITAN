@@ -2,14 +2,15 @@ const http=require('node:http'),crypto=require('node:crypto'),fs=require('node:f
 const {price,update,valid}=require('./rules.cjs')
 const env=process.env,origin='https://surtidora-de-aves-jl.onrender.com'
 valid(env.JL_ADMIN?.length>=32&&env.JL_KEY?.length>=32&&env.REDIS_URL)
-const db=new Redis(env.REDIS_URL,{maxRetriesPerRequest:1,connectTimeout:4500,commandTimeout:5000})
+function makeServer(prefix){
+const db=new Redis(env.REDIS_URL,{keyPrefix:prefix,maxRetriesPerRequest:1,connectTimeout:4500,commandTimeout:5000})
 db.on('error',e=>console.error('Storage',e.code||'error'))
 const digest=x=>crypto.createHmac('sha256',env.JL_KEY).update(x).digest('hex')
 const id=()=>crypto.randomBytes(8).toString('hex').toUpperCase()
 async function limit(key,n,secs){let count=await db.incr(key);if(count===1)await db.expire(key,secs);return count<=n}
 const ttl=7*86400
 const panel=fs.readFileSync('admin.html')
-http.createServer(async(req,res)=>{
+const server=http.createServer(async(req,res)=>{
  const reply=(status,obj)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(obj))}
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff')
  res.setHeader('Referrer-Policy','no-referrer')
@@ -69,4 +70,14 @@ http.createServer(async(req,res)=>{
  const saved=await db.eval("if redis.call('get',KEYS[1])~=ARGV[1] then return 0 end redis.call('set',KEYS[1],ARGV[2],'KEEPTTL') if ARGV[3]~='' then redis.call('hincrby',KEYS[2],ARGV[3],1) redis.call('expire',KEYS[2],604800) end return 1",2,key,'h:'+o.customer,raw,JSON.stringify(o),o.customer?mark:'')
  return reply(saved?200:409,{ok:!!saved})
  }catch(e){return reply(e.message==='invalid'||e instanceof SyntaxError?400:503,{})}
-}).listen(env.PORT||3000,'0.0.0.0')
+})
+return {server,db}
+}
+async function boot(){
+ const {server,db}=makeServer('test:'+crypto.randomUUID()+':')
+ await new Promise(r=>server.listen(0,'127.0.0.1',r))
+ try{await require('./integration.cjs')(server.address().port,origin,env.JL_ADMIN)}
+ finally{server.close();db.disconnect()}
+ makeServer('').server.listen(env.PORT||3000,'0.0.0.0')
+}
+boot().catch(e=>{console.error('JL boot test failed',e.message);process.exit(1)})
