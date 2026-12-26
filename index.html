@@ -413,7 +413,7 @@ main .promo{align-items:end;min-height:clamp(425px,114vw,550px);background:linea
 #cart #error31:empty{display:none}
 #review{background:#900f16;line-height:1.25}
 #review:not(:disabled):after{content:'  ↑';padding-left:6px;color:#ffca54}
-#review small{display:inline;font-size:12px;color:#ffe5a6}
+#review small{display:inline;margin-inline-start:6px;font-size:12px;color:#ffe5a6}
 #toast31{position:fixed;z-index:5;bottom:calc(98px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#381511;color:#fffaf2;border-radius:22px;box-shadow:0 5px 16px #37000022;padding:10px 18px;font-size:14px;font-weight:650;max-width:90vw;width:max-content;pointer-events:none}
 #toast31:empty{display:none}
 @media(max-width:680px){
@@ -425,7 +425,7 @@ main .promo{align-items:end;min-height:clamp(425px,114vw,550px);background:linea
 #scroll31{padding:10px 16px}
 #cart #bottom31{padding:10px 16px max(12px,env(safe-area-inset-bottom))}
 #review{font-size:15px;padding:13px 6px}
-#review small{display:block}
+#review small{display:block;margin-inline-start:0}
 #review:not(:disabled):after{content:none}
 }
 @media(max-height:540px){
@@ -663,7 +663,7 @@ function render(){
  $('review').disabled=!count;
  $('review').textContent=count?'Ver pedido · '+count+(count===1?' producto':' productos')+' · '+money(payable()):'Agrega un producto para empezar';
  $('feeInfo').hidden=$('mode').selectedIndex!==0;
- if(fee()&&$('review').insertAdjacentHTML)$('review').insertAdjacentHTML('beforeend','<small>Incluye '+money(fee())+' de domicilio</small>');
+ if(fee()&&$('review').insertAdjacentHTML)$('review').insertAdjacentHTML('beforeend',' <small>Incluye '+money(fee())+' de domicilio</small>');
 }
 function change(i,n,j=variants[i]?.selected){
  const m=variants[i];
