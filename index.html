@@ -1,4 +1,4 @@
-<!doctype html><html lang="es-CO"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#a10b0b"><title>Surtidora de Aves JL · Duitama · Carta 2.0</title>
+<!doctype html><html lang="es-CO"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#a10b0b"><title>Surtidora de Aves JL · Duitama · Pedidos seguros JL 2.1</title>
 <link rel="preload" href="/asado-jl.webp" as="image">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="/jl-180.png">
@@ -236,6 +236,17 @@ header .whatsapp{padding:4px 0!important;font-size:12px}
 #filters button{white-space:nowrap}
 }
 }
+.guard{background:#fff7e8;border:1px solid #eac79a;border-radius:16px;padding:14px;margin:14px 0}
+.guard label{display:block;margin:14px 0;font-size:15px;font-weight:600}
+.guard input[type=checkbox]{display:inline-block;vertical-align:middle;width:21px;height:21px;margin:0 6px 0 0;accent-color:#900f16}
+.guard button{font-size:14px;padding:11px 13px;margin:4px 0}
+.guard #answerJL{margin:0;min-width:0}
+.guard p{margin:9px 0}
+#secureMsg,#gpsMsg,#warningJL{font-weight:650;color:#791117}
+#tiles{position:relative;overflow:hidden;height:265px;background:#e1ded6;cursor:crosshair}
+#tiles img{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none}
+#tiles:after{content:'⊕';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:bold 34px Arial;color:#a3030d;text-shadow:0 0 3px white;background:#ffffff80;border-radius:50%;line-height:1}
+#cart[aria-busy=true] .send{opacity:.65}
 </style><script type="text/javascript">
 (()=>{const month=new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:'America/Bogota'});
 function season(){document.documentElement.classList.toggle('dic',month.format(new Date())==='12')}
@@ -291,10 +302,10 @@ season();window.addEventListener('pageshow',season);document.addEventListener('v
 <b>¡Gracias por elegirnos!</b><p>Barrio Boyacá, Duitama · 321 561 1353</p></div>
 <div class="qrActions"><button onclick="window.print()">Imprimir QR</button>
 <a href="https://wa.me/?text=%C2%A1Gracias%20por%20elegir%20Surtidora%20de%20Aves%20JL!%20%C2%BFC%C3%B3mo%20te%20fue%20con%20tu%20pedido%3F%20Nos%20ayudas%20mucho%20si%20compartes%20tu%20experiencia%20en%20Google.%20https%3A%2F%2Fsearch.google.com%2Flocal%2Fwritereview%3Fplaceid%3DChIJM02yWJ8_ao4RZ8frAwT8Dyk" target="_blank" rel="noopener noreferrer">Compartir por WhatsApp ↗</a></div></details></section><footer><p><a href="#visita" onclick="document.getElementById('visita').open=true">Volver al mapa ↑</a></p><b>Domicilios · <a href="https://wa.me/573215611353?text=%C2%A1Hola%2C%20equipo%20de%20Surtidora%20de%20Aves%20JL!%20Vi%20la%20carta%20y%20quisiera%20hacer%20una%20consulta.">WhatsApp 321 561 1353 ↗</a></b><p>Te atiende el equipo de Surtidora de Aves JL</p><p>Barrio Boyacá, Duitama</p>
-<details><summary>Privacidad del pedido</summary><p>Surtidora de Aves JL mantiene tu selección en esta pantalla. Al continuar, se comparte el texto del pedido con WhatsApp para preparar el mensaje. Solo lo recibimos cuando lo envías. Para domicilios, el mensaje incluye el barrio, la dirección y el celular que escribas. Puedes borrar estos datos con «Vaciar pedido». Para consultas sobre tus datos, <a href="tel:+573215611353">llama al restaurante</a>.</p></details><button class="light" id="statsSettings" hidden type="button">Privacidad y estadísticas</button></footer>
+<details><summary>Privacidad del pedido</summary><p>Surtidora de Aves JL, barrio Boyacá, Duitama, usa tus datos para confirmar, entregar y prevenir pedidos falsos. Nuestro servicio en Render registra productos, importe, modalidad, forma de pago, autorización y estado hasta 7 días. En domicilios procesa el teléfono, conserva sus cuatro últimas cifras y un identificador protegido para revisar entregas e incidentes durante 7 días desde la última actividad. Limita intentos con identificadores temporales. Nombre, dirección, referencia, notas y punto van en el mensaje que se abre en WhatsApp. El chat tiene su propia conservación. Compartimos con el repartidor solo los datos de entrega necesarios. Puedes consultar, corregir o solicitar la eliminación de tus datos y revocar tu autorización llamando al 321 561 1353.</p></details><button class="light" id="statsSettings" hidden type="button">Privacidad y estadísticas</button></footer>
 <div class="dock"><button id="review" disabled aria-live="polite">Agrega un producto para empezar</button></div></main>
-<dialog id="cart"><div class="row"><h2>Tu pedido</h2><button class="light" id="edit">Editar</button></div><ul id="list"></ul><div id="breakdown" aria-live="polite"><section id="shippingLines"><div>Productos <b id="productAmount"></b></div><div>Domicilio en Duitama <b id="deliveryAmount"></b></div></section><p id="sum"></p></div>
-<label>Entrega<select id="mode"><option>A domicilio</option><option>Recoger en el restaurante</option><option>En mesa</option></select></label>
+<dialog id="cart"><div class="row"><h2>Pedido seguro JL</h2><button class="light" id="edit">Editar</button></div><ul id="list"></ul><div id="breakdown" aria-live="polite"><section id="shippingLines"><div>Productos <b id="productAmount"></b></div><div>Domicilio en Duitama <b id="deliveryAmount"></b></div></section><p id="sum"></p></div>
+<label>Nombre de quien recibe<input autocomplete="name" maxlength="65" required id="nameJL" placeholder="Nombre y apellido"></label><label>Entrega<select id="mode"><option>A domicilio</option><option>Recoger en el restaurante</option><option>En mesa</option></select></label>
 <label>Notas de cocina (opcional)<textarea maxlength="200" id="notes" placeholder="Ej. Salsa aparte"></textarea></label>
 <div id="delivery">
 <label for="district">Barrio de entrega en Duitama</label>
@@ -302,8 +313,22 @@ season();window.addEventListener('pageshow',season);document.addEventListener('v
 <div hidden id="customDistrict"><label for="districtName">Nombre del barrio o sector</label><input id="districtName" type="text" maxlength="80" placeholder="Escribe tu barrio o sector"></div>
 <label for="address">Dirección de entrega del pedido</label>
 <input type="text" id="address" autocomplete="street-address" maxlength="180" placeholder="Calle, número y apartamento">
-<label for="phone">Número de celular</label>
-<input type="tel" inputmode="tel" id="phone" autocomplete="tel" maxlength="24" placeholder="Ej. 300 123 4567">
+<label for="phone">Celular de tu WhatsApp</label>
+<input type="tel" inputmode="tel" id="phone" autocomplete="tel" maxlength="24" placeholder="Ej. 300 123 4567"><label for="refJL">Punto de referencia</label><input id="refJL" maxlength="100" placeholder="Ej. Portería al lado de la panadería">
+<section class="guard">
+<b>Punto de entrega en Duitama</b>
+<p>Usa el GPS solo si estás en el lugar de entrega. El punto se incluirá en WhatsApp. No rastreamos tus movimientos. Al abrir el mapa, OpenStreetMap recibe las zonas consultadas.</p>
+<button id="gpsJL" type="button">Usar mi ubicación</button> <button id="mapJL" class="light" type="button">Elegir en mapa</button>
+<div id="mapBox" hidden>
+<p>Toca el destino para centrar y acercar. Revisa la cruz y confirma el punto.</p>
+<div id="tiles" role="img" aria-label="Mapa de Duitama para elegir el lugar de entrega"></div>
+<small>© <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></small>
+<button type="button" id="zoomOut" aria-label="Alejar">−</button> <button type="button" id="zoomIn" aria-label="Acercar">+</button> <button type="button" id="pinJL">Usar este punto</button></div>
+<p id="gpsMsg" role="status"></p>
+<button class="light" type="button" id="manualJL">Confirmar ubicación en WhatsApp</button>
+<small>Si prefieres, envía el punto desde el chat. Para compartir en tiempo real, toca Adjuntar, Ubicación y elige la duración.</small>
+</section>
+
 </div>
 <div id="routeCart" hidden><p>Barrio Boyacá, Duitama</p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Surtidora+de+Aves+JL+Duitama&amp;destination_place_id=ChIJM02yWJ8_ao4RZ8frAwT8Dyk" target="_blank" rel="noopener noreferrer">Cómo llegar ↗</a></div><p id="help"></p>
 <fieldset id="payment"><legend>Métodos de pago</legend>
@@ -318,7 +343,17 @@ season();window.addEventListener('pageshow',season);document.addEventListener('v
 <div class="addition" id="rowExtra2" hidden><div><b id="nameExtra2"></b><small id="cost2"></small></div><div class="qty"><button type="button" id="sub2">−</button><span id="num2">0</span><button type="button" id="add2">+</button></div></div>
 </section>
 <p id="extraTotal" aria-live="polite"></p>
-<button class="send" id="send" type="button">Continuar en WhatsApp ↗</button><p>Te atiende el equipo de Surtidora de Aves JL. Revisa tu pedido y pulsa Enviar en WhatsApp. Espera nuestra confirmación.</p><button class="light" id="reset">Vaciar pedido</button></dialog>
+<section class="guard">
+<b>Confirmación de pedido</b>
+<p id="warningJL"></p>
+<label><input id="correctJL" type="checkbox"> Confirmo que los datos del pedido son correctos.</label>
+<details><summary>Uso de tus datos</summary><p id="noticeJL">Surtidora de Aves JL, barrio Boyacá, Duitama, usa tus datos para confirmar, entregar y prevenir pedidos falsos. Nuestro servicio en Render registra productos, importe, modalidad, forma de pago, autorización y estado hasta 7 días. En domicilios procesa el teléfono, conserva sus cuatro últimas cifras y un identificador protegido para revisar entregas e incidentes durante 7 días desde la última actividad. Limita intentos con identificadores temporales. Nombre, dirección, referencia, notas y punto van en el mensaje que se abre en WhatsApp. El chat tiene su propia conservación. Compartimos con el repartidor solo los datos de entrega necesarios. Puedes consultar, corregir o solicitar la eliminación de tus datos y revocar tu autorización llamando al 321 561 1353.</p></details>
+<label><input id="consentJL" type="checkbox"> Autorizo a Surtidora de Aves JL a tratar mis datos para estos fines.</label>
+<label for="answerJL" id="sumJL">Cargando verificación…</label>
+<div class="row"><input id="answerJL" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="Resultado"><button id="retryJL" type="button" class="light">Renovar</button></div>
+<p id="secureMsg" role="status"></p>
+<a id="recoverJL" hidden href="https://wa.me/573215611353?text=Hola%2C%20necesito%20ayuda%20para%20validar%20un%20pedido.">Pedir ayuda por WhatsApp ↗</a></section>
+<button class="send" id="send" type="button">Validar y continuar en WhatsApp ↗</button><p>Te atiende el equipo de Surtidora de Aves JL. Revisa tu pedido y pulsa Enviar en WhatsApp. Espera nuestra confirmación.</p><button class="light" id="reset">Vaciar pedido</button></dialog>
 <script>
 const groups=[
 ['Pollo asado','Incluye papa y arepa.',[
@@ -469,7 +504,7 @@ function renderExtras(){
  }
 }
 
-function prepare(){
+function prepare(){window.checkJL?.();
  const lines=[];let html='';
  products.forEach((p,i)=>{
   if(!qty[i])return;
@@ -502,7 +537,7 @@ function prepare(){
  for(const field of [$('address'),$('phone')]){
   field.disabled=!home;field.required=home;field.setCustomValidity('');
  }
- $('help').textContent=home?'El total ya incluye el domicilio. Enviaremos tu barrio, dirección y celular en el mensaje de WhatsApp.':$('mode').selectedIndex===1?'Confirma la hora de recogida por WhatsApp.':'Indica tu mesa en las notas.';
+ $('help').textContent=home?'El total incluye el domicilio. Usa el número del WhatsApp desde el que enviarás el pedido.':$('mode').selectedIndex===1?'Confirma la hora de recogida por WhatsApp.':'Indica tu mesa en las notas.';
  $('send').onclick=()=>{
  const district=$('district').value==='otro'?$('districtName').value.trim():$('district').value;
  const address=$('address').value.trim(),phone=$('phone').value.trim();
@@ -517,8 +552,7 @@ function prepare(){
  }
  if(!$('transfer').checked&&!$('cash').checked){$('transfer').reportValidity();return}
  const method=$('transfer').checked?'Nequi o llave · 3215611353 (Julián Rivera)':'Efectivo';
- const message=['¡Hola, equipo de Surtidora de Aves JL! Quisiera pedir:',$('mode').value,...lines,label,$('notes').value.trim()?'Notas: '+$('notes').value.trim():'',home?'Barrio: '+district+' · Duitama':'',home?'Dirección de entrega del pedido: '+address:'',home?'Número de celular: '+phone:'','Método de pago: '+method,'¿Me confirman disponibilidad y tiempo?'].filter(Boolean).join('\n');
- window.jlEvent?.('pedido_whatsapp');window.location.href='https://wa.me/573215611353?text='+encodeURIComponent(message);
+ return window.secureJL(lines,label,district,address,phone,method);
  };
 }
 $('search').oninput=()=>{category=-1;render()};
@@ -528,7 +562,7 @@ $('service').onchange=()=>{$('visita').open=$('service').selectedIndex!==0;$('mo
 for(const field of [$('address'),$('phone')])field.oninput=()=>field.setCustomValidity('');
 $('edit').onclick=()=>$('cart').close();
 $('transfer').onchange=$('cash').onchange=()=>{$('transferHelp').hidden=!$('transfer').checked};
-$('reset').onclick=()=>{window.jlEvent?.('cart_clear');$('transfer').checked=$('cash').checked=false;$('transferHelp').hidden=true;pickedExtras.clear();qty.fill(0);variants.forEach(m=>{if(m){m.counts.fill(0);m.selected=0}});$('district').value=$('districtName').value='';districtState();$('notes').value=$('address').value=$('phone').value='';choose(-1);$('cart').close()};
+$('reset').onclick=()=>{window.resetJL?.();window.jlEvent?.('cart_clear');$('transfer').checked=$('cash').checked=false;$('transferHelp').hidden=true;pickedExtras.clear();qty.fill(0);variants.forEach(m=>{if(m){m.counts.fill(0);m.selected=0}});$('district').value=$('districtName').value='';districtState();$('notes').value=$('address').value=$('phone').value='';choose(-1);$('cart').close()};
 $('mode').selectedIndex=$('service').selectedIndex;
 render();
 </script><script>
@@ -702,5 +736,113 @@ $('quote').onsubmit=e=>{
  location.href='https://wa.me/573215611353?text='+encodeURIComponent(msg)
 }
 render()
+})()
+</script><script>(()=>{
+const api='https://jl-pedidos-seguros.onrender.com'
+const home=()=>$('mode').selectedIndex===0
+const tabJL=crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(16))).join("-")
+let point=null,manual=false,seq=0,challenge=null,loading=false,waiting=false
+const clean=s=>s.trim().replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ')
+function clearPoint(){
+ seq++;$("correctJL").checked=false;point=null;manual=false;$('mapBox').hidden=true;$('gpsMsg').textContent='Elige una opción para confirmar tu entrega.'
+}
+function setPoint(lat,lon,accuracy){
+ clearPoint()
+ const distance=111*Math.hypot(lat-5.8263041,(lon+73.0455308)*.995)
+ point={lat:lat.toFixed(6),lon:lon.toFixed(6),accuracy,review:accuracy>100||distance>8,time:Date.now()}
+ $('gpsMsg').textContent=(accuracy?'GPS · precisión aproximada '+accuracy+' m':'Punto elegido en el mapa')+' · '+point.lat+', '+point.lon+(point.review?' · Confirma distancia y cobertura con el equipo.':' · Comprueba que corresponde a tu dirección.')
+}
+$('manualJL').onclick=()=>{clearPoint();manual=true;$('gpsMsg').textContent='Confirma el punto en el chat antes de la preparación.'}
+$('gpsJL').onclick=()=>{
+ clearPoint();const n=seq
+ function fail(){if(n===seq)$('gpsMsg').textContent='No se obtuvo el GPS. Elige en el mapa o confirma en WhatsApp.'}
+ if(!navigator.geolocation)return fail()
+ $('gpsMsg').textContent='Buscando ubicación…'
+ navigator.geolocation.getCurrentPosition(({coords:c})=>{if(n===seq)setPoint(c.latitude,c.longitude,Math.ceil(c.accuracy))},fail,{enableHighAccuracy:true,timeout:12000,maximumAge:0})
+}
+let lat,lon,z,move=false
+const tiles=$('tiles'),size=()=>256*2**z
+function draw(dx=0,dy=0,zoom=z){
+ let x=(lon+180)/360*size()+dx,y=(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*size()+dy
+ lat=Math.atan(Math.sinh(Math.PI*(1-2*y/size())))*180/Math.PI;lon=x/size()*360-180
+ z=Math.min(19,Math.max(12,zoom))
+
+ x=(lon+180)/360*size()-tiles.clientWidth/2;y=(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*size()-tiles.clientHeight/2
+ tiles.replaceChildren();$('pinJL').disabled=true
+ for(let i=Math.floor(x/256);i*256<x+tiles.clientWidth;i++)for(let j=Math.floor(y/256);j*256<y+tiles.clientHeight;j++){
+ const img=new Image();img.alt='';img.style.left=(256*i-x)+'px';img.style.top=(256*j-y)+'px'
+ if(i===Math.floor((x+tiles.clientWidth/2)/256)&&j===Math.floor((y+tiles.clientHeight/2)/256)){
+ img.onload=()=>{if(img.isConnected)$('pinJL').disabled=!move||z<16}
+ img.onerror=()=>{if(img.isConnected)$('gpsMsg').textContent='No cargó el mapa. Usa GPS o WhatsApp.'}
+ }
+ img.src='https://tile.openstreetmap.org/'+z+'/'+i+'/'+j+'.png';tiles.append(img)
+ }
+}
+$('mapJL').onclick=()=>{clearPoint();lat=5.8263041;lon=-73.0455308;z=14;move=false;$('mapBox').hidden=false;$('gpsMsg').textContent='Toca el mapa para elegir tu destino.';draw()}
+tiles.onclick=e=>{const r=tiles.getBoundingClientRect();move=true;draw(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,z+2)}
+$('zoomOut').onclick=()=>draw(0,0,z-1)
+$('zoomIn').onclick=()=>draw(0,0,z+1)
+$('pinJL').onclick=()=>setPoint(lat,lon,0)
+for(const id of ['district','districtName','address'])$(id).addEventListener('input',clearPoint)
+async function post(path,data){
+ const r=await fetch(api+path,{method:'POST',credentials:'omit',referrerPolicy:'strict-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout?.(65000)})
+ if(!r.ok)throw Error(String(r.status))
+ return r.json()
+}
+const say=t=>$('secureMsg').textContent=t
+async function renew(){
+ if(loading||waiting)return
+ challenge=null;loading=true;$('answerJL').value='';$('sumJL').textContent='Conectando… Puede tardar un minuto.';$('recoverJL').hidden=true
+ try{challenge=await post('/challenge',{});$('sumJL').textContent='Verificación · ¿Cuánto es '+challenge.a+' + '+challenge.b+'?'}
+ catch{$('sumJL').textContent='Sin conexión con el servicio. Pulsa Renovar.';$('recoverJL').hidden=false}
+ finally{loading=false}
+}
+$('retryJL').onclick=renew
+$('review').addEventListener('click',()=>{if(!challenge)renew()})
+$('cart').addEventListener('input',e=>{if(!['correctJL','consentJL','answerJL'].includes(e.target.id))$('correctJL').checked=false})
+$('cart').addEventListener('cancel',e=>{if(waiting)e.preventDefault()})
+window.resetJL=()=>{clearPoint();for(const id of ['nameJL','refJL','answerJL'])$(id).value='';$('correctJL').checked=$('consentJL').checked=false;challenge=null;say('')}
+$('mode').addEventListener('change',clearPoint)
+window.checkJL=()=>{
+ $('correctJL').checked=false
+ const sum=payable()
+ $('warningJL').textContent='Pedido pendiente hasta confirmar por WhatsApp.'+(sum>80000?' Te llamaremos antes de preparar.':'')+(sum>150000?' Anticipo del 50 % · '+money(Math.ceil(sum/2))+'. Espera confirmación antes de pagar.':'')
+}
+const focus=(id,t)=>{say(t);$(id).focus();$(id).scrollIntoView({block:'center'})}
+window.secureJL=async(lines,label,district,address,phone,method)=>{
+ if(waiting)return
+ const name=clean($('nameJL').value),ref=clean($('refJL').value)
+ if(!/^[\p{L}][\p{L}\p{M} .’'-]*$/u.test(name)||name.replace(/[^\p{L}]/gu,'').length<2)return focus('nameJL','Escribe el nombre de quien recibe.')
+ const digits=phone.replace(/[^0-9]/g,'')
+ if(home()){
+ if(clean(district).length<2||!/[a-záéíóúñ]/i.test(district))return focus('districtName','Revisa el barrio.')
+ if(clean(address).length<6||!/[a-záéíóúñ]/i.test(address))return focus('address','Escribe una dirección completa.')
+ if(ref.length<4||!/[a-záéíóúñ]/i.test(ref))return focus('refJL','Escribe un punto de referencia.')
+ if(/(\d)\1{7}$/.test(digits))return focus('phone','Revisa el celular.')
+ if(point?.accuracy&&Date.now()-point.time>900000)clearPoint()
+ if(!point&&!manual)return focus('gpsJL','Elige GPS, mapa o confirmación por WhatsApp.')
+ }
+ if(!$('correctJL').checked)return focus('correctJL','Confirma los datos del pedido.')
+ if(!$('consentJL').checked)return focus('consentJL','Lee y autoriza el uso de datos para continuar.')
+ if(!challenge){renew();return focus('answerJL','Espera la verificación y escribe el resultado.')}
+ if($('answerJL').value.trim()!==String(challenge.a+challenge.b))return focus('answerJL','Revisa el resultado de la suma.')
+ const p=home()?point:null
+ const data={browser:tabJL,key:challenge.key,answer:$('answerJL').value.trim(),mode:$('mode').selectedIndex,phone:home()?(digits.length===10&&digits.startsWith('3')&&!phone.startsWith('+')?'57':'')+digits:'',gps:!home()?'local':!p?'manual':p.review?'revisar':'pin',method:$('cash').checked?'Efectivo':'Nequi o llave',consent:true,total:payable(),lines:[]}
+ qty.forEach((n,i)=>{if(!n)return;const m=variants[i];if(m)m.counts.forEach((q,j)=>{if(q)data.lines.push([i,j,q])});else data.lines.push([i,-1,n])})
+ const detail=[name+' · '+$('mode').value,...lines,label,$('notes').value.trim()?'Notas · '+clean($('notes').value):'',home()?'Barrio · '+clean(district)+' · Duitama':'',home()?'Dirección · '+clean(address):'',home()?'Referencia · '+ref:'',home()?'Celular · '+digits:'',p?(p.accuracy?'GPS ±'+p.accuracy+' m':'Punto elegido')+' https://www.google.com/maps?q='+p.lat+','+p.lon:home()?'Confirmaré el punto por este chat.':'',p?.review?'Revisar cobertura y precisión.':'','Método · '+method,$('warningJL').textContent,'Autorizo el uso de mis datos para gestionar este pedido. ¿Me confirman disponibilidad y tiempo?'].filter(Boolean).join('\n')
+ waiting=true;challenge=null;say('Validando precios y registrando solicitud…')
+ const controls=[...$('cart').querySelectorAll('input,select,button,textarea')].filter(x=>!x.disabled);controls.forEach(x=>x.disabled=true)
+ try{
+ const result=await post('/order',data)
+ if(result.total!==data.total||!/^JL-[A-F0-9]{12}$/.test(result.ref))throw Error()
+ const msg='Hola, Surtidora de Aves JL. Solicitud '+result.ref+' · Pendiente\n'+detail
+ say(result.ref+' · Pulsa Enviar en WhatsApp. Espera la confirmación del equipo.')
+ window.jlEvent?.('pedido_whatsapp');window.location.href='https://wa.me/573215611353?text='+encodeURIComponent(msg)
+ }catch(e){
+ say(e.message==='429'?'Demasiados intentos. Espera 15 minutos.':e.message==='422'?'Verificación vencida. Renueva la suma.':'No pudimos validar el pedido. Actualiza la carta o consulta al equipo.')
+ $('recoverJL').hidden=false
+ }finally{waiting=false;controls.forEach(x=>x.disabled=false);$('answerJL').value='';$('sumJL').textContent='Pulsa Renovar para una nueva solicitud.'}
+}
+clearPoint()
 })()
 </script></body></html>
