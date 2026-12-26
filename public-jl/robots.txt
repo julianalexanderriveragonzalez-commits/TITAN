@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://surtidora-de-aves-jl.onrender.com/sitemap.xml
