@@ -1,5 +1,5 @@
-const cacheName='aves-jl-v4';
-const assets=['/','/manifest.webmanifest','/jl-180.png','/jl-192.png','/jl-512.png','/jl-mask.png','/asado-jl.webp'];
+const cacheName='aves-jl-v5';
+const assets=['/','/manifest.webmanifest','/jl-180.png','/jl-192.png','/jl-512.png','/jl-mask.png','/asado-jl.webp','/papa.webp','/bandeja.webp','/platano.webp'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
  await cache.addAll(assets);

@@ -9,5 +9,5 @@
  {"src":"/jl-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
  {"src":"/jl-mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
  ],
- "shortcuts":[{"name":"Ver la carta","url":"/#service"},{"name":"Cómo llegar","url":"/#visita"}]
+ "shortcuts":[{"name":"Ver la carta","url":"/#cartaJL"},{"name":"Cómo llegar","url":"/#visita"}]
 }
