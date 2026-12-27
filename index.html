@@ -1437,4 +1437,39 @@ clearPoint()
  },{passive:true})
  restore()
 })()
-</script></body></html>
+</script><style>
+#domingo27{width:min(92vw,450px);padding:0;border:0;border-radius:24px;text-align:center;background:#fff9ee;color:#510d0a;max-height:92dvh;box-shadow:0 24px 90px #20050070}
+#domingo27::backdrop{background:rgba(30,9,3,.74)}
+#domingo27 video{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;background:#310705}
+#domingo27 header{position:static;display:flex;align-items:center;justify-content:space-between;background:#940f12;color:white;padding:9px 12px 9px 18px;font:bold clamp(11px,3vw,13px) Arial;letter-spacing:1px;text-transform:uppercase}
+#domingo27 button{border:0;cursor:pointer;border-radius:40px}
+#domingo27 header button{background:#fff2;color:white;font:26px/1 Arial;width:40px;height:40px;padding:0}
+#domingo27 h2{font:bold 34px/1.1 Georgia;color:#990f12;margin:20px 12px 8px}
+#domingo27 p{font:17px/1.45 system-ui;margin:0 22px 18px;color:#4b2a1e}
+#domingo27 #verAsado27{background:#ffbf32;color:#530905;padding:14px 24px;font:bold 17px system-ui;margin:0 0 22px}
+</style>
+<dialog id="domingo27" aria-labelledby="titulo27" aria-describedby="texto27">
+<header>Hoy · Domingo 27 de diciembre<button aria-label="Cerrar anuncio" autofocus>×</button></header>
+<video muted playsinline loop controls aria-label="Nuestro pollo dorándose en el asador"></video>
+<h2 id="titulo27">¡Domingo de asado!</h2>
+<p id="texto27">Disfruta nuestro delicioso <strong>pollo asado</strong> acompañado de papa salada, plátano y arepa.</p>
+<button id="verAsado27">Ver pollo asado →</button>
+</dialog>
+<script type="text/javascript">
+(()=>{
+ const aviso=document.getElementById('domingo27'), video=aviso.querySelector('video')
+ const fin=Date.parse('2026-12-28T00:00:00-05:00'), ahora=Date.now()
+ if(ahora<Date.parse('2026-12-27T00:00:00-05:00')||ahora>=fin||location.hash||!aviso.showModal)return
+ aviso.querySelector('button').onclick=()=>aviso.close()
+ document.getElementById('verAsado27').onclick=()=>{aviso.close();document.getElementById('seeChicken').click()}
+ const expira=()=>{if(aviso.open&&Date.now()>=fin)aviso.close()}
+ const reloj=setTimeout(expira,fin-ahora)
+ document.addEventListener('visibilitychange',expira)
+ aviso.onclose=()=>{clearTimeout(reloj);document.removeEventListener('visibilitychange',expira);video.pause()}
+ video.poster='/asado-jl.webp'
+ video.src='/domingo27.mp4'
+ aviso.showModal()
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)video.play().catch(()=>{})
+})()
+</script>
+</body></html>
