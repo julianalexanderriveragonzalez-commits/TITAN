@@ -22,3 +22,4 @@ for(const mode of [0,1,2]){
  a.equal(fields[fields.indexOf('Productos COP')+1],152000)
 }
 console.log('JL 4.1 dates and totals OK')
+require('./test42.cjs')

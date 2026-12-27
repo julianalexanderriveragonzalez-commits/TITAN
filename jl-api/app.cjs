@@ -15,10 +15,11 @@ const server=http.createServer(async(req,res)=>{
  const reply=(status,obj)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(obj))}
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff')
  res.setHeader('Referrer-Policy','no-referrer')
- res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+ res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; worker-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
  try{
  if(req.url==='/health'){await db.ping();return reply(200,{ok:true})}
  if(req.url==='/'&&req.method==='GET'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(panel)}
+ if(req.url==='/lab.js'){res.setHeader('Content-Type','text/javascript; charset=utf-8');return res.end(fs.readFileSync('lab.js'))}
  if(req.url==='/admin.js'){res.setHeader('Content-Type','text/javascript');return res.end(fs.readFileSync('admin.js'))}
  const publicRoute=['/order','/challenge'].includes(req.url)
  if(publicRoute){

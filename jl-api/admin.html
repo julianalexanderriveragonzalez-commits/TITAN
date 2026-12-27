@@ -4,12 +4,25 @@
 <div id="login"><label>Clave privada del restaurante<input type="password" id="pass" autocomplete="current-password"></label><button id="enter">Ingresar</button></div>
 <div id="inside" hidden><button id="refresh">Actualizar</button><button id="exit">Cerrar sesión</button>
 <details id="datos">
-<summary>Ventas y solicitudes · JL 4.1</summary>
+<summary>Ventas y solicitudes · JL 4.2</summary>
 <p>Las solicitudes se registran al generar el código JL, aunque el cliente no envíe el mensaje. Solo cuentan como ventas los pedidos marcados como entregados con pago completo.</p>
 <label>Periodo en hora de Colombia<select id="days"><option value="1">Hoy</option><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="365">Últimos 365 días</option></select></label>
 <button id="consult">Consultar</button><button id="csv" disabled>Descargar CSV</button>
 <div id="result" aria-live="polite"></div>
 <small>Cada evento se suma el día en que ocurre. Un pedido puede iniciarse y cerrarse en días distintos. Las cifras incluyen solo la actividad registrada desde la versión 4.1. Guarda una copia periódicamente. Los totales diarios se conservan hasta 365 días y pueden perderse si se reinicia la memoria temporal.</small>
+</details>
+<details id="lab">
+<summary>Laboratorio de ventas · JL 4.2</summary>
+<p>Compara días de venta y revisa comportamientos inusuales. Cada análisis se calcula en este dispositivo y se descarta al salir. No modifica los pedidos.</p>
+<label>Red para pronosticar ventas
+<select id="network"><option>MLP</option><option>RNN</option><option>LSTM</option><option>Transformer</option></select></label>
+<button id="realLab">Analizar mis ventas</button><button id="demoLab">Probar con datos simulados</button>
+<small>Utiliza hasta 365 días del informe privado. La demostración usa 84 días ficticios y dibujos de 4 × 4 píxeles. No requiere ventas previas.</small>
+<section id="analysis" aria-live="polite"></section>
+<details><summary>Cómo funciona el aprendizaje</summary>
+<p>La capa de entrada recibe siete cantidades de ventas. Las capas ocultas transforman la información. La capa de salida lineal estima una cantidad. La red MLP usa ReLU y GELU, la RNN usa Tanh, la LSTM combina Sigmoid y Tanh. El Transformer pequeño usa atención con Softmax y una capa con GELU.</p>
+<p>La función de pérdida mide el error cuadrático medio. La retropropagación calcula cómo cambiar los pesos y el descenso del gradiente los ajusta con la tasa indicada. El autoencoder aprende a reconstruir sus entradas. Cada comparación usa los datos previos al día estimado.</p>
+<p>Usamos los nombres PVE, CCE, BMA, MSI, HFE, SER y CIPI para agrupar indicadores comerciales adaptados a JL. Los grupos y alertas son exploratorios. Las asociaciones no prueban causas. Los informes cubren pedidos registrados en el sitio, sin datos personales.</p></details>
 </details>
 <p>Busca el código recibido en WhatsApp. Compara los platos, el total y las últimas cifras del celular. Confirma el punto de entrega y pide respuesta en el chat. Si hay dudas, llama. No prepares pedidos sin confirmar. Verifica el abono en la cuenta antes de registrarlo.</p>
 <small>Últimos 150 pedidos · hasta 7 días en memoria temporal. Un reinicio del almacén puede borrarlos. El historial corresponde al número declarado y requiere revisión humana.</small>

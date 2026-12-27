@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),main=document.querySelector('main'),money=n=>'$'+n.toLocaleString('es-CO')
 let token='',timer
-function lock(){resetStats();$("datos").open=false;token='';$('pass').value='';$('inside').hidden=true;$('login').hidden=false;main.replaceChildren();$('note').textContent=''}
+function lock(){stopLab();$("lab").open=false;resetStats();$("datos").open=false;token='';$('pass').value='';$('inside').hidden=true;$('login').hidden=false;main.replaceChildren();$('note').textContent=''}
 async function api(path,data){
  clearTimeout(timer);timer=setTimeout(lock,600000)
  const r=await fetch(path,{headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(data),method:'POST'})
@@ -98,3 +98,56 @@ $('csv').onclick=()=>{
  a.download='JL-'+snapshot[0].date+'-'+$('days').value+'dias.csv'
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
+
+let activeWorker,labRequest=0
+function stopLab(){
+ labRequest++
+ activeWorker?.terminate()
+ activeWorker=null
+ $('analysis').replaceChildren()
+}
+async function runLab(demo){
+ if(!token)return
+ stopLab()
+ const id=labRequest,type=$('network').value,box=$('analysis')
+ const put=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;box.append(el);return el}
+ put('h3',(demo?'SIMULACIÓN · Datos ficticios':'Informe de JL')+' · '+type)
+ const state=put('p','Calculando…')
+ function fail(){
+  if(id!==labRequest)return
+  state.textContent='No se pudo completar el análisis. Actualiza la página y vuelve a intentarlo.'
+  activeWorker?.terminate()
+ }
+ try{
+  const rows=demo?[]:await api('/report',{days:365})
+  if(!token||id!==labRequest)return
+  activeWorker=new Worker('/lab.js')
+  activeWorker.onerror=fail
+  activeWorker.onmessage=({data})=>{
+   if(!token||id!==labRequest)return
+   activeWorker.terminate();activeWorker=null
+   state.remove()
+   for(const [title,value] of data.lines){put('strong',title);put('p',value)}
+   const im=data.images
+   if(!im)return
+   function paint(values,title){
+    const c=put('canvas','');c.width=c.height=4;c.title=title;c.setAttribute('aria-label',title)
+    const ctx=c.getContext('2d')
+    values.forEach((v,i)=>{ctx.fillStyle='rgba(128,10,22,'+Math.max(0,Math.min(1,v))+')';ctx.fillRect(i%4,i>>2,1,1)})
+   }
+   put('h3','Ejercicios visuales · Solo simulación')
+   put('strong','CNN · Clasificar una barra');paint(im.test,'Barra de prueba')
+   put('p','Salida Softmax para orientación vertical '+(100*im.prob[1]).toFixed(1)+' %. Es un ejemplo con patrones conocidos, sin validación fotográfica.')
+   put('strong','GAN · Muestra del generador');paint(im.gan,'Patrón generado')
+   put('p','Dos redes practican la generación y distinción de patrones. La muestra puede ser borrosa.')
+   put('strong','Difusión · Del ruido a una barra')
+   im.frames.forEach((frame,i)=>paint(frame,['Ruido','Paso intermedio','Resultado'][i]))
+   put('p','Ejemplo matemático con ocho patrones conocidos. No genera fotos ni videos del restaurante.')
+  }
+  activeWorker.postMessage({type,demo,rows})
+ }catch{fail()}
+}
+$('realLab').onclick=()=>runLab(false)
+$('demoLab').onclick=()=>runLab(true)
+$('network').onchange=stopLab
+$('lab').ontoggle=()=>{if(!$('lab').open)stopLab()}
