@@ -1,4 +1,4 @@
-module.exports=async(port,origin,pass)=>{
+module.exports=async(port,origin,pass,db)=>{
  const a=require('node:assert/strict')
  const send=async(path,body,status=200,admin=false)=>{
  const r=await fetch('http://127.0.0.1:'+port+'/'+path,{method:'POST',headers:{origin,'content-type':'application/json',...(admin?{authorization:'Bearer '+pass}:{})},body:JSON.stringify(body)})
@@ -21,5 +21,30 @@ module.exports=async(port,origin,pass)=>{
  await send('change',{...update,checked:true,chat:'3117654321'},422,true)
  await send('change',{...update,checked:true},200,true)
  a.equal((await list())[0].status,'Confirmado')
+ await send('report',{days:1},401)
+ await send('report',{days:400},400,true)
+ const report=async()=>{
+ const rows=await send('report',{days:7},200,true)
+ a.doesNotMatch(JSON.stringify(rows),/4567|JL-|customer|phone|gps|chat/)
+ return rows.reduce((out,r)=>{for(const [k,v] of Object.entries(r.values))out[k]=(out[k]||0)+Number(v);return out},{})
+ }
+ a.deepEqual(await report(),{Solicitudes:1,Confirmaciones:1})
+ const step=(version,status,paid=0,expected=200)=>send('change',{ref,version,status,paid},expected,true)
+ await step(1,'Confirmado')
+ await step(2,'En preparación')
+ await step(3,'En camino')
+ await step(4,'Entregado',0,400)
+ a.deepEqual(await report(),{Solicitudes:1,Confirmaciones:1})
+ await step(4,'Entregado',22500)
+ await step(4,'Entregado',22500,400)
+ const third=await send('challenge',{})
+ const extra=await send('order',{...data,mode:1,gps:'local',total:17000,key:third.key,answer:third.a+third.b})
+ await send('change',{ref:extra.ref,version:0,status:'Cancelado',paid:0},200,true)
+ const r=await report()
+ a.equal(r.Solicitudes,2);a.equal(r.Cancelaciones,1);a.equal(r.Confirmaciones,1)
+ a.equal(r.Ventas,1);a.equal(r['Total COP'],22500);a.equal(r['Domicilios COP'],5500);a.equal(r['Productos COP'],17000)
+ a.equal(r['Unidades · '+rows[0].items[0][1]],1)
+ for(const row of await send('report',{days:365},200,true))await db.del('jl41:'+row.date)
+ console.log('JL 4.1 report OK')
  console.log('JL integration OK')
 }

@@ -1,3 +1,4 @@
+const stats=require('./data41.cjs')
 const http=require('node:http'),crypto=require('node:crypto'),fs=require('node:fs'),Redis=require('ioredis')
 const {price,update,valid}=require('./rules.cjs')
 const env=process.env,origin='https://surtidora-de-aves-jl.onrender.com'
@@ -47,12 +48,15 @@ const server=http.createServer(async(req,res)=>{
  const prior=await db.set('same:'+fingerprint,ref,'NX','EX',90)
  if(!prior){const old=await db.get('same:'+fingerprint);if(old&&await db.exists('o:'+old))return reply(200,{ref:old,total:o.total,duplicate:true});return reply(409,{})}
  o.ref=ref;o.time=Date.now();o.customer=customer;o.last=customer?body.phone.slice(-4):'';o.consent='2.1'
- await db.set('o:'+ref,JSON.stringify(o),'EX',ttl)
- await db.zadd('recent',o.time,ref);await db.expire('recent',ttl);await db.zremrangebyscore('recent',0,o.time-ttl*1000)
+ await db.eval(stats.create,3,'o:'+ref,'recent',stats.key(o.time),JSON.stringify(o),ttl,o.time,...stats.args(o,null,o.time))
  return reply(200,{ref,total:o.total})
  }
  if(!crypto.timingSafeEqual(Buffer.from(digest(String(req.headers.authorization))),Buffer.from(digest('Bearer '+env.JL_ADMIN)))){
  return reply(await limit('auth:'+ip,8,900)?401:429,{})
+ }
+ if(req.url==='/report'){
+ valid([1,7,30,90,365].includes(body.days))
+ return reply(200,await stats.report(db,body.days))
  }
  if(req.url==='/list'){
  const refs=await db.zrevrange('recent',0,149)
@@ -73,10 +77,11 @@ const server=http.createServer(async(req,res)=>{
  if((flags||previous.gps==='revisar')&&body.called!==true)return reply(412,{})
  if(flags||previous.gps==='revisar')previous.call=true
  }
+ const from=previous.status,t=Date.now()
  const o=update(previous,body)
  const mark=body.fraud===true&&o.status==='Cancelado'?'revisar':o.status==='Entregado'?'entregados':''
  if(mark==='revisar')o.status='Fraude revisado'
- const saved=await db.eval("if redis.call('get',KEYS[1])~=ARGV[1] then return 0 end redis.call('set',KEYS[1],ARGV[2],'KEEPTTL') if ARGV[3]~='' then redis.call('hincrby',KEYS[2],ARGV[3],1) redis.call('expire',KEYS[2],604800) end return 1",2,key,'h:'+o.customer,raw,JSON.stringify(o),o.customer?mark:'')
+ const saved=await db.eval(stats.change,3,key,'h:'+o.customer,stats.key(t),raw,JSON.stringify(o),o.customer?mark:'',...stats.args(o,from,t))
  return reply(saved?200:409,{ok:!!saved})
  }catch(e){return reply(e.message==='invalid'||e instanceof SyntaxError?400:503,{})}
 })
@@ -85,7 +90,7 @@ return {server,db}
 async function boot(){
  const {server,db}=makeServer('test:'+crypto.randomUUID()+':')
  await new Promise(r=>server.listen(0,'127.0.0.1',r))
- try{await require('./integration.cjs')(server.address().port,origin,env.JL_ADMIN)}
+ try{await require('./integration.cjs')(server.address().port,origin,env.JL_ADMIN,db)}
  finally{server.close();db.disconnect()}
  makeServer('').server.listen(env.PORT||3000,'0.0.0.0')
 }

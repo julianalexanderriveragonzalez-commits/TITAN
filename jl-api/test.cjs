@@ -10,3 +10,15 @@ for(const patch of [{checked:false},{called:false},{paid:0},{status:'En preparac
 for(const status of ['Confirmado','En preparación','En camino','Entregado'])update(obj,{...data,status,version:obj.version,paid:status==='Entregado'?157500:78750})
 a.equal(obj.status,'Entregado')
 console.log('JL OK',menu.length)
+const stats=require('./data41.cjs')
+a.equal(stats.key(Date.parse('2026-12-28T04:59:59Z')),'jl41:2026-12-27')
+a.equal(stats.key(Date.parse('2026-12-28T05:00:00Z')),'jl41:2026-12-28')
+a.deepEqual(stats.metrics(obj,'Entregado',0),[])
+a.deepEqual(stats.metrics({...obj,paid:0},'En camino',0),[])
+a.deepEqual(stats.metrics({...obj,status:'Confirmado'},'Confirmado',0),[])
+for(const mode of [0,1,2]){
+ const fields=stats.metrics({...obj,mode,total:mode?152000:157500,paid:mode?152000:157500},'En preparación',0)
+ a.equal(fields[fields.indexOf('Domicilios COP')+1],mode?0:5500)
+ a.equal(fields[fields.indexOf('Productos COP')+1],152000)
+}
+console.log('JL 4.1 dates and totals OK')

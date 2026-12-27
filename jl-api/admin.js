@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),main=document.querySelector('main'),money=n=>'$'+n.toLocaleString('es-CO')
 let token='',timer
-function lock(){token='';$('pass').value='';$('inside').hidden=true;$('login').hidden=false;main.replaceChildren();$('note').textContent=''}
+function lock(){resetStats();$("datos").open=false;token='';$('pass').value='';$('inside').hidden=true;$('login').hidden=false;main.replaceChildren();$('note').textContent=''}
 async function api(path,data){
  clearTimeout(timer);timer=setTimeout(lock,600000)
  const r=await fetch(path,{headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(data),method:'POST'})
@@ -10,7 +10,7 @@ async function api(path,data){
 function filter(){for(const el of main.children)el.hidden=!el.id.includes($('find').value.trim().toUpperCase())}
 async function list(){
  try{
- const rows=await api('/list',{});if(!token)return
+ resetStats();const rows=await api('/list',{});if(!token)return
  $('pass').value='';$('login').hidden=true;$('inside').hidden=false;main.replaceChildren()
  $('note').textContent=rows.length?'':'No hay pedidos recientes.'
  for(const o of rows){
@@ -49,9 +49,52 @@ async function list(){
  catch(e){alert(e.message)}finally{save.disabled=false}
  }
  }
- filter()
+ filter();if($("datos").open)loadStats()
  }catch(e){$('note').textContent=e.message}
 }
 $('enter').onclick=()=>{token=$('pass').value.trim();list()}
 $('find').oninput=filter;$('exit').onclick=lock;$('refresh').onclick=list
 window.addEventListener('pagehide',lock)
+
+let snapshot=[],sequence=0
+function resetStats(){
+ sequence++;snapshot=[];$('csv').disabled=true;$('result').replaceChildren()
+}
+async function loadStats(){
+ resetStats()
+ if(!token||!$('datos').open)return
+ const request=sequence,box=$('result')
+ box.textContent='Consultando…'
+ try{
+  const rows=await api('/report',{days:Number($('days').value)})
+  if(!token||request!==sequence)return
+  if(!rows.length){box.textContent='Sin registros en este periodo.';return}
+  snapshot=rows
+  const sum={}
+  for(const row of rows)for(const [field,value] of Object.entries(row.values))sum[field]=(sum[field]||0)+Number(value)
+  box.replaceChildren()
+  function line(tag,label){const el=document.createElement(tag);el.textContent=label;box.append(el)}
+  line('h3',(sum.Ventas||0)+' ventas · '+money(sum['Total COP']||0))
+  line('p','Productos '+money(sum['Productos COP']||0)+' · Domicilios '+money(sum['Domicilios COP']||0))
+  line('p','Solicitudes '+(sum.Solicitudes||0)+' · Confirmaciones '+(sum.Confirmaciones||0)+' · Cancelaciones '+(sum.Cancelaciones||0))
+  const items=Object.keys(sum).filter(k=>k.startsWith('Unidades · ')).sort((a,b)=>sum[b]-sum[a])
+  if(items.length)line('strong','Productos vendidos')
+  for(const k of items)line('div',sum[k]+' × '+k.slice(11)+' · '+money(sum[k.replace('Unidades','Importe COP')]))
+  line('p','Datos al '+new Date().toLocaleString('es-CO',{timeZone:'America/Bogota'}))
+  $('csv').disabled=false
+ }catch(e){if(request===sequence)box.textContent='No se pudo consultar. Vuelve a ingresar o intenta de nuevo.'}
+}
+$('datos').ontoggle=loadStats
+$('days').onchange=loadStats
+$('consult').onclick=loadStats
+$('csv').onclick=()=>{
+ if(!token||!snapshot.length)return
+ const lines=['Fecha Colombia;Indicador;Valor']
+ for(const row of snapshot)for(const [key,value] of Object.entries(row.values)){
+  lines.push(row.date+';"'+key.replaceAll('"','""')+'";'+Number(value))
+ }
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}))
+ a.download='JL-'+snapshot[0].date+'-'+$('days').value+'dias.csv'
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
