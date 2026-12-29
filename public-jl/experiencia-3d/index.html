@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Viajero JL · Barrio Boyacá</title>
+<link rel="stylesheet" href="/experiencia-3d/visita.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.175.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.175.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="vista"><canvas id="escena" aria-label="Recorrido animado del restaurante"></canvas>
+<div id="respaldo"><img id="portada" src="/experiencia-3d/fotos/01.webp" alt="Entrada de Surtidora de Aves JL"><video id="tour" muted playsinline loop hidden></video></div></div>
+<header><a href="/#cartaJL" target="_top" data-volver>‹ Volver a la carta</a>
+<button id="galeria" type="button">Fotos</button><select id="calidad" aria-label="Calidad gráfica" hidden><option value="mobile">Móvil</option><option value="high">Alto</option><option value="ultra">Ultra</option></select></header>
+<dialog id="album" aria-label="Fotos del restaurante" style="background:#211b17;color:white;border:0;border-radius:18px;max-width:94vw;padding:10px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span id="pieFoto" aria-live="polite"></span><button id="cerrarFotos">Cerrar</button></div>
+<img id="fotoLocal" style="display:block;max-width:86vw;max-height:60dvh;margin:10px auto;object-fit:contain" alt="">
+<div style="display:flex;justify-content:space-between;gap:12px"><button id="anterior">‹ Anterior</button><button id="siguiente">Siguiente ›</button></div>
+<small>Fotografías retocadas con IA</small></dialog>
+<output id="fps" aria-label="Cuadros por segundo" style="position:fixed;right:12px;top:76px;background:#21160fe8;color:white;border-radius:9px;padding:4px 9px;font:13px monospace;pointer-events:none" hidden></output><main>
+<nav hidden id="modos"><button id="guiado">Iniciar visita</button><button id="manual">Caminar</button><button id="orbita">Órbita</button></nav>
+<div id="pad" hidden><button data-k="a">↶</button><button data-k="w">▲</button><button data-k="s">▼</button><button data-k="d">↷</button><button id="mesa">Sentarme</button></div>
+<section id="estado"><small>DUITAMA · BARRIO BOYACÁ</small><h1 id="texto" aria-live="polite">Preparando el Barrio Boyacá…</h1>
+<div id="pedir" hidden><button>Almuerzo JL</button><button>Pollo asado</button><button>Bandeja</button><button>Bebida</button></div>
+<div id="acciones" hidden>
+<a data-volver="domicilio" target="_top" href="/?jl3d=domicilio#cartaJL">Pedir domicilio</a>
+<a data-volver href="/#cartaJL" target="_top">Ver carta</a>
+<a target="_blank" rel="noopener" href="https://wa.me/573215611353?text=Hola%2C%20quiero%20consultar%20la%20carta%20de%20Surtidora%20de%20Aves%20JL">Escribir por WhatsApp</a>
+<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=5.8263041%2C-73.0455308">Cómo llegar ↗ Maps</a>
+<a target="_blank" rel="noopener" href="https://www.waze.com/ul?ll=5.8263041,-73.0455308&amp;navigate=yes">Cómo llegar · Waze</a></div>
+<button id="repetir" hidden>Repetir visita</button>
+</section>
+<details id="cine" hidden><summary>Modo Cine / Grabar video</summary>
+<div class="barra">
+<select id="formato" aria-label="Formato"><option value="9:16">9:16 · Vertical</option><option value="16:9">16:9 · Horizontal</option></select>
+<select id="plato" aria-label="Plato del video"><option>Pollo asado</option><option>Almuerzo JL</option><option>Bandeja</option><option>Bebida</option></select>
+<label><input id="sub" type="checkbox" checked> Subtítulos</label>
+<label><input id="voz" checked type="checkbox"> Voz en vivo</label>
+<button id="grabar">● Grabar 18 s</button><button id="foto">Capturar PNG</button>
+<a id="guardar" hidden>Guardar video</a></div>
+<p id="nota" role="status">Video con voces y música. Mantén abierta esta ventana durante la grabación.</p></details>
+</main>
+<script type="module" src="/experiencia-3d/visita.js"></script></body></html>
