@@ -121,7 +121,7 @@ export function barrio(scene, renderer, quality) {
     }
     if(name==='fachada_surtidora.jpg')img.onerror=()=>{img.onerror=null;img.src='/experiencia-3d/fotos/frente-original.webp'}
     if(name==='interior_surtidora.jpg')img.onerror=()=>{img.onerror=()=>{img.onerror=null;img.src='/comedor-jl.webp'};img.src='/experiencia-3d/fotos/04.webp'}
-    img.src=files+name
+    img.src=name.startsWith('/')?name:files+name
   }
   image('fachada_surtidora.jpg',(tex,front)=>{
     if(front || Math.abs(tex.image.width/tex.image.height-1536/1157)<.01){
@@ -186,6 +186,14 @@ export function barrio(scene, renderer, quality) {
   // Video local sin audio para preservar la captura del lienzo.
   const backdrop=mesh(new T.PlaneGeometry(6.5,3.65),new T.MeshBasicMaterial({toneMapped:false}),0,2,-8.89)
   backdrop.visible=false
+  // Continuación fotográfica del salón en los paños laterales.
+  for(const side of [-1,1]){
+    const z=side<0?-5.82:-5.96
+    image('/experiencia-3d/fotos/'+(side<0?'03':'06')+'.webp',map=>{
+      const wall=mesh(new T.PlaneGeometry(5.65,2.94),standard(0xcacaca,{map,roughness:.96,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.18}),side*4.9,2.45,z)
+      wall.rotation.y=-side*Math.PI/2
+    })
+  }
   const video=document.createElement('video')
   video.muted=true;video.playsInline=true;video.loop=true
   let failed=false

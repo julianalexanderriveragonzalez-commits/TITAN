@@ -1,3 +1,4 @@
+import {humano,gesture} from './humanos.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -53,36 +54,6 @@ export function personajes(scene,onTimeout=()=>{}){
  const draco=new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.175.0/examples/jsm/libs/draco/gltf/')
  draco.setWorkerLimit(1)
  const loader=new GLTFLoader().setDRACOLoader(draco)
- // Contenedores GLB autocontenidos, orientación +Z, clips in situ y sin desplazamiento de raíz.
- async function load(actor,file){
-   const ctrl=new AbortController()
-   const timer=setTimeout(()=>{ctrl.abort();onTimeout()},12000)
-   try{
-     const response=await fetch('/static/modelos/'+file,{signal:ctrl.signal})
-     if(!response.ok||Number(response.headers.get('content-length'))>8000000)return
-     const bytes=await response.arrayBuffer()
-     if(bytes.byteLength>8000000||bytes.byteLength<20||new DataView(bytes).getUint32(0,true)!==0x46546c67)return
-     const glb=await loader.parseAsync(bytes,'/static/modelos/')
-     if(ctrl.signal.aborted)return
-     const clips={}
-     for(const [name,regex] of Object.entries({
-       walk:/walk|caminar/i,idle:/idle|de pie|reposo/i,sit:/^sit$|sit down|sentarse/i,
-       eat:/^eat|eating|comer/i,talk:/talk|hablar/i,wave:/wave|salud/i,carry:/carry|plato|llevar/i
-     }))clips[name]=glb.animations.find(c=>c.duration>0&&regex.test(c.name.trim()))
-     const needed=actor.staff?['walk','idle','talk']:['walk','idle','wave','sit','eat','talk']
-     const missing=needed.filter(key=>!clips[key])
-     if(missing.length)return console.warn(file,'Faltan clips',missing)
-     const model=glb.scene,box=new T.Box3().setFromObject(model)
-     const height=box.max.y-box.min.y
-     if(!(height>0))return
-     const scale=1.78/height
-     const holder=new T.Group();holder.scale.setScalar(scale);holder.position.y=-box.min.y*scale;holder.add(model)
-     model.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true})
-     model.visible=false;actor.root.add(holder)
-     actor.ready={model,clips,mixer:new T.AnimationMixer(model)}
-   }catch{ /* El personaje articulado permanece disponible. */ }
-   finally{clearTimeout(timer)}
- }
  function actor(staff){
    const root=joint(scene),body=joint(root),hip=joint(body,0,.91,0)
    const skin=staff?0xbd7956:0xd9926c,shirt=staff?0xbc2c1f:0x16605b,jeans=staff?black:0x253958
@@ -112,7 +83,7 @@ export function personajes(scene,onTimeout=()=>{}){
    }
    const a={root,body,hip,head,limbs,staff,bag}
    scene.userData.contact(root,0,0,.94,.76)
-   load(a,staff?'mesero.glb':'avatar_cliente.glb')
+   humano(a,loader).catch(e=>console.warn('JL · respaldo',e))
    return a
  }
  const guest=actor(false),staff=actor(true)
@@ -139,9 +110,10 @@ export function personajes(scene,onTimeout=()=>{}){
    a.body.visible=false;model.visible=true
    // El gesto de saludo manda sobre la marcha. Talk del cliente empieza sentado.
    const seated=sit>0
-   const clip=wave&&clips.wave?clips.wave:carry?(clips.carry||clips.walk):seated?
-     (t>=8.1&&t<9.3||t>=13.35&&t<15.5?clips.talk:t>=11.6&&t<16?clips.eat:clips.sit):
+   const wanted=wave&&clips.wave?clips.wave:carry?(clips.carry||clips.walk):seated?
+     (t>=8.1&&t<9.3||t>=13.35&&t<15.5?(clips.talk||clips.sit):t>=11.6&&t<16?(clips.eat||clips.sit):clips.sit):
      walk?clips.walk:talk?clips.talk:clips.idle
+   const clip=wanted||clips.idle
    if(a.clip!==clip){
      a.clip=clip
      const action=mixer.clipAction(clip).reset()
@@ -159,6 +131,7 @@ export function personajes(scene,onTimeout=()=>{}){
      Math.max(0,t-start)%clip.duration
    if(!wave)a.waveStart=null
    mixer.update(dt);a.last=t
+   gesture(a,t,sit,bite,carry,wave,talk,clip)
  }
  let previous=0
  return function update(t,dish='Pollo asado',manual){
