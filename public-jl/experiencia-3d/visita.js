@@ -1,5 +1,5 @@
 // En esta página aislada los únicos mensajes aceptados por la carta son volver y domicilio.
-const el=id=>document.getElementById(id)
+
 const ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
 let failed=false,recording=false,url,renderer,anim,temporary
 for(const link of document.querySelectorAll('[data-volver]'))link.onclick=e=>{
@@ -45,7 +45,7 @@ async function init(){
  renderer=new T.WebGLRenderer({canvas:ui.escena,context:gl,antialias:true})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,.045,100)
  ui.calidad.value=matchMedia('(pointer: coarse)').matches?'mobile':'high'
- const world=barrio(scene,renderer,ui.calidad.value),people=personajes(scene),movie=cine(renderer,scene,camera)
+ const world=barrio(scene,renderer,ui.calidad.value),people=personajes(scene,()=>{if(!recording)fallback()}),movie=cine(renderer,scene,camera)
  function resize(){
   if(recording||failed)return
   renderer.setPixelRatio(Math.min(devicePixelRatio,{mobile:1,high:1.4,ultra:2}[ui.calidad.value]))
