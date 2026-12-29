@@ -7,8 +7,8 @@ for(const link of document.querySelectorAll('[data-volver]'))link.onclick=e=>{
  e.preventDefault()
  parent.postMessage({jlVisita:link.dataset.volver||'volver'},location.origin)
 }
-const shots=['Fachada','Mesas y entrada','Bebidas y caja','Horno y mostrador','Flores en recepción','Salón y mural','Detalle del ramo','Llegada al local','Barrio Boyacá','Vista desde la calle']
-const photoURL=i=>'/experiencia-3d/fotos/'+String(i+1).padStart(2,'0')+'.webp'
+const shots=['Fachada','Mesas y entrada','Bebidas y caja','Horno y mostrador','Flores en recepción','Salón y mural','Detalle del ramo','Llegada al local','Barrio Boyacá','Vista desde la calle','Esquina de la heladería','Avenida en subida','Entrada de frente','Taxis en la esquina','Jardinera del barrio','Andén y sombrilla','Aviso circular y vitrina','Avenida y separador','Vista desde el otro andén','Panorámica de la cuadra']
+const photoURL=i=>i===12?'/experiencia-3d/fotos/frente-original.webp':'/experiencia-3d/fotos/'+String(i+1).padStart(2,'0')+'.webp'
 let current=0
 function showPhoto(i){
  current=(i+shots.length)%shots.length

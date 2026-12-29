@@ -150,12 +150,32 @@ export function barrio(scene, renderer, quality) {
       cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height)
       const tex=new T.CanvasTexture(cv)
       tex.colorSpace=T.SRGBColorSpace
-      apply(tex)
+      apply(tex,img.src.endsWith("/frente-original.webp"))
     }
+    if(name==='fachada_surtidora.jpg')img.onerror=()=>{img.onerror=null;img.src='/experiencia-3d/fotos/frente-original.webp'}
     if(name==='interior_surtidora.jpg')img.onerror=()=>{img.onerror=()=>{img.onerror=null;img.src='/comedor-jl.webp'};img.src='/experiencia-3d/fotos/04.webp'}
     img.src=files+name
   }
-  image('fachada_surtidora.jpg',tex=>{
+  image('fachada_surtidora.jpg',(tex,front)=>{
+    if(front){
+      // Toma 13. Coordenadas en píxeles de la imagen original, antes de reducirla.
+      const mat=standard(0xffffff,{map:tex,roughness:.63,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.22})
+      function panel(x,y,z,w,h,points,parent=root){
+        const g=new T.PlaneGeometry(w,h)
+        points.forEach(([u,v],i)=>g.attributes.uv.setXY(i,u/1536,1-v/1157))
+        mesh(g,mat,x,y,z,parent)
+      }
+      panel(-3.1,1.4,.19,3.8,2.8,[[0,410],[294,413],[0,906],[280,884]])
+      panel(3.1,1.4,.19,3.8,2.8,[[720,420],[1320,425],[720,884],[1320,869]])
+      for(const {s,leaf} of door){
+        leaf.children[2].visible=false
+        const points=s<0?[[294,413],[508,416],[280,884],[501,884]]:[[508,416],[720,420],[501,884],[720,884]]
+        panel(0,1.4,.055,1.2,2.8,points,leaf)
+      }
+      proxySign.visible=false
+      panel(0,3.4,.25,5.55,1.2,[[171,1],[1365,55],[167,274],[1371,302]])
+      return
+    }
     const mat=standard(0xffffff,{map:tex})
     for(const [x,y,w,h] of [[-3.1,2,3.8,4],[3.1,2,3.8,4],[0,3.4,2.4,1.2]]){
       const g=new T.PlaneGeometry(w,h),uv=g.attributes.uv
@@ -172,7 +192,7 @@ export function barrio(scene, renderer, quality) {
   pen.fillText('Surtidora de Aves JL',512,91,967)
   const sign=new T.CanvasTexture(label)
   sign.colorSpace=T.SRGBColorSpace
-  mesh(new T.PlaneGeometry(8,1),standard(0xffffff,{map:sign,emissiveMap:sign,emissive:0xffffff,emissiveIntensity:.65}),0,3.4,.25)
+  const proxySign=mesh(new T.PlaneGeometry(8,1),standard(0xffffff,{map:sign,emissiveMap:sign,emissive:0xffffff,emissiveIntensity:.65}),0,3.4,.25)
   // Rótulo real de la entrada existente. Compensar la pendiente con tiras verticales.
   const original=new Image()
   original.onload=()=>{
