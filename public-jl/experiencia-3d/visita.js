@@ -7,6 +7,20 @@ for(const link of document.querySelectorAll('[data-volver]'))link.onclick=e=>{
  e.preventDefault()
  parent.postMessage({jlVisita:link.dataset.volver||'volver'},location.origin)
 }
+const shots=['Fachada','Mesas y entrada','Bebidas y caja','Horno y mostrador','Flores en recepción','Salón y mural','Detalle del ramo','Llegada al local','Barrio Boyacá','Vista desde la calle']
+const photoURL=i=>'/experiencia-3d/fotos/'+String(i+1).padStart(2,'0')+'.webp'
+let current=0
+function showPhoto(i){
+ current=(i+shots.length)%shots.length
+ ui.fotoLocal.src=photoURL(current)
+ ui.fotoLocal.alt=shots[current]
+ ui.pieFoto.textContent=(current+1)+' / '+shots.length+' · '+shots[current]
+}
+ui.galeria.onclick=()=>{showPhoto(current);ui.album.showModal()}
+ui.cerrarFotos.onclick=()=>ui.album.close()
+ui.anterior.onclick=()=>showPhoto(current-1)
+ui.siguiente.onclick=()=>showPhoto(current+1)
+ui.album.onkeydown=e=>{if(e.key==='ArrowRight')ui.siguiente.click();if(e.key==='ArrowLeft')ui.anterior.click()}
 function fallback(){
  if(failed)return
  failed=true
@@ -21,8 +35,12 @@ function fallback(){
  ui.tour.onerror=()=>{ui.tour.hidden=true}
  ui.tour.src='/static/modelos/recorrido_surtidora.mp4'
  ui.tour.play().catch(()=>{})
- let dining=false
- setInterval(()=>{if(ui.tour.hidden)ui.portada.src=(dining=!dining)?'/comedor-jl.webp':'/entrada-jl.jpg'},4600)
+ let i=0
+ setInterval(()=>{
+  if(ui.album.open||!ui.tour.hidden||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  i=(i+1)%shots.length
+  ui.portada.src=photoURL(i);ui.portada.alt=shots[i]
+ },4600)
  renderer?.dispose()
 }
 function line(t,dish){
@@ -91,7 +109,7 @@ async function init(){
   if(failed)return
   try{
    const delta=Math.max(0,Math.min(.1,(now-last)/1000));last=now
-   if(!closing){
+   if(!closing&&!ui.album.open){
     t=recording?Math.max(0,Math.min(18,(now-start)/1000)):Math.min(choice?18:7,t+delta)
     const dish=choice||ui.plato.value
     // Hold the welcome line long enough to read during automatic recording.

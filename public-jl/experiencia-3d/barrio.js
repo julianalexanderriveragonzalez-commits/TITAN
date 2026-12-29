@@ -152,7 +152,7 @@ export function barrio(scene, renderer, quality) {
       tex.colorSpace=T.SRGBColorSpace
       apply(tex)
     }
-    if(name==='interior_surtidora.jpg')img.onerror=()=>{img.onerror=null;img.src='/comedor-jl.webp'}
+    if(name==='interior_surtidora.jpg')img.onerror=()=>{img.onerror=()=>{img.onerror=null;img.src='/comedor-jl.webp'};img.src='/experiencia-3d/fotos/04.webp'}
     img.src=files+name
   }
   image('fachada_surtidora.jpg',tex=>{
@@ -207,7 +207,7 @@ export function barrio(scene, renderer, quality) {
     failed=true;video.pause()
     image('interior_surtidora.jpg',tex=>{
       backdrop.material.map?.dispose()
-      backdrop.material.map=tex
+      backdrop.scale.x=(tex.image.width/tex.image.height)*3.65/6.5;backdrop.material.map=tex
       backdrop.material.needsUpdate=true;backdrop.visible=true
     })
   }

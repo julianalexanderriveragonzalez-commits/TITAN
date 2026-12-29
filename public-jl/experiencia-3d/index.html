@@ -6,9 +6,14 @@
 </head>
 <body>
 <div id="vista"><canvas id="escena" aria-label="Recorrido animado del restaurante"></canvas>
-<div id="respaldo"><img id="portada" src="/entrada-jl.jpg" alt="Entrada de Surtidora de Aves JL"><video id="tour" muted playsinline loop hidden></video></div></div>
+<div id="respaldo"><img id="portada" src="/experiencia-3d/fotos/01.webp" alt="Entrada de Surtidora de Aves JL"><video id="tour" muted playsinline loop hidden></video></div></div>
 <header><a href="/#cartaJL" target="_top" data-volver>‹ Volver a la carta</a>
-<select id="calidad" aria-label="Calidad gráfica" hidden><option value="mobile">Móvil</option><option value="high">Alto</option><option value="ultra">Ultra</option></select></header>
+<button id="galeria" type="button">Fotos</button><select id="calidad" aria-label="Calidad gráfica" hidden><option value="mobile">Móvil</option><option value="high">Alto</option><option value="ultra">Ultra</option></select></header>
+<dialog id="album" aria-label="Fotos del restaurante" style="background:#211b17;color:white;border:0;border-radius:18px;max-width:94vw;padding:10px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span id="pieFoto" aria-live="polite"></span><button id="cerrarFotos">Cerrar</button></div>
+<img id="fotoLocal" style="display:block;max-width:86vw;max-height:60dvh;margin:10px auto;object-fit:contain" alt="">
+<div style="display:flex;justify-content:space-between;gap:12px"><button id="anterior">‹ Anterior</button><button id="siguiente">Siguiente ›</button></div>
+<small>Fotografías retocadas con IA</small></dialog>
 <main>
 <section id="estado"><small>DUITAMA · BARRIO BOYACÁ</small><h1 id="texto" aria-live="polite">Preparando el Barrio Boyacá…</h1>
 <div id="pedir" hidden><button>Almuerzo JL</button><button>Pollo asado</button><button>Bandeja</button><button>Bebida</button></div>
