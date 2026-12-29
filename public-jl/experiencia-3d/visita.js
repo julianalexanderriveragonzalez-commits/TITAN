@@ -24,7 +24,7 @@ ui.siguiente.onclick=()=>showPhoto(current+1)
 ui.album.onkeydown=e=>{if(e.key==='ArrowRight')ui.siguiente.click();if(e.key==='ArrowLeft')ui.anterior.click()}
 function fallback(){
  if(failed)return
- failed=true;ui.modos.hidden=ui.pad.hidden=true
+ failed=true;ui.fps.hidden=true;ui.modos.hidden=ui.pad.hidden=true
  clearTimeout(temporary)
  cancelAnimationFrame(anim)
  window.speechSynthesis?.cancel()
@@ -135,6 +135,7 @@ async function init(){
   start=performance.now();recording=true
   document.body.classList.add('film')
  }
+ let sampled=performance.now(),frames=0
  function frame(now){
   if(failed)return
   try{
@@ -156,6 +157,13 @@ async function init(){
     ui.acciones.hidden=ui.repetir.hidden=t<16
     world.update(t);people(t,dish);movie.render(t,dish,msg,ui.sub.checked)
     if(recording&&t>=18){closing=true;movie.stop()}
+   }
+   // Solo cuenta fotogramas de la visita, nunca los de un menú abierto.
+   ui.fps.hidden=recording||ui.cine.open||ui.album.open||paused||document.hidden
+   if(ui.fps.hidden){sampled=now;frames=0}
+   else if(++frames && now-sampled>=1000){
+     ui.fps.textContent=Math.round(1000*frames/(now-sampled))+' FPS'
+     frames=0;sampled=now
    }
    anim=requestAnimationFrame(frame)
   }catch(e){console.warn('Recorrido JL',e);if(recording)movie.stop();fallback()}

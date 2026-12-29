@@ -1481,7 +1481,7 @@ clearPoint()
  const link=document.getElementById('jlVisitaLink'),modal=document.getElementById('jlVisitaModal'),exit=document.getElementById('jlSalir3')
  let frame
  function carta(delivery){
-  if(delivery)document.querySelector('#modes button')?.click()
+  if(delivery && document.getElementById('mode')?.selectedIndex!==0)document.querySelector('#modes button')?.click()
   document.getElementById('cartaJL')?.scrollIntoView()
  }
  const url=new URL(location.href)
