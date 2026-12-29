@@ -1,6 +1,6 @@
 # Surtidora de Aves JL · Realismo 2.0
 
-Vista previa local de la rama de desarrollo. Los personajes visibles son los de respaldo. Los dos GLB humanos aún no se han incorporado.
+Capturas anteriores de la vista previa local de la rama de desarrollo. Los personajes visibles son los de respaldo. Los dos GLB humanos aún no se han incorporado.
 
 ![Entrada, letrero fotográfico y andén](exterior.jpg)
 
@@ -10,9 +10,9 @@ Vista previa local de la rama de desarrollo. Los personajes visibles son los de 
 
 La página principal sigue sirviendo la tienda. El botón existente monta la visita en un iframe. Las rutas directas de la visita redirigen a la tienda cuando se abren fuera del modal. Para probar, usa la raíz del servicio con esta rama y pulsa Experiencia 3D.
 
-- public-jl/experiencia-3d/realismo.js genera las superficies con color, normales y rugosidad. Agrupa piezas estáticas por material. El entorno de iluminación local es una reducción a 256 × 128 de [Venice Sunset de Poly Haven](https://polyhaven.com/a/venice_sunset), CC0. No es una panorámica de Duitama.
+- public-jl/experiencia-3d/realismo.js genera las superficies con color, normales y rugosidad. Agrupa piezas estáticas por material. En Alto y Ultra el entorno de iluminación local es una reducción a 256 × 128 de [Venice Sunset de Poly Haven](https://polyhaven.com/a/venice_sunset), CC0. No es una panorámica de Duitama.
 - barrio.js coloca las fotos y el video y controla las sombras. En Móvil usa 1024 y en Alto y Ultra usa 2048.
-- visita.js ajusta la resolución móvil entre 70 y 100 % de las dimensiones CSS durante la visita. Cine conserva su resolución de exportación.
+- visita.js ajusta la resolución móvil entre 55 y 100 % de las dimensiones CSS durante la visita. Cine conserva su resolución de exportación.
 - cine.js importa efectos.js solo en Alto y Ultra. El compositor aplica SSAO, bloom y salida ACES. El mezclador de audio no cambia.
 - paseo.js limita el movimiento junto al carro y las materas de entrada.
 - personajes.js descarga cada GLB por separado, utiliza GLTFLoader con Draco y sincroniza los clips con el reloj de la visita. El respaldo sigue disponible para archivos ausentes, inválidos, sin clips requeridos, con más de 8 000 000 bytes o que excedan 12 segundos de espera.

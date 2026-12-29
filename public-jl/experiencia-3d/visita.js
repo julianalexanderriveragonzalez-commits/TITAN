@@ -56,16 +56,17 @@ function line(t,dish){
 }
 async function init(){
  if(navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2||navigator.connection?.saveData)return fallback()
- const gl=ui.escena.getContext('webgl2',{antialias:true,alpha:false})
+ const antialias=!matchMedia('(pointer: coarse)').matches
+ const gl=ui.escena.getContext('webgl2',{antialias,alpha:false})
  if(!gl)return fallback()
  ui.escena.addEventListener('webglcontextlost',fallback,{once:true})
  const [T,{barrio},{personajes},{cine},{paseo}]=await Promise.all([import('three'),import('./barrio.js'),import('./personajes.js'),import('./cine.js'),import('./paseo.js')])
  if(failed)return
- renderer=new T.WebGLRenderer({canvas:ui.escena,context:gl,antialias:true})
+ renderer=new T.WebGLRenderer({canvas:ui.escena,context:gl,antialias})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,.045,100)
  ui.calidad.value=matchMedia('(pointer: coarse)').matches?'mobile':'high'
  const world=barrio(scene,renderer,ui.calidad.value),people=personajes(scene),movie=cine(renderer,scene,camera)
- let mobileScale=1,stable=0
+ let mobileScale=.8,stable=0
  function resize(){
   if(recording||failed)return
   renderer.setPixelRatio(Math.min(devicePixelRatio,{mobile:mobileScale,high:1.4,ultra:2}[ui.calidad.value]))
@@ -167,7 +168,7 @@ async function init(){
      // Histéresis para no cambiar el tamaño del lienzo en cada fotograma.
      if(ui.calidad.value==='mobile'&&!recording){
        stable=fps>=58?stable+1:0
-       const next=fps<47?Math.max(.7,mobileScale-.1):stable>=4?Math.min(1,mobileScale+.1):mobileScale
+       const next=fps<50?Math.max(.55,mobileScale-.08):stable>=5?Math.min(1,mobileScale+.05):mobileScale
        if(Math.abs(next-mobileScale)>.01){mobileScale=next;stable=0;resize()}
      }
      frames=0;sampled=now

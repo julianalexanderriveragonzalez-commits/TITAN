@@ -1,4 +1,5 @@
-import {humano,gesture} from './humanos.js'
+import {civil} from './civiles.js'
+import {humano} from './humanos.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -25,17 +26,18 @@ export function personajes(scene,onTimeout=()=>{}){
  }
  const wood=0x9a502a,black=0x23242a,cream=0xfff2d8
  const table=joint(scene,0,0,-5.45),chair=joint(scene)
- part(table,0,.745,0,1.32,.08,1.1,wood,new RoundedBoxGeometry(1,1,1,2,.065))
+ part(table,0,.761,0,1.51,.048,1.04,wood,new RoundedBoxGeometry(1,1,1,2,.065))
  scene.userData.contact(table,0,0,2,1.8)
  scene.userData.contact(chair,0,0,.98,.91)
- part(table,0,.36,0,.12,.72,.12,black,cylinder)
- part(table,0,.035,0,.66,.07,.66,black,cylinder)
- part(chair,0,.43,0,.5,.07,.48,wood)
- part(chair,0,.89,.225,.49,.1,.05,wood)
- for(let k=-2;k<=2;k++)part(chair,k*.073,.65,.216,.022,.42,.023,wood)
+ part(table,0,.729,0,1.51,.02,1.04,cream)
+ part(table,0,.698,0,1.47,.045,1,black)
+ for(const x of [-.68,.68])for(const z of [-.45,.45])part(table,x,.34,z,.052,.68,.052,black)
+ part(chair,0,.43,0,.5,.07,.48,cream)
+ part(chair,0,.89,.225,.49,.1,.05,cream)
+ for(let k=-2;k<=2;k++)part(chair,k*.073,.65,.216,.022,.42,.023,cream)
  for(const side of [-1,1]){
-   part(chair,.19*side,.22,-.19,.045,.44,.045,black)
-   part(chair,.19*side,.47,.19,.045,.94,.045,black)
+   part(chair,.19*side,.22,-.19,.045,.44,.045,0xc29b76)
+   part(chair,.19*side,.47,.19,.045,.94,.045,cream)
  }
  // Comida y bebida comparten una bandeja animada.
  const plate=joint(scene),roast=joint(plate),drink=joint(plate),sides=joint(plate),bowl=joint(plate)
@@ -55,33 +57,9 @@ export function personajes(scene,onTimeout=()=>{}){
  draco.setWorkerLimit(1)
  const loader=new GLTFLoader().setDRACOLoader(draco)
  function actor(staff){
-   const root=joint(scene),body=joint(root),hip=joint(body,0,.91,0)
-   const skin=staff?0xbd7956:0xd9926c,shirt=staff?0xbc2c1f:0x16605b,jeans=staff?black:0x253958
-   part(hip,0,.25,0,.415,.615,.29,shirt,oval)
-   part(hip,0,.53,0,.124,.17,.124,skin,cylinder)
-   const head=joint(hip,0,.65,.018)
-   part(head,0,0,0,.267,.332,.282,skin,oval)
-   part(head,0,.089,-.022,.284,.21,.299,0x311e17,oval)
-   part(head,0,-.015,.139,.045,.045,.049,skin,oval)
-   let bag
-   if(staff){
-     part(hip,0,.035,.142,.36,.52,.026,cream)
-     part(head,0,.13,0,.295,.097,.29,shirt,cylinder)
-     part(head,0,.082,.122,.252,.018,.18,shirt,oval)
-   }else bag=part(hip,0,.25,-.163,.36,.435,.186,0xa25d31,oval)
-   const limbs=[]
-   for(const side of [-1,1]){
-     part(head,.055*side,.021,.128,.027,.032,.018,black,oval)
-     const leg=joint(hip,.11*side,0,0),knee=joint(leg,0,-.418,0)
-     part(leg,0,-.185,0,.174,.5,.19,jeans,oval)
-     part(knee,0,-.177,0,.14,.466,.16,jeans,oval)
-     part(knee,0,-.413,.039,.155,.125,.27,black,oval)
-     const arm=joint(hip,.227*side,.42,0),elbow=joint(arm,0,-.307,0)
-     part(arm,0,-.138,0,.143,.366,.15,shirt,oval)
-     part(elbow,0,-.145,0,.104,.353,.105,skin,oval)
-     limbs.push({leg,knee,arm,elbow,side})
-   }
-   const a={root,body,hip,head,limbs,staff,bag}
+   const root=joint(scene),body=civil(staff)
+   root.add(body)
+   const a={root,body,staff}
    scene.userData.contact(root,0,0,.94,.76)
    humano(a,loader).catch(e=>console.warn('JL · respaldo',e))
    return a
@@ -91,29 +69,15 @@ export function personajes(scene,onTimeout=()=>{}){
  const inside=path([[0,0,0],[-.18,0,-2],[0,0,-4.48]])
  const service=path([[1.15,0,-5.45],[1.25,0,-6.42],[.5,0,-6.72],[-3.3,0,-6]])
  const tray=V(0,0,0),target=V(0,.787,-5.14)
- function pose(a,t,walk,sit,bite,carry,wave,talk){
+ function pose(a,t,walk,sit,carry,wave,talk){
    a.root.position.y=a.root.position.z>2?-.08:0
-   if(a.bag)a.bag.visible=sit<.25
-   const step=Math.sin(t*9)*walk
-   a.hip.position.y=.91-.35*sit+.038*Math.abs(step)
-   a.head.rotation.y=talk*.33*Math.sin(4*t)+(a.staff?0:-.63*sit)
-   a.head.rotation.x=.22*bite+.085*Math.sin(t*12)*talk
-   for(const {leg,knee,arm,elbow,side} of a.limbs){
-     leg.rotation.x=step*side*.51-sit*1.5
-     knee.rotation.x=Math.max(0,step*side)*.58+sit*1.49
-     arm.rotation.x=.38*side*step*(1-carry)-.92*carry-.55*sit
-     elbow.rotation.x=-.2-.49*carry-.65*sit
-     if(side<0){arm.rotation.x-=.29*bite+wave*1.86;elbow.rotation.x-=1.12*bite+.65*wave;arm.rotation.z=-wave*(.52+.28*Math.sin(15*t))}
-   }
    if(!a.asset)return
    const {model,mixer,clips}=a.asset
-   a.body.visible=false;model.visible=true
-   // El gesto de saludo manda sobre la marcha. Talk del cliente empieza sentado.
-   const seated=sit>0
-   const wanted=wave&&clips.wave?clips.wave:carry?(clips.carry||clips.walk):seated?
-     (t>=8.1&&t<9.3||t>=13.35&&t<15.5?(clips.talk||clips.sit):t>=11.6&&t<16?(clips.eat||clips.sit):clips.sit):
-     walk?clips.walk:talk?clips.talk:clips.idle
-   const clip=wanted||clips.idle
+   model.visible=true
+   const role=wave?'wave':carry?'carry':sit?
+     (t>=11.6&&t<16&&!(t>=13.35&&t<15.5)?'eat':'sit'):
+     walk?'walk':talk?'talk':'idle'
+   const clip=clips[role]||clips.idle
    if(a.clip!==clip){
      a.clip=clip
      const action=mixer.clipAction(clip).reset()
@@ -131,12 +95,15 @@ export function personajes(scene,onTimeout=()=>{}){
      Math.max(0,t-start)%clip.duration
    if(!wave)a.waveStart=null
    mixer.update(dt);a.last=t
-   gesture(a,t,sit,bite,carry,wave,talk,clip)
+
  }
  let previous=0
  return function update(t,dish='Pollo asado',manual){
    for(const a of [guest,staff]){
-     if(a.ready&&!a.asset)a.asset=a.ready
+     if(a.ready&&!a.asset){
+       a.asset=a.ready
+       a.body.removeFromParent();a.body.geometry.dispose();a.body.material.dispose()
+     }
      if(t<previous&&a.asset){a.asset.mixer.stopAllAction();a.action=null;a.clip=null;a.waveStart=null;a.last=t}
    }
    previous=t
@@ -147,15 +114,15 @@ export function personajes(scene,onTimeout=()=>{}){
    if(manual){
      guest.root.position.set(manual.x,0,manual.z)
      guest.root.rotation.y=manual.angle-2.95*manual.wave
-     pose(guest,manual.time,+manual.walk,0,0,0,manual.wave,manual.wave)
+     pose(guest,manual.time,+manual.walk,0,0,manual.wave,manual.wave)
      chair.position.set(-1.3,0,-3.68);plate.visible=false
      service.getPointAt(0,staff.root.position);staff.root.rotation.y=-1.26
-     pose(staff,manual.time,0,0,0,0,0,0);return
+     pose(staff,manual.time,0,0,0,0,0);return
    }
    const sit=ease(t,6.34,7)
-   chair.position.set(-1.3*(1-ease(t,5.96,6.6)),0,-3.68-.82*sit)
-   const bite=(.5-.5*Math.cos((t-11.6)*5))*ease(t,11.6,12)*(1-ease(t,15.5,16))
-   pose(guest,t,(1-wave)*(1-ease(t,6.15,6.45)),sit,bite,0,wave,t>=7&&t<9||t>13?1:0)
+   if(guest.asset?.clips.sit)chair.position.set(-1.3*(1-ease(t,5.96,6.6)),0,-3.68-.82*sit)
+   else chair.position.set(-1.3,0,-3.68)
+   pose(guest,t,(1-wave)*(1-ease(t,6.15,6.45)),sit,0,wave,t>=7&&t<9||t>13?1:0)
    const out=ease(t,7.4,9.05),back=ease(t,9.17,10.97)
    const u=out-back
    service.getPointAt(u,staff.root.position)
@@ -163,8 +130,8 @@ export function personajes(scene,onTimeout=()=>{}){
    const tangent=service.getTangentAt(u)
    staff.root.rotation.y=moving?Math.atan2(tangent.x,tangent.z)+(back?pi:0):-1.26
    const carry=ease(t,8.95,9.21)*(1-ease(t,11.12,11.5))
-   pose(staff,t,+moving,0,0,carry,ease(t,5,5.45)*(1-ease(t,6.5,7)),!moving&&((t>=5&&t<7.4)||(t>=11&&t<13.35))?1:0)
-   plate.visible=t>=9
+   pose(staff,t,+moving,0,carry,0,!moving&&((t>=5&&t<7.4)||(t>=11&&t<13.35))?1:0)
+   plate.visible=t>=(staff.asset?.clips.carry?9:11.45)
    tray.set(0,1.12,.52).applyQuaternion(staff.root.quaternion).add(staff.root.position)
    plate.position.copy(tray).lerp(target,ease(t,10.98,11.45))
    drink.visible=/bebida/i.test(dish);bowl.visible=/almuerzo/i.test(dish)

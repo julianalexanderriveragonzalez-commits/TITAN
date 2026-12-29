@@ -42,10 +42,19 @@ function print(lines,bg,ink){
  return material(0xffffff,{map})
 }
 export function decorar(scene,root,mesh,block){
- new RGBELoader().load('/static/modelos/venice_256.hdr',hdr=>{
+ let pending=false
+ scene.userData.environmentFor=q=>{
+   if(q==='mobile'){scene.environment?.dispose();scene.environment=null;return}
+   if(scene.environment||pending)return
+   pending=true
+   new RGBELoader().load('/static/modelos/venice_256.hdr',hdr=>{
+   pending=false
+   if(scene.userData.quality==='mobile'){hdr.dispose();return}
    hdr.mapping=T.EquirectangularReflectionMapping
    scene.environment=hdr;scene.environmentIntensity=.55
- },undefined,()=>console.warn('Sin HDRI, se conserva la iluminación local'))
+ },undefined,()=>{pending=false})
+ }
+ scene.userData.environmentFor(scene.userData.quality)
  const cv=document.createElement('canvas');cv.width=cv.height=96
  const ctx=cv.getContext('2d'),grad=ctx.createRadialGradient(48,48,0,48,48,48)
  grad.addColorStop(0,'#0009');grad.addColorStop(.55,'#0004');grad.addColorStop(1,'#0000')
@@ -62,7 +71,9 @@ export function decorar(scene,root,mesh,block){
    groups.get(m).push((g.index?g.toNonIndexed():g).rotateZ(rz).rotateY(ry).translate(x,y,z))
  }
  const box=(x,y,z,w,h,d,m,r=0)=>add(r?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d),m,x,y,z)
- const oak=scene.userData.wood=finish('oak',0xffdaa2)
+ const oak=finish('oak',0xdbb593)
+ const ivory=material(0xefe2d0),legs=material(0xcda579)
+ const tabletop=scene.userData.wood=material(0xc4b7a9,{roughness:.72})
  const plaster=finish('plaster',0xfff5df,4,2),steel=material(0xc3c9ca,{metalness:.76,roughness:.29})
  const dark=material(0x242127,{roughness:.48}),light=material(0xffd299,{emissive:0xffab47,emissiveIntensity:2.2})
  for(const [z,w,d,y,m] of [[7,44,10,-.08,finish('street',0x66656a,11,2.5)],[.95,44,1.9,0,finish('tile',0xcabdb0,22,1)],[-4.5,10,9,0,finish('tile',0xf3e5d1,5,4.5)]]){
@@ -110,14 +121,16 @@ export function decorar(scene,root,mesh,block){
    add(new T.CylinderGeometry(.291,.291,.024,20),light,x,3,z)
  }
  for(const z of [-2.4,-7.25]){
-   box(3.68,.76,z,1.08,.085,1.18,oak,.027);contact(root,3.68,z,2,3.3)
-   for(const x of [3.25,4.11])for(const dz of [-.46,.46])box(x,.36,z+dz,.055,.72,.055,dark)
+   box(3.68,.766,z,1.39,.039,1.1,tabletop,.012)
+   box(3.68,.738,z,1.39,.02,1.1,ivory)
+   box(3.68,.704,z,1.35,.048,1.06,dark);contact(root,3.68,z,2,3.3)
+   for(const x of [3.06,4.3])for(const dz of [-.46,.46])box(x,.36,z+dz,.055,.72,.055,dark)
    for(const s of [-1,1]){
      const a=z+.86*s
-     box(3.68,.44,a,.54,.065,.48,oak,.02)
-     box(3.68,.91,a+.22*s,.54,.1,.05,oak,.02)
-     for(let i=-2;i<=2;i++)box(3.68+i*.078,.66,a+.22*s,.021,.43,.023,oak)
-     for(const x of [3.46,3.9])for(const d of [-1,1])box(x,d===1?.45:.22,a+.2*d*s,.042,d===1?.9:.44,.042,oak)
+     box(3.68,.44,a,.54,.065,.48,ivory,.02)
+     box(3.68,.91,a+.22*s,.54,.1,.05,ivory,.02)
+     for(let i=-2;i<=2;i++)box(3.68+i*.078,.66,a+.22*s,.021,.43,.023,ivory)
+     for(const x of [3.46,3.9])for(const d of [-1,1])box(x,d===1?.45:.22,a+.2*d*s,.042,d===1?.9:.44,.042,d===1?ivory:legs)
    }
  }
  const leaves=[material(0x245532),material(0x517436)],pot=material(0xb96646)

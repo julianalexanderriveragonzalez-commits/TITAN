@@ -13,10 +13,9 @@ Descarga las demás animaciones del mismo personaje como FBX Binary sin piel (Wi
 | viajero_saludar.fbx | mesero_saludar.fbx |
 | viajero_sentarse.fbx | mesero_servir.fbx |
 | viajero_comer.fbx | mesero_hablar.fbx |
-| viajero_hablar.fbx | mesero_saludar.fbx |
 
-Usa Talk y Eat sentados para el viajero. Para servir usa marcha con bandeja. La pista idle separada es opcional si ya está en el modelo. Los clips integrados con nombre tienen prioridad. Un rig diferente puede requerir adaptar los huesos. Límite de 16 MB por archivo, recomendado menos de 4 MB y texturas de 1024. Evita FBX con enlaces a carpetas de tu PC.
+Usa Eat sentado para el viajero. Para servir usa marcha con bandeja. La pista idle separada es opcional si ya está en el modelo. Los clips integrados con nombre tienen prioridad. Un rig diferente puede requerir adaptar los huesos. Límite de 16 MB por archivo, recomendado menos de 4 MB y texturas de 1024. Evita FBX con enlaces a carpetas de tu PC.
 
-Sin modelos locales, se comparte la descarga temporal desde https://threejs.org/examples/models/gltf/Soldier.glb y se clona el esqueleto para cada actor. Es una demostración técnica con armadura. Idle y Walk vienen en el GLB. Los otros gestos se aproximan por código. Si falla la red se conserva el respaldo geométrico.
+Sin modelos locales se muestran un viajero con ruana y un mesero de delantal en postura neutra. Cada figura es una sola malla. Solo se reproducen clips importados. Si falta un clip se usa Idle. Exporta las pistas sin desplazamiento horizontal y con el mismo esqueleto y unidades que el cuerpo. Para modelos sin Idle se requiere el archivo de reposo aparte.
 
 Prueba la portada normal y el botón, o entra directo solo en el sitio de prueba con /experiencia-3d/?prueba=2. Verifica marcha, saludo, asiento, entrega, audio, botón de volver y conservación del pedido antes de publicar en la tienda.

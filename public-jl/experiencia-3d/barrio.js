@@ -36,6 +36,14 @@ export function barrio(scene, renderer, quality) {
   renderer.shadowMap.type=T.PCFSoftShadowMap
   function setQuality(q) {
     quality=scene.userData.quality=q
+    scene.userData.environmentFor?.(q)
+    const mobile=q==='mobile',radius=mobile?4.8:11
+    Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius})
+    sun.shadow.camera.updateProjectionMatrix()
+    sun.shadow.autoUpdate=!mobile
+    sun.shadow.needsUpdate=true
+    if(!mobile){sun.position.set(-6,11,8);sun.target.position.set(0,0,-1)}
+    renderer.shadowMap.type=mobile?T.PCFShadowMap:T.PCFSoftShadowMap
     const size=q==='ultra'||q==='high'?2048:1024
     renderer.shadowMap.enabled=true
     sun.castShadow=true
@@ -189,8 +197,18 @@ export function barrio(scene, renderer, quality) {
   // Continuación fotográfica del salón en los paños laterales.
   for(const side of [-1,1]){
     const z=side<0?-5.82:-5.96
-    image('/experiencia-3d/fotos/'+(side<0?'03':'06')+'.webp',map=>{
-      const wall=mesh(new T.PlaneGeometry(5.65,2.94),standard(0xcacaca,{map,roughness:.96,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.18}),side*4.9,2.45,z)
+    image('/experiencia-3d/fotos/'+(side<0?'mesas':'mostrador')+'.webp',map=>{
+      if(side<0){
+        // Veta real del centro de la mesa en la foto de las neveras.
+        const source=map.image,patch=document.createElement('canvas')
+        patch.width=256;patch.height=128
+        patch.getContext('2d').drawImage(source,source.width*.21,source.height*.735,source.width*.135,source.height*.064,0,0,256,128)
+        const top=new T.CanvasTexture(patch)
+        top.colorSpace=T.SRGBColorSpace;top.wrapS=top.wrapT=T.MirroredRepeatWrapping;top.repeat.set(3,4)
+        const woodMat=scene.userData.wood
+        woodMat.map?.dispose();woodMat.map=top;woodMat.color.set(0xffffff);woodMat.needsUpdate=true
+      }
+      const wall=mesh(new T.PlaneGeometry(5.65,2.94),new T.MeshBasicMaterial({map,toneMapped:false}),side*4.9,2.45,z)
       wall.rotation.y=-side*Math.PI/2
     })
   }
@@ -200,7 +218,7 @@ export function barrio(scene, renderer, quality) {
   function photo(){
     if(failed)return
     failed=true;video.pause()
-    image('interior_surtidora.jpg',tex=>{
+    image('/experiencia-3d/fotos/salon.webp',tex=>{
       backdrop.material.map?.dispose()
       backdrop.scale.x=(tex.image.width/tex.image.height)*3.65/6.5;backdrop.material.map=tex
       backdrop.material.needsUpdate=true;backdrop.visible=true
@@ -227,12 +245,56 @@ export function barrio(scene, renderer, quality) {
     const map=new T.VideoTexture(oven);map.colorSpace=T.SRGBColorSpace
     mostrarHorno(map)
   }
-  oven.src=files+'horno_jl.mp4';oven.play().catch(()=>{})
-  video.src=files+'interior_surtidora.mp4'
+  oven.src=files+'horno_jl.mp4';oven.preload='metadata'
+  let playing=false,lastShadow=-Infinity
+  const restore=new Map()
+  let lastQuality
+  function surfaces(){
+    if(lastQuality===quality)return
+    lastQuality=quality
+    for(const [obj,original] of restore){
+      obj.material.dispose();obj.material=original
+    }
+    restore.clear()
+    if(quality!=='mobile')return
+    root.traverse(obj=>{
+      const m=obj.material
+      if(!m?.isMeshStandardMaterial||m.metalness>.1||m.emissiveIntensity>1||m===scene.userData.wood)return
+      restore.set(obj,m)
+      obj.material=new T.MeshLambertMaterial({color:m.color,map:m.map,emissive:m.emissive,emissiveIntensity:m.emissiveIntensity,emissiveMap:m.emissiveMap})
+      m.normalMap?.dispose();m.roughnessMap?.dispose()
+    })
+  }
+  addEventListener('pagehide',e=>{
+    if(e.persisted)return
+    for(const el of [oven,video]){el.pause();el.removeAttribute('src');el.load()}
+    scene.environment?.dispose()
+    scene.traverse(o=>{
+      o.geometry?.dispose()
+      for(const m of [o.material].flat())if(m){
+        for(const tex of Object.values(m))if(tex?.isTexture)tex.dispose()
+        m.dispose()
+      }
+    })
+    renderer.dispose()
+  },{once:true})
+  if(quality==='mobile')photo();else video.src=files+'interior_surtidora.mp4'
   setTimeout(()=>{if(!backdrop.visible)photo()},10000)
   return {
     quality:setQuality,
     update(t,z){
+      surfaces()
+      const focus=z??(t<4.35?Math.max(0,5-1.45*t):Math.max(-4.48,-2.18*(t-4.35)))
+      const inside=focus<1.65
+      if(inside!==playing){
+        playing=inside
+        if(inside)oven.play().catch(()=>{});else oven.pause()
+      }
+      const now=performance.now()
+      if(quality==='mobile'&&now-lastShadow>=66){
+        sun.target.position.set(0,0,focus);sun.position.set(-6,11,focus+9)
+        sun.shadow.needsUpdate=true;lastShadow=now
+      }
       const slide=z==null?T.MathUtils.smoothstep(t,2.55,3.65):1-T.MathUtils.smoothstep(Math.abs(z),.6,2.1)
       for(const {s,leaf} of door)leaf.position.set(s*(.6+slide*1.27),0,.112)
     }
