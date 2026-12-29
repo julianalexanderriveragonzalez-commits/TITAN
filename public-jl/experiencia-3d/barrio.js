@@ -173,6 +173,22 @@ export function barrio(scene, renderer, quality) {
   const sign=new T.CanvasTexture(label)
   sign.colorSpace=T.SRGBColorSpace
   mesh(new T.PlaneGeometry(8,1),standard(0xffffff,{map:sign,emissiveMap:sign,emissive:0xffffff,emissiveIntensity:.65}),0,3.4,.25)
+  // Rótulo real de la entrada existente. Compensar la pendiente con tiras verticales.
+  const original=new Image()
+  original.onload=()=>{
+    const w=original.naturalWidth,h=original.naturalHeight
+    if(Math.abs(w/h-.5625)>.03)return
+    // Preservar la proporción de la foto en el centro de la marquesina.
+    for(let i=0;i<324;i++){
+      const u=i/324,top=(10+20*u)*h/768,bottom=(197+10*u)*h/768
+      pen.drawImage(original,u*w,top,w/324,bottom-top,350+i,2,1,124)
+    }
+    pen.fillStyle='#8d190f';pen.fillRect(7,7,343,114);pen.fillRect(674,7,343,114)
+    pen.fillStyle='#fff6d9';pen.font='bold 39px sans-serif'
+    pen.fillText('BARRIO BOYACÁ',179,78,315);pen.fillText('DUITAMA',844,78,310)
+    sign.needsUpdate=true
+  }
+  original.src='/entrada-jl.jpg'
   const walls = new T.InstancedMesh(new T.BoxGeometry(),standard(0xffffff),parts.length)
   parts.forEach(([x,y,z,w,h,d,color],i)=>{
     walls.setMatrixAt(i,new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z))
