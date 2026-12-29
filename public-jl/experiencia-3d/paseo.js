@@ -15,7 +15,7 @@ export function paseo(ui,camera){
  let p
  function reset(active){
    keys.clear();orbit.enabled=false;ui.orbita.setAttribute('aria-pressed','false')
-   ui.manual.setAttribute('aria-pressed',String(active));ui.pad.hidden=!active
+   ui.manual.setAttribute('aria-pressed',String(active));ui.pad.hidden=!active;ui.mesa.disabled=true
    p={x:0,z:5,angle:Math.PI,walk:false,time:0,wave:0}
  }
  ui.orbita.onclick=()=>{
