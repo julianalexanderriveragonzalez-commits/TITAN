@@ -35,7 +35,7 @@ export function barrio(scene, renderer, quality) {
   renderer.shadowMap.type=T.PCFSoftShadowMap
   function setQuality(q) {
     quality=q
-    const size=q==='ultra'||q==='high'?2048:1024
+    const size=q==='ultra'||q==='high'?2048:512
     renderer.shadowMap.enabled=true
     sun.castShadow=true
     if(sun.shadow.mapSize.x!==size){
@@ -157,7 +157,7 @@ export function barrio(scene, renderer, quality) {
     img.src=files+name
   }
   image('fachada_surtidora.jpg',(tex,front)=>{
-    if(front){
+    if(front || Math.abs(tex.image.width/tex.image.height-1536/1157)<.01){
       // Toma 13. Coordenadas en píxeles de la imagen original, antes de reducirla.
       const mat=standard(0xffffff,{map:tex,roughness:.63,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.22})
       function panel(x,y,z,w,h,points,parent=root){
@@ -209,6 +209,18 @@ export function barrio(scene, renderer, quality) {
     sign.needsUpdate=true
   }
   original.src='/entrada-jl.jpg'
+  // Mesas laterales fuera del pasillo de entrada.
+  for(const z of [-2.4,-7.25]){
+    block(3.68,.76,z,1.08,.085,1.18,white)
+    for(const x of [3.25,4.11])for(const dz of [-.46,.46])block(x,.36,z+dz,.055,.72,.055,black)
+    for(const side of [-1,1]){
+      const seat=z+.86*side
+      block(3.68,.44,seat,.54,.065,.48,wood)
+      block(3.68,.8,seat+.22*side,.54,.3,.05,wood)
+      for(const x of [3.46,3.9])for(const d of [-1,1])
+        block(x,d===1?.4:.22,seat+.2*d*side,.045,d===1?.8:.44,.045,black)
+    }
+  }
   const walls = new T.InstancedMesh(new T.BoxGeometry(),standard(0xffffff),parts.length)
   parts.forEach(([x,y,z,w,h,d,color],i)=>{
     walls.setMatrixAt(i,new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z))
@@ -243,12 +255,22 @@ export function barrio(scene, renderer, quality) {
     backdrop.material.map=tex
     backdrop.material.needsUpdate=true;backdrop.visible=true
   }
+  // Pantalla sobre el mostrador. El clip del horno es independiente del fondo.
+  const oven=document.createElement('video')
+  oven.muted=oven.loop=oven.playsInline=true
+  oven.onplaying=()=>{
+    if(oven.dataset.ready)return
+    oven.dataset.ready='1'
+    const map=new T.VideoTexture(oven);map.colorSpace=T.SRGBColorSpace
+    mesh(new T.PlaneGeometry(2.3,1.3),new T.MeshBasicMaterial({map,toneMapped:false}),-3.52,2.05,-6).rotation.y=Math.PI/2
+  }
+  oven.src=files+'horno_jl.mp4';oven.play().catch(()=>{})
   video.src=files+'interior_surtidora.mp4'
   setTimeout(()=>{if(!backdrop.visible)photo()},10000)
   return {
     quality:setQuality,
-    update(t){
-      const slide=T.MathUtils.smoothstep(t,2,3)
+    update(t,z){
+      const slide=z==null?T.MathUtils.smoothstep(t,2.55,3.65):1-T.MathUtils.smoothstep(Math.abs(z),.6,2.1)
       for(const {s,leaf} of door)leaf.position.set(s*(.6+slide*1.27),0,.112)
     }
   }

@@ -1,5 +1,6 @@
 // En esta página aislada los únicos mensajes aceptados por la carta son volver y domicilio.
 
+import {mezcla} from './sonido.js'
 const ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
 let failed=false,recording=false,url,renderer,anim,temporary
 for(const link of document.querySelectorAll('[data-volver]'))link.onclick=e=>{
@@ -23,7 +24,7 @@ ui.siguiente.onclick=()=>showPhoto(current+1)
 ui.album.onkeydown=e=>{if(e.key==='ArrowRight')ui.siguiente.click();if(e.key==='ArrowLeft')ui.anterior.click()}
 function fallback(){
  if(failed)return
- failed=true
+ failed=true;ui.modos.hidden=ui.pad.hidden=true
  clearTimeout(temporary)
  cancelAnimationFrame(anim)
  window.speechSynthesis?.cancel()
@@ -44,12 +45,12 @@ function fallback(){
  renderer?.dispose()
 }
 function line(t,dish){
- if(t<3.5)return 'Vamos a almorzar a Surtidora de Aves JL.'
- if(t<6.6)return '¡Siga, vecinito! Por aquí hay una mesa.'
- if(t<=7)return 'Bienvenido a Surtidora de Aves JL, ¿qué desea pedir?'
+ if(t<3)return 'Vamos a almorzar a Surtidora de Aves JL.'
+ if(t<5)return '¡Siga vecinitos!'
+ if(t<8.1)return '¡Bienvenido a Surtidora de Aves JL! ¿Qué desea pedir?'
  if(t<9.3)return dish+', por favor.'
- if(t<11.6)return '¡Ya le traigo su pedido!'
- if(t<13.5)return 'Aquí tiene. ¡Buen provecho!'
+ if(t<11)return '¡Ya le traigo su pedido!'
+ if(t<13.35)return 'Aquí tiene. ¡Buen provecho!'
  if(t<16)return '¡Qué delicia! Muchas gracias.'
  return 'Surtidora de Aves JL · Barrio Boyacá, Duitama'
 }
@@ -63,7 +64,7 @@ async function init(){
  renderer=new T.WebGLRenderer({canvas:ui.escena,context:gl,antialias:true})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,.045,100)
  ui.calidad.value=matchMedia('(pointer: coarse)').matches?'mobile':'high'
- const world=barrio(scene,renderer,ui.calidad.value),people=personajes(scene,()=>{if(!recording)fallback()}),movie=cine(renderer,scene,camera)
+ const world=barrio(scene,renderer,ui.calidad.value),people=personajes(scene),movie=cine(renderer,scene,camera)
  function resize(){
   if(recording||failed)return
   renderer.setPixelRatio(Math.min(devicePixelRatio,{mobile:1,high:1.4,ultra:2}[ui.calidad.value]))
@@ -73,18 +74,43 @@ async function init(){
  resize()
  addEventListener('resize',resize)
  ui.calidad.onchange=()=>{world.quality(ui.calidad.value);resize()}
+ const {paseo}=await import('./paseo.js')
+ const walk=paseo(ui,camera)
+ let manual=false,paused=true,mix,preparing=false
+ ui.modos.hidden=false
+ const personal=new Audio('/static/modelos/voz_siga_vecinitos.mp3')
+ personal.preload='auto'
+ function silence(){personal.pause();window.speechSynthesis?.cancel()}
+ function say(msg){
+   spoken=ui.texto.textContent=msg
+   if(recording||!ui.voz.checked)return
+   silence()
+   if(msg==='¡Siga vecinitos!'&&personal.readyState>=2){
+     personal.currentTime=0;personal.play().catch(()=>{});return
+   }
+   if(window.speechSynthesis){
+     const phrase=new SpeechSynthesisUtterance(msg);phrase.lang='es-CO'
+     phrase.voice=speechSynthesis.getVoices().find(v=>v.lang==='es-CO')||null
+     phrase.rate=1.08;speechSynthesis.speak(phrase)
+   }
+ }
  let t=0,choice='',last=performance.now(),spoken='',start=0,closing=false
- const restart=()=>{t=0;choice='';spoken='';last=performance.now();ui.acciones.hidden=ui.repetir.hidden=ui.pedir.hidden=true}
- ui.repetir.onclick=restart
+ const restart=()=>{silence();paused=manual=false;walk.reset(false);ui.guiado.textContent='Reiniciar';t=0;choice='';spoken='';last=performance.now();ui.acciones.hidden=ui.repetir.hidden=ui.pedir.hidden=true}
+ ui.repetir.onclick=ui.guiado.onclick=restart
+ ui.manual.onclick=()=>{restart();manual=true;walk.reset(true);ui.guiado.textContent='Visita guiada'}
+ ui.mesa.onclick=()=>{if(!manual)return;restart();t=6.35}
+ ui.cine.ontoggle=()=>{if(ui.cine.open)silence()}
+ ui.cine.querySelector('summary').onclick=e=>{if(preparing)e.preventDefault()}
  ui.pedir.onclick=e=>{
   if(e.target.tagName!=='BUTTON')return
   choice=ui.plato.value=e.target.textContent
-  ui.pedir.hidden=true
+  ui.pedir.hidden=true;t=8.1
  }
  ui.voz.disabled=!window.speechSynthesis
- ui.voz.onchange=()=>{spoken='';window.speechSynthesis?.cancel()}
+ ui.voz.onchange=()=>{spoken='';silence()}
  ui.foto.onclick=async()=>{try{await movie.png()}catch{ui.nota.textContent='El navegador no permitió capturar el fotograma.'}}
  function finish(blob,error){
+  mix?.close();mix=null;ui.grabar.disabled=preparing=false
   recording=closing=false
   document.body.classList.remove('film')
   resize()
@@ -97,30 +123,34 @@ async function init(){
   ui.nota.textContent='Video listo. Pulsa Guardar video antes de volver a la carta.'
   ui.cine.open=true;ui.guardar.scrollIntoView({block:'nearest'})
  }
- ui.grabar.onclick=()=>{
-  if(recording)return
+ ui.grabar.onclick=async()=>{
+  if(recording||preparing)return
+  ui.cine.open=true;ui.grabar.disabled=preparing=true;ui.guardar.hidden=true
+  ui.nota.textContent='Preparando voces y ambiente…';silence()
+  try{mix=await mezcla()}catch{finish(null,'No se pudo preparar el audio. Revisa la conexión y vuelve a intentar.');return}
+  if(failed){mix.close();return}
   restart();choice=ui.plato.value
   world.update(0);people(0,choice)
-  if(!movie.start(ui.formato.value,finish)){restart();return}
+  if(!movie.start(ui.formato.value,finish,mix,ui.calidad.value==="mobile")){restart();return}
   start=performance.now();recording=true
   document.body.classList.add('film')
  }
  function frame(now){
   if(failed)return
   try{
+   if(recording)now=performance.now()
    const delta=Math.max(0,Math.min(.1,(now-last)/1000));last=now
-   if(!closing&&!ui.album.open){
-    t=recording?Math.max(0,Math.min(18,(now-start)/1000)):Math.min(choice?18:7,t+delta)
+   if(manual&&!ui.album.open&&!ui.cine.open){
+    const p=walk.step(delta,say)
+    world.update(0,p.z);people(0,'',p);movie.render(0,'',ui.texto.textContent,ui.sub.checked,true)
+   }else if(!closing&&!ui.album.open&&(!ui.cine.open||recording)&&(!preparing||recording)){
+
+    t=recording?Math.max(0,Math.min(18,(now-start)/1000)):Math.min(choice?18:7,t+(paused?0:delta))
     const dish=choice||ui.plato.value
-    // Hold the welcome line long enough to read during automatic recording.
-    const msg=recording&&t>=5.3&&t<7.8?line(7,dish):line(t,dish)
+    const msg=paused?'Entra con Viajero JL · Visita guiada o caminata libre':line(t,dish)
     if(spoken!==msg){
-     spoken=ui.texto.textContent=msg
-     if(ui.voz.checked&&window.speechSynthesis){
-      speechSynthesis.cancel()
-      const phrase=new SpeechSynthesisUtterance(msg);phrase.lang='es-CO'
-      speechSynthesis.speak(phrase)
-     }
+      if(paused||recording||t<3||t>=16)spoken=ui.texto.textContent=msg
+      else say(msg)
     }
     ui.pedir.hidden=!!choice||t<7
     ui.acciones.hidden=ui.repetir.hidden=t<16
@@ -142,4 +172,4 @@ async function init(){
  addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 }
 temporary=setTimeout(fallback,14000)
-init().catch(fallback)
+init().catch(e=>{console.warn(e);fallback()})

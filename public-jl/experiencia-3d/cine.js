@@ -4,13 +4,13 @@ import * as T from 'three'
 // En el umbral se conserva X cerca del eje de la puerta.
 const shots = [
   [0, 1.2,2.15,9.4, 0,1.82,2.1, 46,65],
-  [1.8, .38,1.65,5.5, 0,1.34,1.4, 52,68],
-  [3.4, .08,1.58,2.65, 0,1.17,-.2, 56,70],
-  [4.95, .04,1.61,-.04, 0,1.12,-2.9, 56,70],
+  [1.8, .38,1.65,5.85, 0,1.24,1.65, 52,68],
+  [3.4, .08,1.58,3.3, 0,1.17,-.2, 56,70],
+  [4.95, .04,1.61,1.65, 0,1.12,-2.9, 56,70],
   [5.65, .65,1.61,-1.4, .05,1.15,-3.9, 53,67],
   [7, 2.8,1.52,-3.05, .39,1.15,-5.06, 43,59],
   [8.5, 2.97,1.56,-3.28, .3,1.12,-5, 40,56],
-  [10.4, 2.75,1.87,-3.8, .36,1.11,-5.1, 43,62],
+  [10.4, 3.15,1.87,-3.25, .36,1.11,-5.1, 43,62],
   [11.9, 1.74,1.65,-4.02, .17,.96,-5.17, 36,56],
   [13.65, 2.23,1.38,-4.0, .12,1.12,-4.95, 38,53],
   [16, 2.86,1.52,-3.68, .43,1.19,-5, 39,58],
@@ -48,11 +48,12 @@ export function cine(renderer,scene,camera){
       ctx.font=weight+' '+Math.round(px)+'px system-ui, sans-serif'
       ctx.fillText(label,w*.5,y,w*.84)
     }
-    if(t>=15.75){
-      ctx.globalAlpha=clamp((t-15.75)*3)
+    if(t>=15.85){
+      ctx.globalAlpha=clamp((t-15.85)*3)
       ctx.fillStyle='rgba(31,13,7,.78)';ctx.fillRect(0,0,w,h)
       line('SURTIDORA DE AVES JL',h*.455,s*.069,'#fff9ed',900)
       line('Barrio Boyacá, Duitama',h*.455+s*.085,s*.041,'#ffcc68')
+      line('WhatsApp 321 561 1353 · Encuéntranos en Maps',h*.455+s*.17,s*.034,'white')
     }else if(enabled && text){
       const px=Math.round(.043*s)
       ctx.font='700 '+px+'px system-ui, sans-serif'
@@ -69,16 +70,16 @@ export function cine(renderer,scene,camera){
     }
     ctx.restore()
   }
-  function render(t,dish,subtitle,subtitlesOn=true){
+  function render(t,dish,subtitle,subtitlesOn=true,free=false){
     last=[t,dish,subtitle,subtitlesOn]
     if(active)camera.aspect=canvas.width/canvas.height
-    positionCamera(camera,t)
+    if(!free)positionCamera(camera,t)
     renderer.render(scene,camera)
     if(active && !active.closing){
       try{compose()}catch{active.finish(null,'No se pudo copiar el fotograma. Revisa el origen de las texturas.')}
     }
   }
-  function start(aspect,onFinish){
+  function start(aspect,onFinish,mix,mobile){
     if(active){onFinish(null,'Ya hay una grabación en curso.');return false}
     if(!ctx||!canvas.captureStream||!globalThis.MediaRecorder){
       onFinish(null,'Este navegador no admite grabación. Prueba Chrome o captura un PNG.');return false
@@ -99,10 +100,11 @@ export function cine(renderer,scene,camera){
     try{
       const portrait=aspect==='9:16'
       canvas.width=portrait?720:1280;canvas.height=portrait?1280:720
-      renderer.setPixelRatio(1);renderer.setSize(canvas.width,canvas.height,false)
-      const mimeType=['video/mp4;codecs=avc1.42E01F','video/webm;codecs=vp8','video/webm','video/mp4']
+      renderer.setPixelRatio(mobile?.68:1);renderer.setSize(canvas.width,canvas.height,false)
+      const mimeType=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm','video/mp4']
         .find(m=>MediaRecorder.isTypeSupported?.(m))
       job.stream=canvas.captureStream(30)
+      job.stream.addTrack(mix.track)
       const recorder=job.recorder=new MediaRecorder(job.stream,{...(mimeType?{mimeType}:{}),videoBitsPerSecond:4500000})
       recorder.ondataavailable=e=>{if(e.data?.size)parts.push(e.data)}
       recorder.onerror=()=>job.finish(null,'El dispositivo interrumpió la grabación.')
@@ -113,7 +115,7 @@ export function cine(renderer,scene,camera){
       }
       render(0,last[1],'',last[3])
       if(active!==job)return false
-      recorder.start(1000)
+      recorder.start(1000);mix.play()
       job.watch=setTimeout(()=>job.finish(null,'Tiempo agotado. Mantén abierta la escena al grabar.'),30000)
       return true
     }catch{

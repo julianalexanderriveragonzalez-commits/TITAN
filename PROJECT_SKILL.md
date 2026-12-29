@@ -24,21 +24,32 @@ Abre http://127.0.0.1:8080/ o http://127.0.0.1:8080/experiencia-3d/ con conexió
 
 - index.html de la raíz conserva la carta. Tras la portada añade el acceso y un diálogo. Al abrir, crea un iframe. Al cerrar, lo elimina. Los mensajes volver y domicilio se aceptan solo del iframe propio y del mismo origen. Domicilio pulsa el selector original y vuelve a la carta. El botón de la carta puede abrirse en una pestaña independiente si el navegador carece de diálogo.
 - public-jl/experiencia-3d/index.html y visita.css contienen controles independientes. El mapa de importación fija Three.js 0.175.0 y sus complementos en jsDelivr. Ninguna dependencia 3D se importa en la carta.
-- visita.js controla tiempo, calidad, decisiones, voz y recuperación. El modo interactivo espera al cliente en el segundo 7. Un equipo con ahorro de datos, hasta 2 GB de memoria informada o hasta dos procesadores lógicos, o sin WebGL 2, pasa al recorrido fotográfico. A los 14 segundos de espera del motor o 12 de un modelo se activa el respaldo. Durante la grabación se conserva el personaje articulado si tarda el GLB.
-- barrio.js prepara la iluminación, calle, texturas, puerta, comedor y video. En Móvil usa sombras de 1024 y razón de píxeles máxima 1. Alto y Ultra emplean 2048 y límites de 1,4 y 2. Cambiar el nivel no vuelve a descargar los medios ya abiertos.
+- visita.js controla tiempo, calidad, decisiones, voz y recuperación. El modo interactivo espera al cliente en el segundo 7. Un equipo con ahorro de datos, hasta 2 GB de memoria informada o hasta dos procesadores lógicos, o sin WebGL 2, pasa al recorrido fotográfico. A los 14 segundos de espera del motor se activa el respaldo. Durante la grabación se conserva el personaje articulado si tarda el GLB.
+- barrio.js prepara la iluminación, calle, texturas, puerta, comedor y video. En Móvil usa sombras de 512 y razón de píxeles máxima 1. Alto y Ultra emplean 2048 y límites de 1,4 y 2. Cambiar el nivel no vuelve a descargar los medios ya abiertos.
 - personajes.js carga GLB con GLTFLoader y DRACOLoader. Usa animaciones en el sitio, +Y arriba y mirada hacia +Z. Cliente con Walk, Idle, Sit y Eat. Mesero con Walk e Idle. También admite Talk, Carry y Wave. Exportar las animaciones dentro de cada GLB sin desplazamiento de raíz. Faltantes o archivos inválidos mantienen los personajes articulados.
-- cine.js controla cámara, subtítulos, cierre, PNG y MediaRecorder. La voz SpeechSynthesis se escucha en el dispositivo. El archivo exportado es silencioso. No hay micrófono ni subida automática.
-- Los enlaces comerciales reutilizan el WhatsApp 321 561 1353 y la ficha Maps de la carta. Waze usa una búsqueda por nombre y ciudad. Comprobar el destino antes de navegar. No se ha tomado el centro del mapa incrustado como coordenada de la puerta. Con GPS verificado sustituir el enlace de Waze por https://www.waze.com/ul?ll=LAT,LON&navigate=yes en el HTML de la visita.
+- cine.js controla cámara, subtítulos, cierre, PNG y MediaRecorder. La voz SpeechSynthesis se escucha en el dispositivo. sonido.js mezcla las voces sintéticas y un acompañamiento de notas con Web Audio. La grabación requiere una pista de audio. No hay micrófono ni subida automática.
+- Los enlaces comerciales reutilizan el WhatsApp 321 561 1353 y la ficha Maps de la carta. Waze toma 5.8263041, -73.0455308 de la ficha estructurada del restaurante. Confirmar el punto sobre el terreno.
+
+## Visita y medios de esta versión
+
+Pulsa Iniciar visita o Caminar. Usa W/S para avanzar y retroceder y A/D para girar, las flechas o los cuatro botones. Arrastra con Órbita. El botón Sentarme se activa cerca del borde delantero de la mesa central. El recorrido manual usa paseo.js y el guiado usa la curva de personajes.js.
+
+Los archivos en public-jl/static/modelos incluyen las dos fotografías de la tabla y los siguientes medios.
+
+- horno_jl.mp4 es un recorte H.264 de 7 segundos de 1000788651.mp4 para la pantalla junto al mostrador.
+- saludo_jl.mp3, mesero_jl.mp3, servido_jl.mp3 y gracias_jl.mp3 son interpretaciones sintéticas para el video. La voz en vivo usa es-CO si está instalada.
+- Opcionales por añadir en la misma carpeta, voz_siga_vecinitos.mp3 (hasta 1,9 segundos) sustituye el saludo y musica_jl.mp3 sustituye el acompañamiento. Usar audio autorizado.
+- No se encontró el recorrido continuo, ni el plano fijo del comedor en video, ni los dos modelos de la tabla. Hay una galería de 20 vistas en public-jl/experiencia-3d/fotos, con frente-original.webp como vista 13.
 
 ## Material que se puede agregar
 
-Los recursos nuevos son opcionales. Para subirlos crea la carpeta **public-jl/static/modelos/** en la rama. El servidor los expone en **/static/modelos/**. Las ausencias pueden producir respuestas 404 de estos recursos opcionales durante la visita. Ya se usan /entrada-jl.jpg y /comedor-jl.webp.
+Los recursos nuevos son opcionales. Añadirlos en **public-jl/static/modelos/** en la rama. El servidor los expone en **/static/modelos/**. Las ausencias pueden producir respuestas 404 de estos recursos opcionales durante la visita. Ya se usan /entrada-jl.jpg y /comedor-jl.webp.
 
 | Nombre exacto | Contenido y peso recomendado |
 |---|---|
-| fachada_surtidora.jpg | Foto frontal rectificada, 1000 × 400, 150–350 KB. Hasta 2000 × 800 en alto. Puerta centrada, 24 % del ancho y 70 % de la altura desde abajo. |
+| fachada_surtidora.jpg | 1001002845.webp en JPEG. La proyección UV ajusta la perspectiva de vidrios, letrero y hojas por separado. |
 | interior_surtidora.mp4 | H.264, 16:9, 960 × 540, 24 fps, 6–10 s en bucle sin audio, 1–3 MB. Hasta 1920 × 1080 solo para Alto y Ultra. |
-| interior_surtidora.jpg | Fondo alternativo, 16:9, 1024 × 576, 120–250 KB. |
+| interior_surtidora.jpg | 1001002968.webp en JPEG. Fondo real activo. |
 | recorrido_surtidora.mp4 | Respaldo sin WebGL, H.264, preferiblemente 540 × 960, 12–18 s, 2–4 MB, inicio rápido. |
 | avatar_cliente.glb | Viajero JL, Draco, 1–3 MB y texturas integradas de 1024. |
 | mesero.glb | Uniforme de JL, Draco, 1–3 MB y texturas integradas de 1024. |

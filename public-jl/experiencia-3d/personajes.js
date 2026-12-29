@@ -139,19 +139,28 @@ export function personajes(scene,onTimeout=()=>{}){
    mixer.update(Math.min(.1,Math.max(0,t-(a.last??0))));a.last=t
  }
  let previous=0
- return function update(t,dish='Pollo asado'){
+ return function update(t,dish='Pollo asado',manual){
    for(const a of [guest,staff]){
      if(a.ready&&(!a.asset&&(t<.55||t<previous||t===7)))a.asset=a.ready
      if(t<previous&&a.asset){a.asset.mixer.stopAllAction();a.action=null;a.clip=null}
    }
    previous=t
-   if(t<3.4)entrance.getPointAt(t/3.4,guest.root.position)
-   else inside.getPointAt(Math.min(1,(t-3.4)/3),guest.root.position)
-   guest.root.rotation.y=pi
+   if(t<4.35)entrance.getPointAt(Math.min(.83,t/3.45)+.17*ease(t,4,4.35),guest.root.position)
+   else inside.getPointAt(Math.min(1,(t-4.35)/2.05),guest.root.position)
+   const wave=ease(t,2.74,3.12)*(1-ease(t,3.97,4.35))
+   guest.root.rotation.y=pi-2.95*wave
+   if(manual){
+     guest.root.position.set(manual.x,0,manual.z)
+     guest.root.rotation.y=manual.angle-2.95*manual.wave
+     pose(guest,manual.time,+manual.walk,0,0,0,manual.wave,manual.wave)
+     chair.position.set(-1.3,0,-3.68);plate.visible=false
+     service.getPointAt(0,staff.root.position);staff.root.rotation.y=-1.26
+     pose(staff,manual.time,0,0,0,0,0,0);return
+   }
    const sit=ease(t,6.34,7)
    chair.position.set(-1.3*(1-ease(t,5.96,6.6)),0,-3.68-.82*sit)
    const bite=(.5-.5*Math.cos((t-11.6)*5))*ease(t,11.6,12)*(1-ease(t,15.5,16))
-   pose(guest,t,1-ease(t,6.15,6.45),sit,bite,0,0,t>=7&&t<9||t>13?1:0)
+   pose(guest,t,(1-wave)*(1-ease(t,6.15,6.45)),sit,bite,0,wave,t>=7&&t<9||t>13?1:0)
    const out=ease(t,7.4,9.05),back=ease(t,9.17,10.97)
    const u=out-back
    service.getPointAt(u,staff.root.position)
