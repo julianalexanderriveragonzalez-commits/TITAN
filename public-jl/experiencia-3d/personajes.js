@@ -7,7 +7,7 @@ const V=(x,y,z)=>new T.Vector3(x,y,z)
 const ease=(t,a,b)=>T.MathUtils.smoothstep(t,a,b)
 const path=points=>new T.CatmullRomCurve3(points.map(p=>V(...p)))
 const pi=Math.PI
-export function personajes(scene){
+export function personajes(scene,onTimeout=()=>{}){
  const cube=new T.BoxGeometry(),oval=new T.SphereGeometry(.5,12,9)
  const cylinder=new T.CylinderGeometry(.5,.5,1,20)
  const materials=new Map()
@@ -52,7 +52,7 @@ export function personajes(scene){
  // Contenedores GLB autocontenidos, orientación +Z, clips in situ y sin desplazamiento de raíz.
  async function load(actor,file){
    const ctrl=new AbortController()
-   const timer=setTimeout(()=>ctrl.abort(),8500)
+   const timer=setTimeout(()=>{ctrl.abort();onTimeout()},12000)
    try{
      const response=await fetch('/static/modelos/'+file,{signal:ctrl.signal})
      if(!response.ok||Number(response.headers.get('content-length'))>8000000)return
