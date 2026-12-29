@@ -59,7 +59,7 @@ async function init(){
  const gl=ui.escena.getContext('webgl2',{antialias:true,alpha:false})
  if(!gl)return fallback()
  ui.escena.addEventListener('webglcontextlost',fallback,{once:true})
- const [T,{barrio},{personajes},{cine}]=await Promise.all([import('three'),import('./barrio.js'),import('./personajes.js'),import('./cine.js')])
+ const [T,{barrio},{personajes},{cine},{paseo}]=await Promise.all([import('three'),import('./barrio.js'),import('./personajes.js'),import('./cine.js'),import('./paseo.js')])
  if(failed)return
  renderer=new T.WebGLRenderer({canvas:ui.escena,context:gl,antialias:true})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,.045,100)
@@ -74,7 +74,6 @@ async function init(){
  resize()
  addEventListener('resize',resize)
  ui.calidad.onchange=()=>{world.quality(ui.calidad.value);resize()}
- const {paseo}=await import('./paseo.js')
  const walk=paseo(ui,camera)
  let manual=false,paused=true,mix,preparing=false
  ui.modos.hidden=false
@@ -179,5 +178,5 @@ async function init(){
  })
  addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 }
-temporary=setTimeout(fallback,14000)
+temporary=setTimeout(fallback,32000)
 init().catch(e=>{console.warn(e);fallback()})
