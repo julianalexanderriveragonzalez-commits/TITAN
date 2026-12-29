@@ -1,8 +1,12 @@
 <!doctype html>
 <html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Viajero JL · Barrio Boyacá</title>
-<link rel="stylesheet" href="/experiencia-3d/visita.css">
+<title>Surtidora de Aves JL</title>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.175.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.175.0/examples/jsm/"}}</script>
+</head><body>
+<noscript><a href="/">Abrir la carta de Surtidora de Aves JL</a></noscript>
+<template id="contenidoVisita">
+<link rel="stylesheet" href="/experiencia-3d/visita.css">
+
 <link rel="modulepreload" crossorigin href="barrio.js">
 <link rel="modulepreload" crossorigin href="cine.js">
 <link rel="modulepreload" crossorigin href="personajes.js">
@@ -14,8 +18,7 @@
 <link rel="modulepreload" crossorigin href="https://cdn.jsdelivr.net/npm/three@0.175.0/examples/jsm/loaders/GLTFLoader.js">
 <link rel="modulepreload" crossorigin href="https://cdn.jsdelivr.net/npm/three@0.175.0/examples/jsm/loaders/DRACOLoader.js">
 <link rel="modulepreload" crossorigin href="https://cdn.jsdelivr.net/npm/three@0.175.0/examples/jsm/utils/BufferGeometryUtils.js">
-</head>
-<body>
+
 <div id="vista"><canvas id="escena" aria-label="Recorrido animado del restaurante"></canvas>
 <div id="respaldo"><img id="portada" src="/experiencia-3d/fotos/01.webp" alt="Entrada de Surtidora de Aves JL"><video id="tour" muted playsinline loop hidden></video></div></div>
 <header><a href="/#cartaJL" target="_top" data-volver>‹ Volver a la carta</a>
@@ -48,4 +51,19 @@
 <a id="guardar" hidden>Guardar video</a></div>
 <p id="nota" role="status">Video con voces y música. Mantén abierta esta ventana durante la grabación.</p></details>
 </main>
-<script type="module" src="/experiencia-3d/visita.js"></script></body></html>
+</template>
+<script>
+  // Al compartir la dirección de la visita, abrir primero la carta.
+  // El botón del sitio crea el marco dentro del diálogo al pulsarlo.
+  if (!window.frameElement?.closest('#jlVisitaModal')) {
+    location.replace('/')
+  } else {
+    document.title='Viajero JL · Barrio Boyacá'
+    const view=document.getElementById('contenidoVisita')
+    view.replaceWith(view.content)
+    const entry=document.createElement('script')
+    entry.type='module'
+    entry.src='/experiencia-3d/visita.js'
+    document.body.append(entry)
+  }
+</script></body></html>
