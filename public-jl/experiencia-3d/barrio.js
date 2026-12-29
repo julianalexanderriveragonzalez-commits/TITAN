@@ -1,3 +1,4 @@
+import {decorar} from './realismo.js'
 import * as T from 'three'
 
 // Escena independiente. El umbral es el origen y cada unidad representa un metro.
@@ -34,8 +35,8 @@ export function barrio(scene, renderer, quality) {
   renderer.toneMappingExposure=1.05
   renderer.shadowMap.type=T.PCFSoftShadowMap
   function setQuality(q) {
-    quality=q
-    const size=q==='ultra'||q==='high'?2048:512
+    quality=scene.userData.quality=q
+    const size=q==='ultra'||q==='high'?2048:1024
     renderer.shadowMap.enabled=true
     sun.castShadow=true
     if(sun.shadow.mapSize.x!==size){
@@ -62,32 +63,8 @@ export function barrio(scene, renderer, quality) {
       }`
   }),0,0,0)
   sky.renderOrder=-1
-  // Baldosas y asfalto. Relieve y color comparten la misma trama.
-  function floor(z,w,d,tint,step){
-    const canvas=document.createElement('canvas')
-    canvas.width=canvas.height=256
-    const c=canvas.getContext('2d'), pixels=c.createImageData(256,256)
-    let seed=19
-    for(let i=0;i<65536;i++){
-      seed=(Math.imul(seed,1664525)+1013904223)>>>0
-      const grout=step&&(i%64<2||Math.floor(i/256)%64<2)
-      const v=grout?104:216+(seed/4294967296-.5)*(step?23:70)
-      pixels.data.fill(v,i*4,i*4+3)
-      pixels.data[i*4+3]=255
-    }
-    c.putImageData(pixels,0,0)
-    const tex=new T.CanvasTexture(canvas)
-    tex.wrapS=tex.wrapT=T.RepeatWrapping
-    tex.repeat.set(w/2,d/2)
-    tex.colorSpace=T.SRGBColorSpace
-    const plane=mesh(new T.PlaneGeometry(w,d),standard(tint,{map:tex,bumpMap:tex,bumpScale:step ? .012 : .007,roughnessMap:tex}),0,0,z)
-    plane.rotation.x=-Math.PI/2
-  }
-  floor(7,44,10,0x555860,false)
-  floor(1,44,2,0xc5a98b,true)
-  floor(-4.5,10,9,0xead9bd,true)
-  block(0,.012,1.94,44,.024,.12,stone)
-  for(let i=-5;i<=5;i++)block(i*4,.005,6.85,2.45,.01,.09,gold)
+  const mostrarHorno=decorar(scene,root,mesh,block)
+  for(let i=-5;i<=5;i++)block(i*4,-.075,6.85,2.45,.01,.09,gold)
   for(const side of [-1,1]){
     // Volúmenes de contexto de la cuadra. La geometría es ilustrativa.
     for(let j=0;j<4;j++){
@@ -98,32 +75,22 @@ export function barrio(scene, renderer, quality) {
       block(x,1.27,-.01,3.1,2.54,.16,green)
       for(const dx of [-.85,.85])block(x+dx,4.51,0,1.12,1.58,.22,black)
     }
-    block(side*5,1.98,-4.5,.16,4,9,white)
-    block(side*4.89,.61,-4.5,.08,1.22,9,green)
-    block(side*4.87,1.26,-4.5,.1,.1,9,wood)
-    for(let j=0;j<3;j++){
-      const z=-1.35-2.55*j
-      block(side*4.89,2.34,z,.1,1.37,1.72,wood)
-      block(side*4.82,2.34,z,.04,1.2,1.55,tile)
-      block(side*4.81,2.34,z,.07,.07,1.57,gold)
-      block(side*4.81,2.34,z,.07,1.2,.07,gold)
-    }
   }
-  block(0,3.98,-4.5,10,.12,9,white)
-  block(0,2,-9,10,4,.12,green)
-  // Mostrador a la izquierda y estantes.
-  block(-3.86,.54,-6,1.27,1.08,3.75,wood)
-  block(-3.86,1.1,-6,1.44,.1,3.84,stone)
-  for(let i=0;i<3;i++)block(-4.61,1.58+i*.49,-6,.55,.06,3.4,wood)
-  const glow=new T.MeshStandardMaterial({color:white,emissive:0xffce80,emissiveIntensity:1.45})
-  for(const x of [-2,2])for(const z of [-2.5,-6.2]){
-    block(x,3.64,z,.035,.57,.035,black)
-    mesh(new T.CylinderGeometry(.13,.32,.21,16),glow,x,3.31,z)
+  block(0,3.98,-4.55,9.85,.12,8.8,white)
+  // Alero y segundo nivel de ladrillo según las vistas de la cuadra.
+  block(0,4.12,-.01,10.12,.17,1.3,stone)
+  block(0,5.78,-1.45,10,3.2,2.44,0xb77354)
+  for(let j=0;j<4;j++){
+    const x=j*2.5-3.75
+    block(x,5.8,-.19,1.9,1.85,.12,0x282625)
+    block(x,4.87,-.11,2,.1,.25,stone)
+    block(x-1.2,5.78,-.16,.17,3.2,.28,stone)
   }
+  block(0,7.4,-.01,10.1,.2,.8,stone)
   // Hueco de 2,4 × 2,8 m. La foto frontal rectificada ocupa 10 × 4 m.
   
   for(const side of [-1,1]){
-    block(side*3.1,2,-.09,3.8,4,.18,tile)
+    block(side*3.1,2,-.09,3.8,4,.18,green)
     block(side*3.1,1.48,.026,3.2,1.83,.04,green)
     for(let k=-1;k<=1;k++)block(side*3.1+k,1.48,.067,.05,1.83,.055,gold)
     block(side*3.1,.48,.074,3.35,.14,.2,wood)
@@ -159,7 +126,7 @@ export function barrio(scene, renderer, quality) {
   image('fachada_surtidora.jpg',(tex,front)=>{
     if(front || Math.abs(tex.image.width/tex.image.height-1536/1157)<.01){
       // Toma 13. Coordenadas en píxeles de la imagen original, antes de reducirla.
-      const mat=standard(0xffffff,{map:tex,roughness:.63,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.22})
+      const mat=standard(0xd4d4d4,{map:tex,roughness:.63,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.065})
       function panel(x,y,z,w,h,points,parent=root){
         const g=new T.PlaneGeometry(w,h)
         points.forEach(([u,v],i)=>g.attributes.uv.setXY(i,u/1536,1-v/1157))
@@ -209,18 +176,6 @@ export function barrio(scene, renderer, quality) {
     sign.needsUpdate=true
   }
   original.src='/entrada-jl.jpg'
-  // Mesas laterales fuera del pasillo de entrada.
-  for(const z of [-2.4,-7.25]){
-    block(3.68,.76,z,1.08,.085,1.18,white)
-    for(const x of [3.25,4.11])for(const dz of [-.46,.46])block(x,.36,z+dz,.055,.72,.055,black)
-    for(const side of [-1,1]){
-      const seat=z+.86*side
-      block(3.68,.44,seat,.54,.065,.48,wood)
-      block(3.68,.8,seat+.22*side,.54,.3,.05,wood)
-      for(const x of [3.46,3.9])for(const d of [-1,1])
-        block(x,d===1?.4:.22,seat+.2*d*side,.045,d===1?.8:.44,.045,black)
-    }
-  }
   const walls = new T.InstancedMesh(new T.BoxGeometry(),standard(0xffffff),parts.length)
   parts.forEach(([x,y,z,w,h,d,color],i)=>{
     walls.setMatrixAt(i,new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z))
@@ -255,14 +210,14 @@ export function barrio(scene, renderer, quality) {
     backdrop.material.map=tex
     backdrop.material.needsUpdate=true;backdrop.visible=true
   }
-  // Pantalla sobre el mostrador. El clip del horno es independiente del fondo.
+  // Ventana del asador. El clip del horno es independiente del fondo.
   const oven=document.createElement('video')
   oven.muted=oven.loop=oven.playsInline=true
   oven.onplaying=()=>{
     if(oven.dataset.ready)return
     oven.dataset.ready='1'
     const map=new T.VideoTexture(oven);map.colorSpace=T.SRGBColorSpace
-    mesh(new T.PlaneGeometry(2.3,1.3),new T.MeshBasicMaterial({map,toneMapped:false}),-3.52,2.05,-6).rotation.y=Math.PI/2
+    mostrarHorno(map)
   }
   oven.src=files+'horno_jl.mp4';oven.play().catch(()=>{})
   video.src=files+'interior_surtidora.mp4'

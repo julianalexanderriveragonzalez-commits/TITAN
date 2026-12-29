@@ -34,6 +34,22 @@ function positionCamera(camera,time){
 }
 
 export function cine(renderer,scene,camera){
+  let fx,loading=false,failed=false
+  function draw(){
+    if(scene.userData.quality==='mobile'){
+      if(fx){fx.dispose();fx=null}
+    }else if(!failed){
+      if(fx){
+        try{return fx.draw()}catch(e){failed=true;renderer.setRenderTarget(null);scene.overrideMaterial=null;console.warn(e)}
+      }else if(!loading){
+        loading=true
+        import('./efectos.js').then(({efectos})=>{
+          if(scene.userData.quality!=='mobile')fx=efectos(renderer,scene,camera)
+        }).catch(e=>{failed=true;console.warn(e)}).finally(()=>loading=false)
+      }
+    }
+    renderer.render(scene,camera)
+  }
   const canvas=document.createElement('canvas')
   const ctx=canvas.getContext('2d',{alpha:false})
   let active=null, last=[0,'','',true]
@@ -74,7 +90,7 @@ export function cine(renderer,scene,camera){
     last=[t,dish,subtitle,subtitlesOn]
     if(active)camera.aspect=canvas.width/canvas.height
     if(!free)positionCamera(camera,t)
-    renderer.render(scene,camera)
+    draw()
     if(active && !active.closing){
       try{compose()}catch{active.finish(null,'No se pudo copiar el fotograma. Revisa el origen de las texturas.')}
     }
@@ -133,7 +149,7 @@ export function cine(renderer,scene,camera){
     if(!ctx)throw Error('No hay lienzo disponible.')
     if(!active){
       canvas.width=renderer.domElement.width;canvas.height=renderer.domElement.height
-      renderer.render(scene,camera)
+      draw()
       compose()
     }
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))

@@ -33,7 +33,7 @@ export function paseo(ui,camera){
    p.walk=dir!==0&&!p.wave
    if(!p.wave)p.angle+=turn*dt*2
    const dx=Math.sin(p.angle),dz=Math.cos(p.angle)
-   const valid=(x,z)=>!(x>2.8&&(Math.abs(z+2.4)<1.43||Math.abs(z+7.25)<1.43))&&Math.abs(x)<4.5&&z<6.8&&z>-8.3&&
+   const valid=(x,z)=>!(x<-1.1&&Math.abs(z-4)<1.25)&&!(Math.abs(Math.abs(x)-1.86)<.58&&Math.abs(z-.62)<.61)&&!(x>2.8&&(Math.abs(z+2.4)<1.43||Math.abs(z+7.25)<1.43))&&Math.abs(x)<4.5&&z<6.8&&z>-8.3&&
     !(Math.abs(z)<.5&&Math.abs(x)>.84)&&!(x<-2.75&&z<-3.7)&&
     !(Math.abs(x)<1.05&&Math.abs(z+5.45)<.98)&&!(Math.abs(x+1.3)<.54&&Math.abs(z+3.68)<.56)&&
     !(Math.abs(x-1.15)<.52&&Math.abs(z+5.45)<.55)

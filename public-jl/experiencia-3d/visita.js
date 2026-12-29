@@ -65,9 +65,10 @@ async function init(){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,.045,100)
  ui.calidad.value=matchMedia('(pointer: coarse)').matches?'mobile':'high'
  const world=barrio(scene,renderer,ui.calidad.value),people=personajes(scene),movie=cine(renderer,scene,camera)
+ let mobileScale=1,stable=0
  function resize(){
   if(recording||failed)return
-  renderer.setPixelRatio(Math.min(devicePixelRatio,{mobile:1,high:1.4,ultra:2}[ui.calidad.value]))
+  renderer.setPixelRatio(Math.min(devicePixelRatio,{mobile:mobileScale,high:1.4,ultra:2}[ui.calidad.value]))
   renderer.setSize(innerWidth,innerHeight,false)
   camera.aspect=innerWidth/Math.max(innerHeight,1);camera.updateProjectionMatrix()
  }
@@ -161,7 +162,14 @@ async function init(){
    ui.fps.hidden=recording||ui.cine.open||ui.album.open||paused||document.hidden
    if(ui.fps.hidden){sampled=now;frames=0}
    else if(++frames && now-sampled>=1000){
-     ui.fps.textContent=Math.round(1000*frames/(now-sampled))+' FPS'
+     const fps=Math.round(1000*frames/(now-sampled))
+     ui.fps.textContent=fps+' FPS'
+     // Histéresis para no cambiar el tamaño del lienzo en cada fotograma.
+     if(ui.calidad.value==='mobile'&&!recording){
+       stable=fps>=58?stable+1:0
+       const next=fps<47?Math.max(.7,mobileScale-.1):stable>=4?Math.min(1,mobileScale+.1):mobileScale
+       if(Math.abs(next-mobileScale)>.01){mobileScale=next;stable=0;resize()}
+     }
      frames=0;sampled=now
    }
    anim=requestAnimationFrame(frame)
