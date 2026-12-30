@@ -41,12 +41,15 @@ export function construirInterseccionHeroJL({scene,plane,box,block,floor,tex,sha
   box(x,8.43,-.32,.26,3.74,.33,0x9b775e)
  }
  // Terraza de ratán. Eje libre delante de la puerta automática
- const {pieza,unir}=taller(g)
+ const terraza=[[3.09,.92,.48,.74],[2.25,.91,.239,.44],[3.94,.91,.239,.44],[3.1,1.7,.239,.44]]
  const madera=0x94512a,aro=0x58321e
- for(const [x,z,r,h] of [[3.09,.92,.48,.74],[2.25,.91,.239,.44],[3.94,.91,.239,.44],[3.1,1.7,.239,.44]]){
-  const silla=h<.5
-  const giro=Math.atan2(x-3.09,z-.92)
+ for(const [x,z,r] of terraza){
   block(x,z,2*r,2*r);floor(x,.016,z,r*3.4,r*3.4,shadow)
+ }
+ for(const silla of [false,true]){
+  const filas=silla?terraza.slice(1):terraza.slice(0,1)
+  const [,,r,h]=filas[0],x=0,z=0,giro=0
+  const {pieza,unir}=taller(new T.Group())
   pieza(new T.CylinderGeometry(r,r*.99,.061,24),silla?0xbb8048:0xd9ac71,x,h,z)
   for(let j=0;j<4;j++){
    const a=giro+j*Math.PI/2+.8
@@ -59,8 +62,12 @@ export function construirInterseccionHeroJL({scene,plane,box,block,floor,tex,sha
    }
    for(let j=0;j<12;j++)pieza(new T.TorusGeometry(r,j===11?.021:.011,5,16,2.6),j%2?0xba7840:madera,x,h+.065+j*.029,z,Math.PI/2,giro-1.3)
   }else for(let j=0;j<7;j++)pieza(new T.TorusGeometry(.34,.013,5,20),madera,x,.18+j*.066,z,Math.PI/2)
+  const base=unir(),lote=new T.InstancedMesh(base.geometry,base.material,filas.length)
+  lote.name=silla?'Sillas de terraza':'Mesa de terraza'
+  lote.castShadow=lote.receiveShadow=true
+  filas.forEach(([a,b],i)=>lote.setMatrixAt(i,new T.Matrix4().makeRotationY(Math.atan2(a-3.09,b-.92)).setPosition(a,0,b)))
+  g.add(lote)
  }
- unir()
  return g
 }
 export function ambiente(scene,render){

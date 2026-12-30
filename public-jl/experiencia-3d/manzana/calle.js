@@ -1,5 +1,5 @@
 import {laterales} from "./laterales.js?v=11"
-import {avenida} from "./avenida.js?v=11"
+import {avenida} from "./avenida.js?v=13"
 // Metros estimados. El eje X sigue la fachada y el origen es el centro de la puerta.
 export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,scene,tex,doors,photos}=ctx
  const pi=Math.PI
@@ -7,12 +7,10 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
    const t=mat.map.clone();t.repeat.x=x1-x0;t.offset.x=x0
    const hoja=plane(-2.43+9.66*(x0+x1)/2,(y0+y1)/2,z,9.66*(x1-x0),y1-y0,basic(t))
    if(x0>0){
-    hoja.material.transparent=true;hoja.material.opacity=.31;hoja.material.depthWrite=false
+    hoja.material.transparent=true;hoja.name="Vidrio JL";hoja.material.opacity=.35;hoja.material.side=T.DoubleSide;hoja.material.forceSinglePass=true;hoja.material.depthWrite=false
     const franja=t.clone();franja.offset.y=.435;franja.repeat.y=.10
-    const marca=new T.Mesh(new T.PlaneGeometry(9.66*(x1-x0),.31),basic(franja,{side:T.DoubleSide,transparent:true,opacity:.98}))
+    const marca=new T.Mesh(new T.PlaneGeometry(9.66*(x1-x0),.31),basic(franja,{side:T.DoubleSide,transparent:true,opacity:.68,depthWrite:false}))
     marca.position.set(0,-.07,.019);marca.renderOrder=3;hoja.add(marca)
-    const vidrio=new T.Mesh(hoja.geometry,new T.MeshStandardMaterial({color:0xb8dedf,transparent:true,opacity:.095,depthWrite:false,side:T.DoubleSide,roughness:.14}))
-    vidrio.position.z=-.01;hoja.add(vidrio)
    }
    return hoja
  }
@@ -35,7 +33,7 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
  const dark=0x36302b,stone=0xb9b4a8
  function poste(x,z,h){
    add(new T.CylinderGeometry(.081,.151,h,15),stone,x,h/2,z)
-   block(x,z,.25,.25);floor(x,.01,z,.98,.8,shadow)
+   block(x,z,.25,.25);floor(x,z===10.9?.058:.01,z,.98,.8,shadow)
  }
  poste(7.55,1.91,8.9);poste(-12.38,2.18,8.9)
  for(const y of [6.17,6.28,6.43,7.99]){

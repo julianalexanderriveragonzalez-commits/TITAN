@@ -1,4 +1,5 @@
-export function salon({T,box,plane,add,block,floor,basic,cut,shadow,tex,photos,texture,surface,pi}){
+import {taller} from "./hero.js?v=13"
+export function salon({T,scene,box,plane,add,block,floor,basic,cut,shadow,tex,photos,texture,surface,pi}){
  // Salón
  const tile=surface('#bbb1a2',79000);tile.repeat.set(5,6)
  floor(2.4,0,-4.5,9.66,9,basic(tile))
@@ -54,25 +55,100 @@ export function salon({T,box,plane,add,block,floor,basic,cut,shadow,tex,photos,t
   const lamp=floor(x,2.986,z,1.3,1.3,glow);lamp.rotation.x=pi/2
   add(new T.CylinderGeometry(.164,.164,.02,24),0x91867e,x,2.999,z)
  }
- const metal=0x222326,cream=0xe7dece
+ // Cada lote usa un único modelo rígido con colores por vértice.
+ function lote(nombre,filas,crear){
+  const {pieza,unir}=taller(new T.Group())
+  crear(pieza)
+  const modelo=unir()
+  const m=new T.InstancedMesh(modelo.geometry,modelo.material,filas.length)
+  m.name=nombre;m.castShadow=m.receiveShadow=true
+  filas.forEach(([x,y,z,a=0],i)=>m.setMatrixAt(i,new T.Matrix4().makeRotationY(a).setPosition(x,y,z)))
+  scene.add(m)
+  return m
+ }
+ const mesas=[],sillas=[]
  for(const x of [-1.38,2.27])for(const z of [-2.6,-5.85]){
    block(x,z,1.98,2.04)
    floor(x,.006,z,3.5,3.3,shadow)
-   box(x,.718,z,2,.054,.94,metal)
-   box(x,.764,z,2.05,.055,1,0xe9e6df)
-   floor(x,.794,z,2.04,.99,tex.mesa)
-   for(const a of [-1,1])for(const s of [-1,1]){
-    box(x+.95*a,.37,z+.42*s,.04,.74,.04,metal)
-    const cx=x+.53*a,cz=z+.76*s
-    box(cx,.46,cz,.46,.05,.44,cream)
-    for(const k of [-1,1])for(const j of [-1,1])box(cx+.19*k,.23,cz+.18*j,.028,.46,.028,0xb8976e)
-    for(let i=-2;i<=2;i++)box(cx+.092*i,.68,cz+(.221-.01*i*i)*s,.023,.44,.023,cream).rotation.x=s*.1
-    for(let j=-2;j<=2;j++)box(cx+.091*j,.91,cz+(.246-.01*j*j)*s,.099,.083,.034,cream).rotation.y=j*.21*s
-   }
+   mesas.push([x,0,z])
+   for(const a of [-1,1])for(const s of [-1,1])sillas.push([x+.53*a,0,z+.76*s,s>0?0:pi])
  }
- for(const [z,d,h,map] of [[-2.05,2.52,2.84,tex.horno],[-4.29,1.93,2.14,tex.bebidas]]){
-   box(6.57,h/2,z,1.27,h,d,0x928a83);plane(5.92,h/2+(map===tex.horno?.14:0),z,d,h-(map===tex.horno?.28:0),map,-pi/2);block(6.57,z,1.27,d)
+ lote('Mesas',mesas,p=>{
+  p(new T.BoxGeometry(2,.054,.94),0x17191a,0,.718,0)
+  p(new T.BoxGeometry(2.05,.055,1),0xe2e3e2,0,.764,0)
+  for(const a of [-1,1])for(const s of [-1,1])p(new T.BoxGeometry(.04,.74,.04),0x151617,.95*a,.37,.42*s)
+ })
+ const tapas=new T.InstancedMesh(new T.PlaneGeometry(2.04,.99),new T.MeshLambertMaterial({map:tex.mesa.map,color:0xd1dfed,emissive:0x343434}),mesas.length)
+ mesas.forEach(([x,,z],i)=>tapas.setMatrixAt(i,new T.Matrix4().makeRotationX(-pi/2).setPosition(x,.794,z)))
+ scene.add(tapas)
+ lote('Sillas',sillas,p=>{
+  const crema=0xf5f0e5
+  p(new T.BoxGeometry(.46,.05,.44),crema,0,.46,0)
+  for(const k of [-1,1])for(const j of [-1,1])p(new T.CylinderGeometry(.022,.015,.46,7),0xb8976e,.19*k,.23,.18*j,.08*j,0,-.08*k)
+  for(let i=-2;i<=2;i++){
+   p(new T.CylinderGeometry(.012,.012,.44,7),crema,.092*i,.68,.221-.01*i*i,.1)
+   p(new T.BoxGeometry(.099,.083,.034),crema,.091*i,.91,.246-.01*i*i,0,.21*i)
+  }
+ })
+ // Horno. El frente mira hacia -X. La chapa se conserva de la foto.
+ box(6.72,1.42,-2.05,1,2.84,2.52,0x68615d)
+ block(6.57,-2.05,1.27,2.52)
+ const acero=new T.MeshStandardMaterial({color:0xd7d7d4,metalness:.68,roughness:.33})
+ function chapa(u,v,w,h){
+  const t=tex.horno.map.clone();t.offset.set(u,v);t.repeat.set(w,h)
+  plane(5.92,.50+2.56*(v+h/2),-3.31+2.52*(u+w/2),2.52*w,2.56*h,basic(t),-pi/2)
  }
+ chapa(0,.53,1,.445);chapa(0,0,1,.24);chapa(0,.24,.30,.29)
+ const y0=.50+.24*2.56,y1=.50+.53*2.56
+ const horno=new T.Group();scene.add(horno)
+ for(const y of [y0,y1])add(new T.BoxGeometry(.48,.023,2.54),acero,6.14,y,-2.05,horno)
+ for(const z of [-2.55,-.80])add(new T.BoxGeometry(.46,.76,.045),acero,6.14,(y0+y1)/2,z,horno)
+ const fuego=texture(256,96,(c,w,h)=>{
+  const g=c.createLinearGradient(0,0,0,h)
+  ;['#250b07','#bf390d','#ffae30','#7e1805','#260803'].forEach((s,i)=>g.addColorStop(i/4,s))
+  c.fillStyle=g;c.fillRect(0,0,w,h)
+  c.fillStyle='#2c110999';for(let i=0;i<w;i+=5)c.fillRect(i,0,2,h)
+ })
+ plane(6.205,(y0+y1)/2,-1.675,1.75,y1-y0,basic(fuego),-pi/2)
+ const calor=new T.PointLight(0xffba76,2.4,3.5,2);calor.position.set(5.48,1.66,-1.74);scene.add(calor)
+ const espadas=[1.31,1.67]
+ for(const y of espadas)add(new T.CylinderGeometry(.012,.012,1.76,9),acero,6.022,y,-1.675,horno).rotation.x=pi/2
+ const presas=espadas.flatMap(y=>[-2.29,-1.88,-1.47,-1.06].map(z=>[6.022,y,z]))
+ const pollo=lote('Pollos al asador',presas,p=>{
+  function carne(x,y,z,a,b,c,color,angulo=0){
+   p(new T.SphereGeometry(1,12,8).scale(a,b,c),color,x,y,z,angulo)
+  }
+  carne(0,0,0,.133,.13,.165,0xb64b12)
+  for(const s of [-1,1]){
+   carne(.074*s,.054,-.04,.067,.083,.111,0xe28122)
+   carne(.102*s,-.05,-.065,.048,.048,.077,0x87310a,.56)
+   carne(.082*s,-.063,.069,.064,.061,.083,0xcf5c0c,-.44)
+   carne(.066*s,-.033,.133,.034,.036,.061,0x8f310a,-.54)
+  }
+ })
+ // Piel dorada de la foto del horno. UV locales para que la textura gire con la pieza.
+ const piel=tex.horno.map.clone()
+ const puntos=pollo.geometry.attributes.position,uv=[]
+ for(let i=0;i<puntos.count;i++){
+  const x=puntos.getX(i),y=puntos.getY(i),z=puntos.getZ(i)
+  uv.push((353+128*z+21*x)/552,1-(388+93*y-48*x)/552)
+ }
+ pollo.geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ pollo.castShadow=false
+ Object.assign(pollo.material,{map:piel,emissiveMap:piel,roughness:.42,vertexColors:false})
+ pollo.material.color.setHex(0xcccccc);pollo.material.emissive.setHex(0x875435)
+ pollo.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ const mx=new T.Matrix4()
+ scene.userData.asador=(t,pos)=>{
+  const cerca=pos.x<21&&pos.x>-13&&pos.z<20&&pos.z>-11
+  calor.intensity=cerca?2.4:0
+  if(!cerca)return
+  presas.forEach(([x,y,z],i)=>pollo.setMatrixAt(i,mx.makeRotationZ(t*.87+i*.91).setPosition(x,y,z)))
+  pollo.instanceMatrix.needsUpdate=true
+ }
+ box(6.57,1.07,-4.29,1.27,2.14,1.93,0xf6f5ef)
+ plane(5.92,1.07,-4.29,1.93,2.14,tex.bebidas,-pi/2);block(6.57,-4.29,1.27,1.93)
+ for(const z of [-4.48,-3.90,-3.34])box(5.89,.92,z,.05,1.62,.042,0xfafafa)
  box(5.51,.51,-2.9,.78,1.02,4.22,0xa09a93)
  plane(5.115,.51,-2.9,4.22,1.02,tex.barra,-pi/2);block(5.51,-2.9,.78,4.22)
  box(5.51,1.04,-2.9,.87,.06,4.3,0xc9c7c1)

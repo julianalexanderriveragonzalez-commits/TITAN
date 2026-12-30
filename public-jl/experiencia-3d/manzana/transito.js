@@ -1,7 +1,7 @@
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
-import {taller} from './hero.js?v=12'
-const pi=Math.PI
+import {taller} from './hero.js?v=13'
+const pi=Math.PI, radio=.245+.071
 function vehiculo(tipo,texture,shadow){
  const g=new T.Group(),{pieza,unir}=taller(g)
  g.name=tipo
@@ -154,7 +154,7 @@ function vehiculo(tipo,texture,shadow){
  mancha.rotation.x=-pi/2;mancha.position.set(moto?1.71:3.49,.017,0);g.add(mancha)
  const ruedas=[]
  for(const x of moto?[-.69,.69]:[-1.26,1.23]){
-  const eje=new T.Group();eje.position.set(x,.316,0);g.add(eje)
+  const eje=new T.Group();eje.name="Eje";eje.position.set(x,radio,0);g.add(eje)
   const {pieza:p,unir:join}=taller(eje)
   for(const s of moto?[0]:[-1,1]){
    p(new T.TorusGeometry(.245,.071,8,24),0x101012,0,0,s*.865)
@@ -191,13 +191,15 @@ export function transito(scene,texture,shadow){
     c.mancha.material.opacity=.035+.53*agua
     c.freno.color.setHex(limite<Math.abs(c.v)?0xff3830:0xb81521)
     c.vel=s*Math.min(limite,Math.abs(c.v)*(1-.24*agua),Math.abs(c.vel)+dt*3)
+    const anterior=p.x
     p.x+=dt*c.vel
+    const avance=Math.abs(p.x-anterior) // antes de reciclar el vehículo
     if(s*p.x>89)p.x=-s*89
     p.z=c.z+(p.x< -20?(p.x+20)*(s>0?.019:-.008):0)
     const d=pos.distanceTo(p)
     c.g.visible=d<81
     c.g.scale.setScalar(T.MathUtils.smoothstep(90-Math.abs(p.x),0,6))
-    for(const eje of c.ruedas)eje.rotation.z-=Math.abs(c.vel)*dt/.316
+    for(const eje of c.ruedas)eje.rotation.z-=avance*Math.hypot(1,p.x< -20?(s>0?.019:.008):0)/radio
     intensidad+=1/(1+d*d*.043)
    }
    return intensidad

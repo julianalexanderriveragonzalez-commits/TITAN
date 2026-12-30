@@ -1,14 +1,25 @@
 // Carrera 9. El punto de fuga está aproximadamente a la altura de los ojos.
-export function avenida({T,tex,plane,box,cut,texture,basic,photos,floor,shadow,add,pi}){
+export function avenida({T,scene,tex,plane,box,cut,texture,basic,photos,floor,shadow,add,pi}){
  plane(-33.7,7.92,0,14,15.84,tex.turquesa)
  box(-33.7,7.9,-5.11,14,15.8,10,0x719591)
  box(-33.7,-.045,-3,17,.11,11,0x99958c)
- for(let i=0;i<3;i++){
-  const x=-18.1+i*1.28
-  add(new T.CylinderGeometry(.055,.069,.83,12),0x363633,x,.31,10.23)
-  add(new T.CylinderGeometry(.058,.059,.095,12),0xf1bd34,x,.6,10.23)
-  floor(x,-.098,10.23,.68,.63,shadow)
+ function serie(nombre,geo,color,y,z,n,origen){
+  const lote=new T.InstancedMesh(geo,new T.MeshLambertMaterial({color}),n)
+  lote.name=nombre;lote.castShadow=lote.receiveShadow=true
+  for(let i=0;i<n;i++){
+   const x=origen+i*1.28
+   lote.setMatrixAt(i,new T.Matrix4().makeTranslation(x,y,z))
+   if(nombre==='Bolardos')floor(x,-.096,z,.68,.63,shadow)
+  }
+  scene.add(lote)
  }
+ serie('Bolardos',new T.CylinderGeometry(.055,.069,.83,12),0x292927,.312,10.23,3,-18.1)
+ serie('Bandas',new T.CylinderGeometry(.061,.062,.095,12),0xf1bd34,.6,10.23,3,-18.1)
+ const tope=new T.BoxGeometry(.54,.116,.24),v=tope.attributes.position
+ for(let i=0;i<v.count;i++)if(v.getY(i)>0){v.setX(i,v.getX(i)*.68);v.setZ(i,v.getZ(i)*.69)}
+ tope.computeVertexNormals()
+ serie('Topellantas',tope,0xf6b426,-.045,10.65,3,-18.1)
+ floor(-13.82,.009,2.4,.65,.65,shadow)
  // Señal de la esquina
  const stop=basic(texture(256,256,c=>{
   c.fillStyle='#fff';c.fillRect(0,0,256,256);c.fillStyle='#a91e26'

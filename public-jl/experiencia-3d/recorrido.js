@@ -1,19 +1,20 @@
-import {clima} from "./manzana/clima.js?v=12"
+import {clima} from "./manzana/clima.js?v=13"
 import {medicion} from './manzana/medicion.js'
-import {agrupar,ambiente,cargarFachadas,construirInterseccionHeroJL} from './manzana/hero.js?v=12'
-import {transito,sonido} from './manzana/transito.js?v=12'
-import {barrio,ocupado,altura,radar} from './manzana/barrio.js?v=12'
-import {detalles} from './manzana/detalles.js?v=12'
+import {agrupar,ambiente,cargarFachadas,construirInterseccionHeroJL} from './manzana/hero.js?v=13'
+import {transito,sonido} from './manzana/transito.js?v=13'
+import {barrio,ocupado,altura,radar} from './manzana/barrio.js?v=13'
+import {detalles} from './manzana/detalles.js?v=13'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {avatar as persona} from './manzana/peatones.js?v=12'
-import {salon} from './manzana/salon.js?v=12'
-import {calle} from './manzana/calle.js?v=12'
+import {avatar as persona} from './manzana/peatones.js?v=13'
+import {salon} from './manzana/salon.js?v=13'
+import {calle} from './manzana/calle.js?v=13'
 const $=id=>document.getElementById(id),pi=Math.PI,V=T.Vector3,clamp=T.MathUtils.clamp,damp=T.MathUtils.damp
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.06,175)
 const render=new T.WebGLRenderer({antialias:devicePixelRatio<1.4})
 document.body.prepend(render.domElement)
-let calidad=Math.min(1.36,devicePixelRatio)
+const limiteDPR=Math.min(window.devicePixelRatio,1.75)
+let calidad=limiteDPR
 const resize=()=>{
  render.setPixelRatio(calidad)
  render.setSize(innerWidth,innerHeight)
@@ -111,6 +112,7 @@ function valid(x,z){
 }
 function frame(dt){
  elapsed+=dt
+ scene.userData.asador(elapsed,pos)
  const key=(a,b)=>+(keys.has('Key'+a)||keys.has('Arrow'+b))
  const input=new V(joy.x+key('D','Right')-key('A','Left'),0,joy.y+key('S','Down')-key('W','Up')).clampLength(0,1)
  input.applyAxisAngle(new V(0,1,0),yaw).multiplyScalar(1.58)
@@ -182,7 +184,7 @@ async function init(){
  })])
  build()
  // Agrupar la carpintería estática para reducir las llamadas de dibujo.
- const boxes=scene.children.filter(o=>o.geometry?.type==='BoxGeometry')
+ const boxes=scene.children.filter(o=>!o.isInstancedMesh&&o.geometry?.type==='BoxGeometry')
  const batch=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),boxes.length)
  boxes.forEach((o,i)=>{
    o.updateMatrix()
@@ -201,6 +203,14 @@ async function init(){
   pos.set(-5.8,-.103,12.25);yaw=-.56;pitch=.014;player.root.rotation.y=pi+yaw
   eye.set(-8.49,1.31,16.54)
  }
+ const vista=new URLSearchParams(location.search).get('vista')
+ if(vista==='vitrina'||vista==='asador'){
+   const fuera=vista==='vitrina'
+   pos.set(...(fuera?[-.56,-.103,6.28]:[3.91,0,-3.42]))
+   yaw=fuera?-.46:-1.99;pitch=fuera?-.102:.115
+   player.root.rotation.y=pi+yaw
+   if(!first)$('camera').click()
+ }
  $('loading').replaceChildren()
  const clock=new T.Clock()
  const medir=medicion()
@@ -215,7 +225,7 @@ async function init(){
    const fps=Math.round(cuadros*1000/(ahora-inicio));inicio=ahora;cuadros=0
    if(!document.hidden&&!$('info').open){
     cadencia=fps;$('fps').textContent=fps+' FPS'
-    const nueva=clamp(calidad+(fps<48?-.13:fps>=58?.05:0),.75,Math.min(1.36,devicePixelRatio))
+    const nueva=clamp(calidad+(fps<55?-.13:fps>=59?.05:0),Math.min(.75,limiteDPR),limiteDPR)
     if(nueva!==calidad){calidad=nueva;resize()}
    }
   }
@@ -226,6 +236,7 @@ init().catch(e=>{console.error(e);$('loading').innerHTML='No se pudo cargar la e
 
 // Puntos de partida opcionales. Se puede seguir caminando desde cada vista.
 const vistas=[
+ [-.56,6.28,-.46,-.102,'Vitrina de JL'],[3.91,-3.42,-1.99,.115,'Asador'],
  [13.4,9.3,0,-.286,"Casas junto a JL"],[20,15,3.14,-.15,'Comercios de enfrente'],[-48,9.4,0,-.22,'Altacava y vecinos'],
  [-21,-24,3.14,.06,'Carrera 9'],[12,-41,1.57,.045,'Calle 3A'],[-22,49,0,.05,'Hacia JL'],[61,19,1.57,.045,'Calle 4'],
  [-7,6.5,1.41,-.14,'Cruce de la carrera 9'],
@@ -240,7 +251,7 @@ const vistas=[
 let indice=0
 $('vistas').onclick=()=>{
  const [x,z,giro,elevacion,nombre]=vistas[indice++%vistas.length]
- if(indice%vistas.length>=1&&indice%vistas.length<=3&&!first)$('camera').click()
+ if(indice%vistas.length>=1&&indice%vistas.length<=5&&!first)$('camera').click()
  release();reset();pos.set(x,z>3?-.103:0,z);yaw=giro;pitch=elevacion
  player.root.rotation.y=pi+yaw
  eye.set(x+Math.sin(yaw)*3,pos.y+1.34+elevacion*3,z+Math.cos(yaw)*3)
