@@ -111,18 +111,45 @@ export function barrio({T,add,basic,texture,photos,tex,scene}){
    const count=Math.ceil((end-start)/7.9),w=(end-start)/count
    for(let j=0;j<count;j++){
     const l=start+j*w,r=l+w
-    let id=Math.floor(rand()*16)
+    let id=[0,1,2,3,4,5,6,7,8,15][Math.floor(rand()*10)]
     if(z>24&&z<28&&Math.abs(x)<100)id=[3,4,5,7,6][j%5]
     if(!z&&x===-14&&j<3)id=[2,6,7][j]
     const h=id===12?2.65:5.5+rand()*1.5+(rand()<.27?2.3:0)
     const pt=(a,y,d=0)=>[x+a*dx-dz*d,y,z+a*dz+dx*d]
-    quad(pt(l,h),pt(r,h),pt(r,-.1),pt(l,-.1),new T.Color().setScalar(.71+rand()*.35),id)
+    quad(pt(l,h),pt(r,h),pt(r,-.1),pt(l,-.1),new T.Color().setRGB(.99,.95,.91).multiplyScalar(.79+rand()*.21+.11*dx-.13*dz),id)
     const trim=[0xa49480,0x45494a,0xb8b3a3,0x754736][j%4]
     for(const y of id===12?[h]:[h,2.84]){
      const depth=y===h?.23:.39
      quad(pt(l,y),pt(r,y),pt(r,y,depth),pt(l,y,depth),0x524c46)
      quad(pt(l,y,depth),pt(r,y,depth),pt(r,y-.13,depth),pt(l,y-.13,depth),trim)
      quad(pt(l,y-.14),pt(r,y-.14),pt(r,y-.13,depth),pt(l,y-.13,depth),0x463d37)
+    }
+    // Relieve sin añadir llamadas de dibujo a las manzanas cercanas
+    const centro=pt((l+r)/2,0)
+    if(w>3&&Math.hypot(centro[0],centro[2])<135){
+     const f=(a,b,y,Y,d,color)=>quad(pt(a,Y,d),pt(b,Y,d),pt(b,y,d),pt(a,y,d),color)
+     const metal=0x414342
+     const borde=[0x814639,0x36575b,0x846b53,0x56545a][id%4]
+     f(l,r,.03,.21,.022,borde)
+     f(l,r,h-.38,h-.14,.01,0x625d59)
+     for(const t of [.1,.9]){
+      const a=l+w*t
+      f(a,a+.07,.18,h-.1,.078,0x87857c)
+      quad(pt(a,h,.078),pt(a,h),pt(a,.18),pt(a,.18,.078),metal)
+     }
+     if([3,4,5,7,15].includes(id)){
+      const d=.86+.16*(j%3)
+      quad(pt(l+.1,2.82),pt(r-.1,2.82),pt(r-.1,2.51,d),pt(l+.1,2.51,d),borde)
+      f(l+.1,r-.1,2.36,2.51,d,borde)
+      for(const a of [l+.11,r-.13])quad(pt(a,2.51,d),pt(a,1.98),pt(a,2.04),pt(a,2.57,d),metal)
+     }else{
+      const a=l+.17*w,b=r-.17*w
+      quad(pt(a,3.02),pt(b,3.02),pt(b,3.02,.7),pt(a,3.02,.7),trim)
+      f(a,b,2.91,3.02,.7,trim)
+      for(const y of [3.1,3.88])f(a,b,y,y+.043,.69,metal)
+      for(let k=0;k<=14;k++){const q=a+(b-a)*k/14;f(q,q+.033,3,3.91,.69,metal)}
+      for(const q of [a,b])quad(pt(q,3.88),pt(q,3.88,.69),pt(q,3.93,.69),pt(q,3.93),metal)
+     }
     }
     quad(pt(l,h,.055),pt(l+.105,h,.055),pt(l+.105,0,.055),pt(l,0,.055),trim)
     quad(pt(l,h),pt(l,h,-4),pt(l,0,-4),pt(l,0),0x866f5a)

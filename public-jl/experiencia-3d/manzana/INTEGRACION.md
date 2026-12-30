@@ -1,6 +1,6 @@
-# Duitama 3D JL · Intersección 9
+# Duitama 3D JL · Intersección 10
 
-Para una instalación independiente, conserva la estructura del paquete y sirve public-jl por HTTP. Desde la carpeta descomprimida ejecuta `python -m http.server 8080 --directory public-jl` y abre http://localhost:8080/experiencia-3d/barrio-jl.html?v=9 . Requiere WebGL 2 e Internet para Three.js 0.175.0 y sus complementos de jsDelivr. En el proyecto existente se publica solo la rama jl/realismo-2. No reemplaces la página de pedidos.
+Para una instalación independiente, conserva la estructura del paquete y sirve public-jl por HTTP. Desde la carpeta descomprimida ejecuta `python -m http.server 8080 --directory public-jl` y abre http://localhost:8080/experiencia-3d/barrio-jl.html?v=10 . Requiere WebGL 2 e Internet para Three.js 0.175.0 y sus complementos de jsDelivr. En el proyecto existente se publica solo la rama jl/realismo-2. No reemplaces la página de pedidos.
 
 ## Integración
 
@@ -22,3 +22,8 @@ Los seis archivos en public-jl/static/texturas son WebP de 1024 × 512. Para sus
 Visita la esquina, cruza después del taxi y camina hasta el mural. Cambia la cámara con Mis ojos. Para comparar dispositivos mantén la misma vista durante 30 segundos y observa FPS. La resolución cambia cada dos segundos según la cadencia. No hay SSAO ni Bloom. El contador representa cuadros de navegador y no mide la latencia táctil. Las distancias, el relieve y el tráfico son aproximaciones.
 
 Para probar otro GLB con animaciones autorizadas de Mixamo, exporta un único archivo con los clips Idle y Walking en el mismo esqueleto, marcha en el sitio y eje vertical Y. Sustituye ana.glb y ajusta la altura base 21.2 en peatones.js al tamaño del modelo. No se escalan huesos en ejecución. El archivo actual utiliza los clips incorporados de HVGirl. Ver REFERENCIAS.md para atribución de avatar y mapa.
+
+## Versión 10
+En Vistas, las dos primeras cámaras muestran las casas junto a JL y el flanco del edificio turquesa. laterales.js incluye el relieve y los detalles estimados de las viviendas. En barrio.js los aleros y balcones de los alrededores se agrupan por sector.
+
+Abre barrio-jl.html?v=10&medir=1 y camina durante 30 s tras los tres segundos iniciales. Al ocultar la página o abrir la ayuda se reinicia la toma. El promedio incluye la resolución adaptativa. P95 es el tiempo de cuadro que no supera el 95 % de las muestras. A 50 FPS el presupuesto por cuadro es de 20 ms. Prueba por separado cada vista en el teléfono de destino.

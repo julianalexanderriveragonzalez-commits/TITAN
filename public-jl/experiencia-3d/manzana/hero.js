@@ -76,13 +76,13 @@ export function construirInterseccionHeroJL({scene,plane,box,block,floor,tex,sha
 export function ambiente(scene,render){
  render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=1.12
  render.shadowMap.enabled=true;render.shadowMap.type=T.PCFSoftShadowMap
- const sol=new T.DirectionalLight(0xffedce,2.14)
- scene.add(sol,sol.target,new T.HemisphereLight(0xe8f3ff,0xb9a085,1.54))
+ const sol=new T.DirectionalLight(0xffe1bd,2.30)
+ scene.add(sol,sol.target,new T.HemisphereLight(0xd5e7ff,0xba9883,1.68))
  sol.castShadow=true;sol.shadow.mapSize.set(1024,1024)
  Object.assign(sol.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:110})
  sol.shadow.camera.updateProjectionMatrix()
  sol.shadow.normalBias=.038;sol.shadow.bias=-.00035
- scene.fog=new T.FogExp2(0xb7d1e4,.012)
+ scene.fog=new T.FogExp2(0xd7dce1,.0105)
  // Cordillera con varias frecuencias, sin una punta cónica repetida
  const horizonte=new T.Group();scene.add(horizonte)
  for(let j=0;j<3;j++){
@@ -100,7 +100,7 @@ export function ambiente(scene,render){
  return pos=>{
   horizonte.position.set(pos.x,0,pos.z)
   const x=Math.round(pos.x/2)*2,z=Math.round(pos.z/2)*2
-  sol.position.set(x+23,46,z+19);sol.target.position.set(x,0,z)
+  sol.position.set(x+34,28,z+21);sol.target.position.set(x,0,z)
  }
 }
 

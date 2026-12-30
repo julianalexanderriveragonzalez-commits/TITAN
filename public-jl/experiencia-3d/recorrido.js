@@ -1,12 +1,13 @@
-import {agrupar,ambiente,cargarFachadas,construirInterseccionHeroJL} from './manzana/hero.js'
+import {medicion} from './manzana/medicion.js'
+import {agrupar,ambiente,cargarFachadas,construirInterseccionHeroJL} from './manzana/hero.js?v=10'
 import {transito,sonido} from './manzana/transito.js'
-import {barrio,ocupado,altura,radar} from './manzana/barrio.js?v=9'
-import {detalles} from './manzana/detalles.js?v=9'
+import {barrio,ocupado,altura,radar} from './manzana/barrio.js?v=10'
+import {detalles} from './manzana/detalles.js?v=10'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {avatar as persona} from './manzana/peatones.js?v=9'
-import {salon} from './manzana/salon.js?v=9'
-import {calle} from './manzana/calle.js?v=9'
+import {avatar as persona} from './manzana/peatones.js?v=10'
+import {salon} from './manzana/salon.js?v=10'
+import {calle} from './manzana/calle.js?v=10'
 const $=id=>document.getElementById(id),pi=Math.PI,V=T.Vector3,clamp=T.MathUtils.clamp,damp=T.MathUtils.damp
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.06,175)
 const render=new T.WebGLRenderer({antialias:devicePixelRatio<1.4})
@@ -195,12 +196,14 @@ async function init(){
  locals.forEach((l,i)=>{l.root.position.set(i?6:-6,0,i?2.59:2.16);l.dir=i?-1:1})
  reset();$('loading').replaceChildren()
  const clock=new T.Clock()
+ const medir=medicion()
  let inicio=performance.now(),cuadros=0
 
 
  render.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.085)
   const ahora=performance.now();cuadros++
+  medir(ahora,$("info").open)
   if(ahora-inicio>2000){
    const fps=Math.round(cuadros*1000/(ahora-inicio));inicio=ahora;cuadros=0
    if(!document.hidden&&!$('info').open){
@@ -216,6 +219,7 @@ init().catch(e=>{console.error(e);$('loading').innerHTML='No se pudo cargar la e
 
 // Puntos de partida opcionales. Se puede seguir caminando desde cada vista.
 const vistas=[
+ [9,6.3,-.59,-.30,"Casas junto a JL"],[-21,-1,1.24,-.25,"Edificio de la esquina"],
  [-21,-24,3.14,.06,'Carrera 9'],[12,-41,1.57,.045,'Calle 3A'],[-22,49,0,.05,'Hacia JL'],[61,19,1.57,.045,'Calle 4'],
  [-7,6.5,1.41,-.14,'Cruce de la carrera 9'],
  [1,7.44,1.57,.05,'Avenida hacia el centro'],

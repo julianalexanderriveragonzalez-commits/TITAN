@@ -1,3 +1,4 @@
+import {laterales} from "./laterales.js?v=10"
 import {avenida} from "./avenida.js?v=9"
 // Metros estimados. El eje X sigue la fachada y el origen es el centro de la puerta.
 export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,scene,tex,doors,photos}=ctx
@@ -66,13 +67,7 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
  box(-5.98,3.61,.01,7.13,1.14,.48,0x42573d)
  box(-6,3.47,.265,7.1,.03,.025,0xabb0a6)
  plane(-14,5.91,-5.15,10.4,11.82,tex.esquina,-pi/2)
- plane(13.72,3.2,-.02,13,6.4,tex.casas)
- for(let i=0;i<3;i++){
-  const x=9.37+i*4.34
-  box(x,3.02,.14,4.35,.12,.51,stone)
-  box(x,6.44,0,4.4,.17,.61,stone)
-  box(x-2.12,1.5,.035,.13,3,.13,dark)
- }
+ laterales(ctx)
  // Vanos y columnas retranqueados según la toma desde el separador
  const start=-14,end=7.23,width=end-start,mid=(start+end)/2
  plane(mid,8.96,-.37,width,9.54,tex.obra)
