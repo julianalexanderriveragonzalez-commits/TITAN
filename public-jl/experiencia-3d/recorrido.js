@@ -1,17 +1,18 @@
-import {clima} from "./manzana/clima.js?v=13"
+import {clima} from "./manzana/clima.js?v=14"
 import {medicion} from './manzana/medicion.js'
-import {agrupar,ambiente,cargarFachadas,construirInterseccionHeroJL} from './manzana/hero.js?v=13'
-import {transito,sonido} from './manzana/transito.js?v=13'
-import {barrio,ocupado,altura,radar} from './manzana/barrio.js?v=13'
-import {detalles} from './manzana/detalles.js?v=13'
+import {agrupar,ambiente,cargarFachadas,construirInterseccionHeroJL} from './manzana/hero.js?v=14'
+import {transito,sonido} from './manzana/transito.js?v=14'
+import {barrio,ocupado,altura,radar} from './manzana/barrio.js?v=14'
+import {detalles} from './manzana/detalles.js?v=14'
 import * as T from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {avatar as persona} from './manzana/peatones.js?v=13'
-import {salon} from './manzana/salon.js?v=13'
-import {calle} from './manzana/calle.js?v=13'
+import {modelos,filtrar} from './manzana/modelos.js?v=14'
+import {avatar as persona} from './manzana/peatones.js?v=14'
+import {salon} from './manzana/salon.js?v=14'
+import {calle} from './manzana/calle.js?v=14'
 const $=id=>document.getElementById(id),pi=Math.PI,V=T.Vector3,clamp=T.MathUtils.clamp,damp=T.MathUtils.damp
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.06,175)
 const render=new T.WebGLRenderer({antialias:devicePixelRatio<1.4})
+render.transmissionResolutionScale=.5
 document.body.prepend(render.domElement)
 const limiteDPR=Math.min(window.devicePixelRatio,1.75)
 let calidad=limiteDPR
@@ -23,7 +24,7 @@ const resize=()=>{
 resize();addEventListener('resize',resize)
 scene.background=new T.Color(0xc7def4);scene.fog=new T.Fog(0xd6e4ed,46,134)
 const luz=ambiente(scene,render),audio=sonido($('audio'))
-let trafico,actualizarClima,cadencia=60
+let cristales=[],mesero,trafico,actualizarClima,cadencia=60
 function add(geo,m,x,y,z,parent=scene){
  const o=new T.Mesh(geo,m.isMaterial?m:new T.MeshLambertMaterial({color:m}))
  o.position.set(x,y,z);parent.add(o);return o
@@ -47,7 +48,7 @@ function cut(n,x,y,w,h){
 }
 const shadow=basic(texture(128,128,c=>{
  const g=c.createRadialGradient(64,64,0,64,64,64)
- g.addColorStop(0,'#150b03b0');g.addColorStop(1,'#211b0f00');c.fillStyle=g;c.fillRect(0,0,128,128)
+ g.addColorStop(0,"#130e0bea");g.addColorStop(.43,"#15110db0");g.addColorStop(1,'#211b0f00');c.fillStyle=g;c.fillRect(0,0,128,128)
 }),{transparent:true,depthWrite:false})
 function surface(color,n,tiles=false){
  const t=texture(512,512,c=>{
@@ -105,7 +106,7 @@ function show(title,n,copy){
  release();$('title').textContent=title;$('copy').innerHTML=copy
  if(!$('info').open)$('info').showModal()
 }
-$('help').onclick=()=>show('Explora el barrio',0,'Mis ojos cambia a primera persona. En el mapa, JL indica el restaurante. Vistas cambia el punto de partida. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Calles de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>. Fachadas y anchos aproximados. El área tiene límites. Personajes de prueba y diálogos ficticios.<br><a href="https://assets.babylonjs.com/meshes/HVGirl.glb" target="_blank">HVGirl · Babylon.js Assets</a>, adaptado en Blender con cambios de malla, proporciones, vestuario y animaciones, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>.')
+$('help').onclick=()=>show('Explora el barrio',0,'Mis ojos cambia a primera persona. En el mapa, JL indica el restaurante. Vistas cambia el punto de partida. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Calles de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>. Fachadas y anchos aproximados. El área tiene límites. Personajes de prueba y diálogos ficticios.<br>Modelos CC0 de <a href="https://tevy.dev/models" target="_blank">tevy</a>.')
 $('closeInfo').onclick=()=>$('info').close()
 function valid(x,z){
  return trafico.libre(x,z)&&!ocupado(x,z)&&!obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)&&!locals.some(l=>Math.hypot(l.root.position.x-x,l.root.position.z-z)<.51)
@@ -130,9 +131,11 @@ function frame(dt){
  opened=damp(opened,Math.abs(pos.z)<2.8&&Math.abs(pos.x)<2?1:0,6,dt)
  for(const {door,s,base} of doors)door.position.x=base+s*1.74*opened
  let near=false
+ mesero.root.visible=pos.distanceTo(mesero.root.position)<32;mesero.shade.visible=mesero.root.visible
+ if(mesero.root.visible){mesero.step(dt,0);if(pos.z<0&&pos.distanceTo(mesero.root.position)<3.3)mesero.servir()}
  for(const [i,l] of locals.entries()){
   const p=l.root.position,d=p.distanceTo(pos)
-  if(d>68){l.root.visible=false;continue}
+  l.shade.visible=d<=45;if(d>45){l.root.visible=false;continue}
   l.root.visible=true
   if(d<2.2&&pos.z>=0){near=true;l.root.rotation.y=Math.atan2(pos.x-p.x,pos.z-p.z);l.step(dt,0)}
   else{
@@ -142,17 +145,19 @@ function frame(dt){
   }
  }
  const inside=pos.z<0&&pos.z>-9&&pos.x>-2.18&&pos.x<7,entry=Math.abs(pos.x)<4.6&&pos.z>=0&&pos.z<4.6
+ const cercaVidrio=Math.hypot(pos.x-2.4,pos.z)<(cadencia<52?7:12)
+ for(const panel of cristales)panel.o.material=cercaVidrio?panel.fisico:panel.ligero
  luz(pos);const agua=actualizarClima(dt,pos,inside,cadencia);audio(trafico.paso(dt,pos,agua),inside,agua)
  const street=map(pos.x,pos.z,yaw,elapsed)
  const label=inside?'Salón de JL':entry?'Surtidora de Aves JL':street
  if($('place').textContent!==label)$('place').textContent=label
- $('note').hidden=elapsed>6
+ $('note').hidden=elapsed>4
  const a=$('action')
  const mode=near?'near':inside?'inside':'street'
  if(a.dataset.mode!==mode){
   a.dataset.mode=mode
   a.hidden=mode==='street'
-  if(near){a.textContent='Saludar';a.onclick=()=>show('¡Quiubo, veci!',0,'Busca el letrero café de JL. La puerta de vidrio se abre cuando te acercas.')}
+  if(near){a.textContent='Saludar';a.onclick=()=>{locals.find(l=>l.root.position.distanceTo(pos)<2.2)?.saludar();show('¡Quiubo, veci!',0,'Busca el letrero café de JL. La puerta de vidrio se abre cuando te acercas.')}}
   if(inside){a.textContent='Menú de JL';a.onclick=()=>show('Surtidora de Aves JL',0,'Combo asado · $45.000<br>Bandeja con pollo · $17.000<br>Arroz con pollo · $20.000<br>Alitas BBQ · $32.000')}
  }
  for(const obj of scene.userData.local)obj.visible=Math.abs(pos.x)<235&&Math.abs(pos.z)<165
@@ -178,7 +183,7 @@ function frame(dt){
 async function init(){
  const files='costados hojas barra bebidas esquina horno losa mesa roja via vidrio'.split(' ')
  const loader=new T.TextureLoader()
- const [asset]=await Promise.all([new GLTFLoader().loadAsync('./manzana/ana.glb'),cargarFachadas(tex),...[2,4,6,8,14,21].map(load),...files.map(async name=>{
+ const [asset]=await Promise.all([modelos(render),cargarFachadas(tex),...[2,4,6,8,14,21].map(load),...files.map(async name=>{
  const map=await loader.loadAsync('./manzana/'+name+'.webp')
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;tex[name]=basic(map)
  })])
@@ -193,17 +198,29 @@ async function init(){
    batch.setColorAt(i,o.material.color);scene.remove(o);o.geometry.dispose();o.material.dispose()
  })
  batch.castShadow=batch.receiveShadow=true;scene.add(batch)
- trafico=transito(scene,texture,shadow)
- actualizarClima=clima(scene,camera,tex,texture,$('clima'))
- player=avatar(asset,1.72,0x8f3229)
- locals=[avatar(asset,1.63,0xf2bd3c),avatar(asset,1.79,0x214963)]
+ trafico=transito(scene,asset,shadow)
+ actualizarClima=clima(scene,camera,tex,texture,$('clima'),render)
+ player=avatar(asset.protagonista,1.72,0x8f3229)
+ locals=[avatar(asset.protagonista,1.63,0xf2bd3c),avatar(asset.protagonista,1.79,0x214963)]
  locals.forEach((l,i)=>{l.root.position.set(i?6:-6,0,i?2.59:2.16);l.dir=i?-1:1})
+ mesero=avatar(asset.mesero,1.73,0x832318)
+ mesero.root.position.set(4.43,0,-7.51);block(4.43,-7.12,1.21,1.56)
+ const tray=mesero.root.getObjectByName('Bandeja')
+ const plato=new T.Mesh(new T.CylinderGeometry(.19,.152,.028,22),new T.MeshStandardMaterial({color:0xfffaf5}))
+ tray.add(plato)
+ for(const x of [-.09,0,.09]){
+  const comida=new T.Mesh(new T.SphereGeometry(.055,10,7),new T.MeshStandardMaterial({color:x?0xe5ab52:0x9e4616}))
+  comida.position.set(x,.05,0);tray.add(comida)
+ }
+ cristales=scene.getObjectsByProperty("name","Vidrio JL").map(o=>({o,fisico:o.material,ligero:new T.MeshStandardMaterial({transparent:true,opacity:.24,metalness:.58,roughness:.12,color:0xa4bec9,depthWrite:false,side:T.DoubleSide,forceSinglePass:true})}))
+ filtrar(scene,render)
  reset()
  if(new URLSearchParams(location.search).get('vista')==='avenida'){
   pos.set(-5.8,-.103,12.25);yaw=-.56;pitch=.014;player.root.rotation.y=pi+yaw
   eye.set(-8.49,1.31,16.54)
  }
  const vista=new URLSearchParams(location.search).get('vista')
+ if(vista==='esquina'){pos.set(-4.7,-.103,9.12);yaw=-.204;pitch=-.061;player.root.rotation.y=pi+yaw;eye.set(-5.73,1.04,14.08)}
  if(vista==='vitrina'||vista==='asador'){
    const fuera=vista==='vitrina'
    pos.set(...(fuera?[-.56,-.103,6.28]:[3.91,0,-3.42]))
@@ -225,7 +242,7 @@ async function init(){
    const fps=Math.round(cuadros*1000/(ahora-inicio));inicio=ahora;cuadros=0
    if(!document.hidden&&!$('info').open){
     cadencia=fps;$('fps').textContent=fps+' FPS'
-    const nueva=clamp(calidad+(fps<55?-.13:fps>=59?.05:0),Math.min(.75,limiteDPR),limiteDPR)
+    const nueva=clamp(calidad+(fps<40?-.28:fps<55?-.13:fps>=59?.05:0),Math.min(.75,limiteDPR),limiteDPR)
     if(nueva!==calidad){calidad=nueva;resize()}
    }
   }

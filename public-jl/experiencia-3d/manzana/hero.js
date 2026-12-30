@@ -34,12 +34,6 @@ export function construirInterseccionHeroJL({scene,plane,box,block,floor,tex,sha
  const g=new T.Group();g.name='Interseccion_Hero_Barrio_Boyaca';scene.add(g)
  // ALTACAVA queda a la izquierda del edificio de cinco pisos en la toma frontal.
  // Placas con profundidad y columnas entre los dos negocios
- for(const y of [4.21,6.49,10.31,13.73]){
-  box(-3.36,y,-4.68,21.29,.16,9.04,0x93897e)
- }
- for(const x of [-13.84,-8.8,-1.23,5.03,7.1]){
-  box(x,8.43,-.32,.26,3.74,.33,0x9b775e)
- }
  // Terraza de ratán. Eje libre delante de la puerta automática
  const terraza=[[3.09,.92,.48,.74],[2.25,.91,.239,.44],[3.94,.91,.239,.44],[3.1,1.7,.239,.44]]
  const madera=0x94512a,aro=0x58321e
@@ -71,10 +65,10 @@ export function construirInterseccionHeroJL({scene,plane,box,block,floor,tex,sha
  return g
 }
 export function ambiente(scene,render){
- render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=1.12
+ render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=1.1
  render.shadowMap.enabled=true;render.shadowMap.type=T.PCFSoftShadowMap
  const sol=new T.DirectionalLight(0xffe1bd,2.30)
- scene.add(sol,sol.target,new T.HemisphereLight(0xd5e7ff,0xba9883,1.68))
+ scene.add(sol,sol.target,new T.HemisphereLight(0xfff6e8,0xbda789,1.68))
  sol.castShadow=true;sol.shadow.mapSize.set(1024,1024)
  Object.assign(sol.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:110})
  sol.shadow.camera.updateProjectionMatrix()

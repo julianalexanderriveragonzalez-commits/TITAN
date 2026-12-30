@@ -1,5 +1,6 @@
+import {arquitectura} from './arquitectura.js?v=14'
 import {laterales} from "./laterales.js?v=11"
-import {avenida} from "./avenida.js?v=13"
+import {avenida} from "./avenida.js?v=14"
 // Metros estimados. El eje X sigue la fachada y el origen es el centro de la puerta.
 export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,scene,tex,doors,photos}=ctx
  const pi=Math.PI
@@ -7,7 +8,9 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
    const t=mat.map.clone();t.repeat.x=x1-x0;t.offset.x=x0
    const hoja=plane(-2.43+9.66*(x0+x1)/2,(y0+y1)/2,z,9.66*(x1-x0),y1-y0,basic(t))
    if(x0>0){
-    hoja.material.transparent=true;hoja.name="Vidrio JL";hoja.material.opacity=.35;hoja.material.side=T.DoubleSide;hoja.material.forceSinglePass=true;hoja.material.depthWrite=false
+    hoja.name='Vidrio JL'
+    hoja.material=new T.MeshPhysicalMaterial({color:0xf3faff,transmission:.6,roughness:.1,ior:1.49,thickness:.012,transparent:true,opacity:.35,depthWrite:false,side:T.DoubleSide,forceSinglePass:true})
+    hoja.renderOrder=1
     const franja=t.clone();franja.offset.y=.435;franja.repeat.y=.10
     const marca=new T.Mesh(new T.PlaneGeometry(9.66*(x1-x0),.31),basic(franja,{side:T.DoubleSide,transparent:true,opacity:.68,depthWrite:false}))
     marca.position.set(0,-.07,.019);marca.renderOrder=3;hoja.add(marca)
@@ -16,7 +19,21 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
  }
  function mosaico(name,x,y,z,w,d,n,m){
    const t=tex[name].map.clone();t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.repeat.set(n,m)
-   const suelo=floor(x,y,z,w,d,new T.MeshLambertMaterial({map:t,color:name==="via"?0xbcbcc0:0xffffff}));suelo.receiveShadow=true
+   if(name!=='via'){floor(x,y,z,w,d,new T.MeshLambertMaterial({map:t})).receiveShadow=true;return}
+   const mapa=ctx.texture(1024,1024,c=>{
+    c.drawImage(t.image,0,0,1024,1024)
+    c.fillStyle='#5a565342';c.fillRect(32,168,238,145)
+    let sem=1241;const rnd=()=>((sem=sem*16807%2147483647)/2147483647)
+    for(let i=0;i<5;i++){
+     let a=24+rnd()*840,b=100+rnd()*700;c.beginPath();c.moveTo(a,b)
+     for(let k=0;k<32;k++){a+=rnd()*9-2;b+=rnd()*14-6;c.lineTo(a,b)}
+     c.strokeStyle='#2c231e78';c.lineWidth=.7+rnd()*1.6;c.stroke()
+    }
+   })
+   mapa.wrapS=mapa.wrapT=T.MirroredRepeatWrapping;mapa.repeat.copy(t.repeat)
+   const relieve=mapa.clone();relieve.colorSpace=T.NoColorSpace
+   const suelo=floor(x,y,z,w,d,new T.MeshStandardMaterial({map:mapa,roughnessMap:relieve,bumpMap:relieve,bumpScale:.011,roughness:.96}))
+   suelo.receiveShadow=true
  }
  tex.via.map.colorSpace=T.SRGBColorSpace
  mosaico('via',0,-.103,7,1220,1220,274,274)
@@ -29,7 +46,13 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
  // Separador y línea del carril
  box(4,-.045,10.9,38,.15,1.57,0xa79e90)
  box(4,.025,10.9,37.8,.05,1.28,0x6d7042)
- for(let x=-14;x<23;x+=1.25)floor(x,-.098,9.81,.75,.052,0xe5bc48)
+ const pintura=ctx.texture(256,64,c=>{
+  c.fillStyle='#fff';c.fillRect(0,0,256,64)
+  for(let i=0;i<1350;i++)c.clearRect(Math.random()*256,Math.random()*64,Math.random()*6,Math.random()*3)
+ })
+ const trazo=color=>basic(pintura,{color,alphaTest:.52})
+ const amarillo=trazo(0xd4a435)
+ for(let x=-14;x<23;x+=1.25)floor(x,-.098,9.81,.75,.066,amarillo)
  const dark=0x36302b,stone=0xb9b4a8
  function poste(x,z,h){
    add(new T.CylinderGeometry(.081,.151,h,15),stone,x,h/2,z)
@@ -51,33 +74,19 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
  plane(-11.75,2.08,-.03,4.5,4.16,tex.kikes)
  for(let i=0;i<3;i++){
    const x=-8.31+i*2.36
-   plane(x,1.54,0,2.36,3.08,tex.vidrio)
+   const reflejo=tex.vidrio.map.clone();reflejo.repeat.x=.33334;reflejo.offset.x=i/3
+   plane(x,1.54,0,2.36,3.08,basic(reflejo))
    const banda=ctx.texture(512,68,c=>{c.fillStyle="#e1e4dc";c.fillRect(0,0,512,68);c.fillStyle="#425645";c.font="italic 900 40px sans-serif";c.fillText("KIKE’S  ·  BOYACÁ",62,49)})
    plane(x,1.2,.02,2.32,.26,basic(banda,{transparent:true,opacity:.83}))
    box(x-1.15,1.51,.04,.078,3.02,.1,dark)
    box(x,.19,.045,2.36,.38,.1,dark)
  }
  box(-5.98,3.61,.01,7.13,1.14,.48,0x42573d)
- box(-6,3.47,.265,7.1,.03,.025,0xabb0a6)
- plane(-14,5.91,-5.15,10.4,11.82,tex.esquina,-pi/2)
+ box(-6,3.47,.415,7.1,.03,.025,0xabb0a6)
+ const costado=tex.esquina.map.clone();costado.repeat.y=.35
+ plane(-14,2.06,-5.15,10.4,4.12,basic(costado),-pi/2)
  laterales(ctx)
- // Vanos y columnas retranqueados según la toma desde el separador
- const start=-14,end=7.23,width=end-start,mid=(start+end)/2
- plane(mid,8.96,-.37,width,9.54,tex.obra)
- for(const y of [4.23,6.51,10.32,13.75]){
-   box(mid,y,-.12,width,.17,.72,stone)
-   box(mid,y-.108,-.08,width,.049,.53,0x50463b)
- }
- for(const x of [-13.8,-8.81,-1.23,5.03,7.09]){
-   box(x,5.35,-.19,.23,2.17,.39,0x928778)
-   box(x,12,-.2,.2,3.37,.34,stone)
-   for(const a of [-.07,0,.07])box(x+a,14.43,-.24,.021,1.34,.021,dark)
- }
- for(const [a,b] of [[40,96],[150,254],[259,320],[374,424],[464,515]]){
-   const x=start+width*(a+b)/1072,w=width*(b-a)/536
-   box(x,7.87,-.23,w+.1,.123,.62,0x8a6249)
-   for(const s of [-1,1])box(x+s*w/2,8.91,-.26,.07,2.05,.28,0x8f6550)
- }
+ arquitectura(ctx)
  // Fachada JL. Las divisiones siguen las juntas del vidrio original
  tramo(tex.frente,0,.075,0,2.92,.015)
  tramo(tex.frente,.43,1,0,2.92,.015)
@@ -87,8 +96,7 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
    doors.push({door,s,base:door.position.x})
    block(s*4.36,0,5.38,.18)
  }
- box(2.4,3.56,.08,9.69,1.43,.68,0x46332a)
- plane(2.4,3.58,.426,9.66,1.4,tex.aviso)
+ box(2.4,3.56,.08,9.69,1.43,.66,0x46332a)
  box(2.4,4.41,.67,9.8,.073,1.91,0x98785a)
  for(let i=0;i<8;i++)box(-2.47+i*1.39,4.346,.67,.036,.07,1.95,dark)
  box(2.4,4.4,1.65,9.85,.109,.067,dark)

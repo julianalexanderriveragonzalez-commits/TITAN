@@ -1,6 +1,6 @@
-# Duitama 3D JL · Intersección 13
+# Duitama 3D JL · Intersección 14
 
-Para una instalación independiente, conserva la estructura del paquete y sirve public-jl por HTTP. Desde la carpeta descomprimida ejecuta `python -m http.server 8080 --directory public-jl` y abre http://localhost:8080/experiencia-3d/barrio-jl.html?v=13 . Requiere WebGL 2 e Internet para Three.js 0.175.0 y sus complementos de jsDelivr. En el proyecto existente se publica solo la rama jl/realismo-2. No reemplaces la página de pedidos.
+Para una instalación independiente, conserva la estructura del paquete y sirve public-jl por HTTP. Desde la carpeta descomprimida ejecuta `python -m http.server 8080 --directory public-jl` y abre http://localhost:8080/experiencia-3d/barrio-jl.html?v=14 . Requiere WebGL 2 e Internet para Three.js 0.175.0 y sus complementos de jsDelivr. En el proyecto existente se publica solo la rama jl/realismo-2. No reemplaces la página de pedidos.
 
 ## Integración
 
@@ -21,20 +21,30 @@ Los seis archivos en public-jl/static/texturas son WebP de 1024 × 512. Para sus
 
 Visita la esquina, cruza después del taxi y camina hasta el mural. Cambia la cámara con Mis ojos. Para comparar dispositivos mantén la misma vista durante 30 segundos y observa FPS. La resolución cambia cada dos segundos según la cadencia. No hay SSAO ni Bloom. El contador representa cuadros de navegador y no mide la latencia táctil. Las distancias, el relieve y el tráfico son aproximaciones.
 
-Para probar otro GLB con animaciones autorizadas de Mixamo, exporta un único archivo con los clips Idle y Walking en el mismo esqueleto, marcha en el sitio y eje vertical Y. Sustituye ana.glb y ajusta la altura base 21.2 en peatones.js al tamaño del modelo. No se escalan huesos en ejecución. El archivo actual utiliza los clips incorporados de HVGirl. Ver REFERENCIAS.md para atribución de avatar y mapa.
+Los modelos en modelos/ requieren WebGL 2. modelos.js configura GLTFLoader, Draco, Meshopt y KTX2. Usa clips idle, walk, wave y servir para el mesero. Ver REFERENCIAS.md para procedencia.
 
 ## Versión 11
 En Vistas, las cámaras tercera a quinta permiten examinar las casas junto a JL, los comercios al frente y el costado de Altacava en primera persona. laterales.js utiliza las coordenadas de cada foto en costados.webp. Las fachadas visibles se proyectan con una homografía por paño. Los colores dependen de la luz original. Se conservan algunas oclusiones y se dejan sin detallar las superficies sin referencia. La altura, el ancho y el fondo de cada volumen son aproximados. La textura de Altacava en static/texturas queda como archivo histórico. La toma activa está en costados.webp.
 
-Abre barrio-jl.html?v=13&medir=1 y camina durante 30 s tras los tres segundos iniciales. Al ocultar la página o abrir la ayuda se reinicia la toma. El promedio incluye la resolución adaptativa. P95 es el tiempo de cuadro que no supera el 95 % de las muestras. A 50 FPS el presupuesto por cuadro es de 20 ms. Prueba por separado cada vista en el teléfono de destino.
+Abre barrio-jl.html?v=14&medir=1 y camina durante 30 s tras los tres segundos iniciales. Al ocultar la página o abrir la ayuda se reinicia la toma. El promedio incluye la resolución adaptativa. P95 es el tiempo de cuadro que no supera el 95 % de las muestras. A 50 FPS el presupuesto por cuadro es de 20 ms. Prueba por separado cada vista en el teléfono de destino.
 
 ## Versión 12
-Usa el botón de clima para pasar de sol a atardecer y lluvia. El agua y el cielo son simulados. La sombra solar cambia con el modo. Se puede iniciar con ?v=13&vista=avenida&clima=lluvia o cambiar lluvia por tarde o sol. Añade &medir=1 para observar la cadencia durante 30 segundos. Sonido habilita motor, calle y lluvia. La mezcla baja de volumen dentro de JL.
+Usa el botón de clima para pasar de sol a atardecer y lluvia. El agua y el cielo son simulados. La sombra solar cambia con el modo. Se puede iniciar con ?v=14&vista=avenida&clima=lluvia o cambiar lluvia por tarde o sol. Añade &medir=1 para observar la cadencia durante 30 segundos. Sonido habilita motor, calle y lluvia. La mezcla baja de volumen dentro de JL.
 
 clima.js controla la iluminación, la precipitación y el reflejo planar de 288 × 288. Con menos de 48 FPS reduce las gotas y la frecuencia del reflejo. Dentro del restaurante se suspende el reflejo y se excluye el volumen cubierto de las gotas. transito.js construye y anima los vehículos. El auto plata estacionado se genera con la misma malla base que el taxi. Los archivos auto.webp y cielo.webp se mantienen como referencias sin cargar. Los vehículos son interpretaciones originales. Los obstáculos fotografiados que forman parte de las texturas permanecen fijos.
 
 ## Versión 13
 
-?v=13&vista=vitrina abre la vista de la Calle 4 y ?v=13&vista=asador abre el salón. Las puertas se separan automáticamente al acercarte al centro de la entrada. La opacidad del vidrio es 0.35. Las bandas esmeriladas tienen opacidad independiente. El horno combina recortes de la foto y ocho piezas 3D en dos varillas. Son aproximaciones visuales. El giro se calcula con tiempo de simulación y las ruedas usan distancia recorrida dividida por el radio en metros.
+?v=14&vista=vitrina abre la vista de la Calle 4 y ?v=14&vista=asador abre el salón. Las puertas se separan automáticamente al acercarte al centro de la entrada. La opacidad del vidrio es 0.35. Las bandas esmeriladas tienen opacidad independiente. El horno combina recortes de la foto y ocho piezas 3D en dos varillas. Son aproximaciones visuales. El giro se calcula con tiempo de simulación y las ruedas usan distancia recorrida dividida por el radio en metros.
 
 InstancedMesh agrupa el mobiliario interior y exterior, bolardos y topellantas. Se reutiliza una textura radial para las sombras. El límite de resolución es 1.75 con reducción adaptativa. No se usa SSAO ni Bloom. 60 FPS es un objetivo por verificar en teléfono físico.
+
+## Versión 14
+
+La tienda principal apunta desde jlVisitaLink al recorrido alojado por separado. El iframe se crea al pulsar Ver 3D y se elimina al cerrar. El HTML de la tienda está fuera de public-jl. Para probar solo la escena sirve public-jl como se indica arriba. Para una integración en otra tienda, usa el fragmento boton.html y cambia la URL según el servidor de destino.
+
+arquitectura.js modela los paños visibles, las columnas, los forjados y los vanos a partir de la perspectiva de las fotos. Las medidas y los rebajes son estimaciones. El interior usa recortes, geometría animada y luz local. Los reflejos usan una panorámica sintética con recortes del sector filtrada con PMREM. No hay captura 360 ni volumetría atmosférica física. El agua emplea un reflejo planar de resolución reducida. La posición de vehículos, señal y mobiliario no es topográfica.
+
+Para evaluar el teléfono usa ?v=14&vista=esquina&medir=1 y repite con &clima=lluvia. Anota modelo, orientación, FPS y P95. La medición permite comparar la misma escena en cada dispositivo.
+
+El vidrio físico de las hojas automáticas se usa a menos de 12 m del centro del frente. Cuando cae la cadencia bajo 52 FPS se reserva para los 7 m más cercanos. Más lejos se usa vidrio reflectante simplificado. El cambio evita renderizar la transmisión lejos de la entrada.

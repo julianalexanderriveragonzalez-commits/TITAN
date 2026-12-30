@@ -1,7 +1,5 @@
 // Carrera 9. El punto de fuga está aproximadamente a la altura de los ojos.
 export function avenida({T,scene,tex,plane,box,cut,texture,basic,photos,floor,shadow,add,pi}){
- plane(-33.7,7.92,0,14,15.84,tex.turquesa)
- box(-33.7,7.9,-5.11,14,15.8,10,0x719591)
  box(-33.7,-.045,-3,17,.11,11,0x99958c)
  function serie(nombre,geo,color,y,z,n,origen){
   const lote=new T.InstancedMesh(geo,new T.MeshLambertMaterial({color}),n)
@@ -29,5 +27,9 @@ export function avenida({T,scene,tex,plane,box,cut,texture,basic,photos,floor,sh
  add(new T.CylinderGeometry(.033,.035,2.42,12),0x777772,-13.82,1.21,2.4)
  const sign=add(new T.CircleGeometry(.41,8,pi/8),stop,-13.82,2.41,2.44)
  sign.rotation.y=.72
- for(let i=0;i<6;i++)floor(-16,-.095,3.65+i*1.04,2.55,.43,0xc9c2ad)
+ const cebra=basic(texture(256,64,c=>{
+  c.fillStyle='#cdc7b8';c.fillRect(0,0,256,64)
+  for(let i=0;i<1200;i++)c.clearRect(Math.random()*256,Math.random()*64,Math.random()*8,Math.random()*5)
+ }),{alphaTest:.52})
+ for(let i=0;i<6;i++)floor(-16,-.095,3.65+i*1.04,2.55,.43,cebra)
 }

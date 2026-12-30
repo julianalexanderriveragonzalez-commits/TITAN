@@ -2,7 +2,7 @@ import * as T from 'three'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 
 // Un solo mapa de ruido para el cielo, el agua y las laderas.
-export function clima(scene,camera,tex,texture,button){
+export function clima(scene,camera,tex,texture,button,render){
  const params=new URLSearchParams(location.search)
  const estados=['Sol','Atardecer','Lluvia']
  let modo=Math.max(0,['sol','tarde','lluvia'].indexOf(params.get('clima')))
@@ -45,10 +45,21 @@ export function clima(scene,camera,tex,texture,button){
   const grad=c.createLinearGradient(0,0,0,h)
   for(const [y,v] of [[0,'#4976a0'],[.37,'#c5e3fa'],[.49,'#fff'],[.5,'#36424a'],[.59,'#343538'],[1,'#aaa59c']])grad.addColorStop(y,v)
   c.fillStyle=grad;c.fillRect(0,0,w,h)
-  for(let i=0;i<56;i++){c.fillStyle=['#475664','#384047','#877a6e'][i%3];c.fillRect(i*10,100+17*Math.sin(i*7),9,42)}
+  for(let i=0;i<96;i++){
+   const x=(i*31)%512,y=44+28*Math.sin(i*7)
+   const nube=c.createRadialGradient(x,y,1,x,y,22)
+   nube.addColorStop(0,'#ffffffba');nube.addColorStop(1,'#ffffff00');c.fillStyle=nube;c.fillRect(x-22,y-22,44,44)
+  }
+  for(const [i,n] of ['costados','turquesa','costados','frente'].entries()){
+   const img=tex[n].map.image
+   c.drawImage(img,0,0,img.width,n==='costados'?img.height/4:img.height,i*128,98,128,48)
+  }
  })
  env.mapping=T.EquirectangularReflectionMapping
- scene.environment=env;scene.environmentIntensity=.56
+ const pmrem=new T.PMREMGenerator(render)
+ env.anisotropy=render.capabilities.getMaxAnisotropy()
+ scene.environment=pmrem.fromEquirectangular(env).texture
+ pmrem.dispose();env.dispose();scene.environmentIntensity=.56
  const fotos=new Map()
  scene.traverse(o=>{
   const m=o.material
@@ -130,6 +141,7 @@ export function clima(scene,camera,tex,texture,button){
   scene.environmentIntensity=.65-.33*r
   scene.fog.color.copy(bruma).lerp(ambar,a).lerp(nuboso,r)
   scene.fog.density=.012+.012*r
+  road.material.roughness=.96-.81*r
   road.material.color.setRGB(.55-.39*r,.53-.34*r,.52-.29*r)
   for(const [m,c] of fotos)m.color.copy(c).multiplyScalar(1-.48*r).multiplyScalar(1-.08*a)
   intervalo=fps<48?.14:.064

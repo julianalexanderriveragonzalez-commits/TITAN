@@ -1,8 +1,14 @@
-import {taller} from "./hero.js?v=13"
+import {taller} from "./hero.js?v=14"
 export function salon({T,scene,box,plane,add,block,floor,basic,cut,shadow,tex,photos,texture,surface,pi}){
  // Salón
- const tile=surface('#bbb1a2',79000);tile.repeat.set(5,6)
- floor(2.4,0,-4.5,9.66,9,basic(tile))
+ const tile=texture(512,512,c=>{
+  c.fillStyle='#847f77';c.fillRect(0,0,512,512)
+  for(let i=0;i<27000;i++){
+   c.fillStyle=['#544e47','#b4aaa0','#efebe1','#796e60','#a59888'][i%5]
+   c.beginPath();c.ellipse(Math.random()*512,Math.random()*512,Math.random()*3,1+Math.random()*1.7,i,0,6.29);c.fill()
+  }
+ });tile.wrapS=tile.wrapT=T.RepeatWrapping;tile.repeat.set(5,6)
+ floor(2.4,0,-4.5,9.66,9,new T.MeshStandardMaterial({map:tile,roughness:.48}))
  box(2.4,3.05,-4.55,9.66,.1,9,0xddd4c6)
  box(2.4,1.5,-9.1,9.66,3,.2,0xe2dace)
  // Mural, puerta de servicio y nevera al fondo, según la toma 2968
@@ -151,7 +157,9 @@ export function salon({T,scene,box,plane,add,block,floor,basic,cut,shadow,tex,ph
  for(const z of [-4.48,-3.90,-3.34])box(5.89,.92,z,.05,1.62,.042,0xfafafa)
  box(5.51,.51,-2.9,.78,1.02,4.22,0xa09a93)
  plane(5.115,.51,-2.9,4.22,1.02,tex.barra,-pi/2);block(5.51,-2.9,.78,4.22)
- box(5.51,1.04,-2.9,.87,.06,4.3,0xc9c7c1)
+ add(new T.BoxGeometry(.87,.06,4.3),acero,5.51,1.04,-2.9,horno)
+ add(new T.BoxGeometry(1.22,.06,.71),acero,4.43,1.05,-6.89,horno)
+ box(4.43,.51,-6.89,1.13,1.02,.66,0x78624e)
  box(5.84,.6,-5.84,1.03,1.2,1.58,0xbf9565)
  plane(5.295,1.1,-5.84,1.56,2.19,cut(4,111,24,48,110),-pi/2)
  block(5.84,-5.84,1.03,1.58)
