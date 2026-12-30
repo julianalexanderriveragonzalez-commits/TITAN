@@ -116,11 +116,13 @@ export function personajes(scene,onTimeout=()=>{}){
    if(manual){
      guest.root.position.set(manual.x,0,manual.z)
      guest.root.rotation.y=manual.angle-2.95*manual.wave
+     if(kit?.frente)guest.body.userData.manual=manual
      pose(guest,manual.time,+manual.walk,0,0,manual.wave,manual.wave)
      chair.position.set(-1.3,0,-3.68);plate.visible=false
      service.getPointAt(0,staff.root.position);staff.root.rotation.y=-1.26
      pose(staff,manual.time,0,0,0,0,0);return
    }
+   if(kit?.frente)guest.body.userData.manual=null
    const sit=ease(t,6.34,7)
    if(kit||guest.asset?.clips.sit)chair.position.set(-1.3*(1-ease(t,5.96,6.6)),0,-3.68-.82*sit)
    else chair.position.set(-1.3,0,-3.68)
@@ -135,6 +137,7 @@ export function personajes(scene,onTimeout=()=>{}){
    pose(staff,t,+moving,0,carry,0,!moving&&((t>=5&&t<7.4)||(t>=11&&t<13.35))?1:0)
    plate.visible=t>=(kit||staff.asset?.clips.carry?9:11.45)
    tray.set(0,kit?1.06:1.12,kit ? .49:.52).applyQuaternion(staff.root.quaternion).add(staff.root.position)
+   if(kit?.bandeja)kit.bandeja(staff.body,tray,carry)
    plate.position.copy(tray).lerp(target,ease(t,10.98,11.45))
    drink.visible=/bebida/i.test(dish);bowl.visible=/almuerzo/i.test(dish)
    roast.visible=!drink.visible&&!bowl.visible;sides.visible=/bandeja/i.test(dish)

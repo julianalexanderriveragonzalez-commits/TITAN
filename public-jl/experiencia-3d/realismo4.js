@@ -30,7 +30,7 @@ function grupo(parent,x=0,y=0,z=0){
 }
 export function personaje(staff,mat){
  const body=new T.Group(),pelvis=grupo(body,0,.93),torso=grupo(pelvis),head=grupo(torso,0,.69),eyes=grupo(head)
- const skin=0xb87550,black=0x241b19,pants=staff?0x24242d:0x26344c,shirt=staff?0xfffaf3:0x563723,wine=0x761d2a
+ const skin=0xb87550,black=0x241b19,pants=staff?0x24242d:0x26344c,shirt=staff?0xfffaf3:(mat.campesina??0x563723),wine=0x761d2a
  const batches=new Map(),limbs=[]
  function piece(parent,geo,color,x,y,z,angle=0){
    if(!batches.has(parent))batches.set(parent,[])
@@ -62,9 +62,9 @@ export function personaje(staff,mat){
    box(torso,0xe8bd73,0,.1,.175,.19,.009,.005)
    for(const s of [-1,1])box(torso,wine,s*.092,.455,.157,.035,.158,.018,-s*.34)
  }else{
-   tela(cloak,[[.38,-.72],[.351,-.63],[.319,-.45],[.28,-.22],[.259,-.055],[.208,.008],[.09,.05]],mat.ruana,.74)
-   for(let i=0;i<64;i++)box(cloak,i%2?0xd6b689:shirt,.375*Math.cos(i*pi/32),-.739,.279*Math.sin(i*pi/32),.011,.052,.012)
-   const hat=grupo(head,0,.096);hat.rotation.z=.042
+   if(!mat.campesina)tela(cloak,[[.38,-.72],[.351,-.63],[.319,-.45],[.28,-.22],[.259,-.055],[.208,.008],[.09,.05]],mat.ruana,.74)
+   if(!mat.campesina)for(let i=0;i<64;i++)box(cloak,i%2?0xd6b689:shirt,.375*Math.cos(i*pi/32),-.739,.279*Math.sin(i*pi/32),.011,.052,.012)
+   const hat=grupo(head,0,.096);hat.rotation.z=.042;body.userData.hat=hat
    tela(hat,[[.253,.008],[.222,-.012],[.109,.008],[.103,.077],[.085,.126],[0,.134]],mat.paja,1.04)
    tube(hat,black,0,.035,0,.114,.116,.033)
  }
@@ -84,16 +84,21 @@ export function personaje(staff,mat){
    oval(arm,shirt,0,0,0,.081,.081,.081)
    tube(arm,shirt,0,-.154,0,.08,.059,.312)
    oval(elbow,shirt,0,0,0,.06,.062,.061)
-   tube(elbow,shirt,0,-.129,0,.059,.046,.26)
+   tube(elbow,mat.campesina&&staff?skin:shirt,0,-.129,0,.059,.046,.26)
    tube(elbow,staff?wine:0xe7ce9d,0,-.249,0,.049,.048,.033)
-   oval(hand,skin,0,-.059,0,.041,.078,.05)
+   if(mat.campesina){
+     oval(hand,skin,0,-.049,0,.023,.05,.039)
+     for(let i=0;i<4;i++)piece(hand,new T.CapsuleGeometry(.009,i===0||i===3 ? .039:.05,2,5),skin,-s*.006,-.108,(i-1.5)*.019,-s*.13)
+     box(foot,0x16120f,0,-.099,.064,.126,.028,.255)
+     oval(eyes,0xffffff,s*.041+.003,.006,.116,.0025,.0025,.0025)
+   }else oval(hand,skin,0,-.059,0,.041,.078,.05)
    oval(hand,skin,-s*.03,-.04,.036,.018,.04,.019)
    limbs.push({s,hip,knee,foot,arm,elbow,hand})
  }
  for(const [parent,list] of batches){
    const mesh=new T.Mesh(mergeGeometries(list),mat.liso);parent.add(mesh);mesh.castShadow=true
  }
- body.userData={staff,pelvis,torso,head,eyes,cloak,limbs}
+ body.userData={...body.userData,staff,pelvis,torso,head,eyes,cloak,limbs}
  return body
 }
 export function actualizarPersonaje(body,t,walk,sit,carry,wave,talk){
@@ -144,7 +149,8 @@ export function crearFachadaJL({scene,root,mesh,block,sun,setQuality,parts,mostr
  })})
  const panel=(m,w,h,x,y,z,parent=root)=>mesh(new T.PlaneGeometry(w,h),m,x,y,z,parent)
  block(0,3.4,0,10,1.2,.42,dark)
- panel(rotulo(1536,192,'#451811',[['SURTIDORA DE AVES JL',96,105],['POLLO     /     CARNES     /     PESCADO',37,159,'#ffbf54']],true),9.86,1.19,0,3.4,.26)
+ const front=scene.userData.jl4.frente
+ if(!front)panel(rotulo(1536,192,'#451811',[['SURTIDORA DE AVES JL',96,105],['POLLO     /     CARNES     /     PESCADO',37,159,'#ffbf54']],true),9.86,1.19,0,3.4,.26)
  const band=rotulo(512,96,'#eeeae1',[['SURTIDORA',36,41,'#321813'],['DE AVES JL',34,78,'#8c241d']],true)
  const glass=new T.MeshStandardMaterial({color:0xb4dedd,metalness:.38,roughness:.12,transparent:true,opacity:.29,depthWrite:false,side:T.DoubleSide})
  const floor=lienzo(256,256,c=>{
@@ -213,6 +219,7 @@ export function crearFachadaJL({scene,root,mesh,block,sun,setQuality,parts,mostr
    block(x,1.34+h/2,-3.02,.016,h,.018,0x345222)
    block(x,1.34+h,-3.02+.077*Math.sin(i),.09,.113,.09,i%2?0xffbc11:0xe96810)
  }
+ front?.({mesh,block,panel,root,rotulo,lienzo,doors})
  const walls=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),parts.length)
  parts.forEach(([x,y,z,w,h,d,col],i)=>{
    walls.setMatrixAt(i,new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z));walls.setColorAt(i,new T.Color(col))
@@ -249,14 +256,15 @@ export function crearFachadaJL({scene,root,mesh,block,sun,setQuality,parts,mostr
    surfaces(scene.userData.quality)
    const focus=z??Math.max(-4.48,5-t*1.45)
    const open=z==null?T.MathUtils.smoothstep(t,2.48,3.81):1-T.MathUtils.smoothstep(Math.hypot(z,x*.55),.94,2.36)
-   for(const {pivot,s} of doors)pivot.rotation.y=-s*open*1.54
+   if(front)scene.userData.jl4.actualizarFachada(doors,t,z,x)
+   else for(const {pivot,s} of doors)pivot.rotation.y=-s*open*1.54
    if(scene.userData.quality==='mobile'&&performance.now()-last>70){
      last=performance.now();sun.position.set(x-6,11,focus+9);sun.target.position.set(x,0,focus);sun.shadow.needsUpdate=true
    }
  }}
 }
 
-export function joystick(ui,camera,enabled){
+export function joystick(ui,camera,enabled,pace=()=>1.75){
  const el=ui.escena,base=document.createElement('div'),knob=document.createElement('div')
  base.style.cssText='position:fixed;pointer-events:none;translate:-50% -50%;width:104px;height:104px;background:#25130c66;border:2px solid #fff9;border-radius:50%'
  knob.style.cssText='width:42px;height:42px;border-radius:50%;background:#ffbe49;margin:29px'
@@ -305,6 +313,6 @@ export function joystick(ui,camera,enabled){
    speed=dir||T.MathUtils.damp(speed,v,10,dt)
    if(p.wave)speed=0
    p.walk=Math.abs(speed)>.07
-   return {x:Math.sin(p.angle)*speed*1.75,z:Math.cos(p.angle)*speed*1.75}
+   return {x:Math.sin(p.angle)*speed*pace(),z:Math.cos(p.angle)*speed*pace()}
  }}
 }

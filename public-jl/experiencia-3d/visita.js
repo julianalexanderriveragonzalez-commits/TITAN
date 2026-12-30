@@ -66,6 +66,7 @@ async function init(){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,.045,100)
  ui.calidad.value=matchMedia('(pointer: coarse)').matches?'mobile':'high'
  if(location.hostname==='jl-realismo-2.onrender.com'&&location.search==='?prueba=4')scene.userData.jl4=await import('./realismo4.js')
+ if(location.hostname==='jl-realismo-2.onrender.com'&&location.search==='?prueba=3.1')scene.userData.jl4=await import('./realismo3.js')
  const world=barrio(scene,renderer,ui.calidad.value),people=personajes(scene),movie=cine(renderer,scene,camera)
  let mobileScale=.8,stable=0
  function resize(){
