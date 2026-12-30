@@ -1,5 +1,5 @@
 // Silueta del carro estacionado medida sobre el lateral rectificado.
-export function detalles({T,box,add,plane,floor,tex,shadow,block,basic}){
+export function detalles({T,scene,box,add,plane,floor,tex,shadow,block,basic}){
  const x=6,z=4.1
  const outline=[[1,94],[6,72],[20,62],[94,44],[145,18],[171,8],[212,4],[313,5],[331,46],[338,77],[339,109],[332,112],[327,98],[317,90],[299,86],[283,90],[272,101],[267,117],[83,113],[78,99],[68,89],[47,82],[30,83],[17,92],[12,108],[2,102]]
  function coords(i,s){
@@ -53,7 +53,37 @@ export function detalles({T,box,add,plane,floor,tex,shadow,block,basic}){
  }
  c.putImageData(img,0,0);map.image=canvas;map.needsUpdate=true
  const leaves=basic(map,{alphaTest:.46,side:T.DoubleSide})
+ // Arbolado en los tramos de separador que continúan a ambos lados del cruce
+ const puntos=[]
+ for(let i=0;i<10;i++)puntos.push([-31-i*10.7,12.5-i*.15])
+ for(let i=0;i<6;i++)puntos.push([26+9*i,12.86+i*.13])
+ for(let i=0;i<8;i++)puntos.push([-15.13, -5-i*4.12])
+ for(let i=0;i<7;i++)puntos.push([24+i*10,1.95])
+ function inst(geo,m,n,fn){
+  const batch=new T.InstancedMesh(geo,m,n)
+  for(let i=0;i<n;i++){
+   const o=new T.Object3D()
+   fn(o,i);o.updateMatrix();batch.setMatrixAt(i,o.matrix)
+  }
+  scene.add(batch)
+ }
+ inst(new T.CylinderGeometry(.065,.145,1,9),new T.MeshLambertMaterial({color:0x664c39}),puntos.length,(o,i)=>{
+  const [x,z]=puntos[i];block(x,z,.24,.24)
+  o.position.set(x,1.85,z);o.scale.y=3.72;o.rotation.z=.044*Math.sin(i*42)
+ })
+ inst(new T.PlaneGeometry(),leaves,puntos.length*3,(o,i)=>{
+  const j=Math.floor(i/3),[x,z]=puntos[j],s=(j>=16?2.64:4.6)+.62*Math.cos(j*43)
+  o.position.set(x,3.66+.45*Math.cos(j)+.09*(i%3),z)
+  o.scale.set(s,s*.86,1);o.rotation.y=i*1.045
+ })
+ inst(new T.PlaneGeometry(),shadow,puntos.length,(o,i)=>{
+  const [x,z]=puntos[i];o.position.set(x+1,.013,z+.59);o.rotation.x=-Math.PI/2;o.scale.set(6.3,4.5,1)
+ })
+ for(const [a,b] of [[-133,-27],[24,91]]){
+  for(let x=a;x<b;x+=4.5)floor(x,-.09,8.7,2.15,.088,0xe2c371)
+ }
  for(const [a,b] of [[-7.5,10.8],[3,10.9],[13,10.85]]){
+   block(a,b,.35,.35)
    add(new T.CylinderGeometry(.084,.175,4,13),0x6b5341,a,2,b)
    for(let i=0;i<4;i++)plane(a,4.57+i*.13,b,4.38,3.75,leaves,i*.785)
    floor(a,-.093,b-1.96,6.7,4.6,shadow)

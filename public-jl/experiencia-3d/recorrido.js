@@ -1,20 +1,21 @@
-import {detalles} from './manzana/detalles.js?v=7'
+import {barrio,ocupado,altura,radar} from './manzana/barrio.js'
+import {detalles} from './manzana/detalles.js?v=8'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {avatar as persona} from './manzana/peatones.js'
-import {salon} from './manzana/salon.js?v=7'
-import {calle} from './manzana/calle.js?v=7'
+import {salon} from './manzana/salon.js?v=8'
+import {calle} from './manzana/calle.js?v=8'
 const $=id=>document.getElementById(id),pi=Math.PI,V=T.Vector3,clamp=T.MathUtils.clamp,damp=T.MathUtils.damp
-const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.04,95)
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.06,175)
 const render=new T.WebGLRenderer({antialias:true})
 document.body.prepend(render.domElement)
 const resize=()=>{
- render.setPixelRatio(Math.min(1.55,devicePixelRatio))
+ render.setPixelRatio(Math.min(1.4,devicePixelRatio))
  render.setSize(innerWidth,innerHeight)
  camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.9?77:55;camera.updateProjectionMatrix()
 }
 resize();addEventListener('resize',resize)
-scene.background=new T.Color(0xc7def4);scene.fog=new T.Fog(0xd6e4ed,23,76)
+scene.background=new T.Color(0xc7def4);scene.fog=new T.Fog(0xd6e4ed,46,134)
 const sun=new T.DirectionalLight(0xffecd3,1.58);sun.position.set(-5,8,5)
 scene.add(sun,new T.HemisphereLight(0xfffafa,0xd2c6bb,1.67))
 function add(geo,m,x,y,z,parent=scene){
@@ -59,7 +60,7 @@ const doors=[]
 const tex={}
 function build(){
  const ctx={T,box,plane,add,block,floor,basic,cut,shadow,scene,tex,doors,photos,texture,surface,pi}
- calle(ctx);salon(ctx);detalles(ctx)
+ barrio(ctx);const start=scene.children.length;calle(ctx);salon(ctx);detalles(ctx);scene.userData.local=scene.children.slice(start).filter(o=>o!==scene.userData.sky&&o.geometry?.parameters?.width!==1220&&o.geometry?.type!=="BoxGeometry")
 }
 const avatar=(...args)=>persona(...args,{scene,floor,shadow,damp})
 const joy=new T.Vector2(),keys=new Set(),pad=$('pad'),knob=$('knob')
@@ -90,15 +91,17 @@ screen3d.onlostpointercapture=()=>viewId=null
 addEventListener('keydown',e=>keys.add(e.code));addEventListener('keyup',e=>keys.delete(e.code))
 addEventListener('blur',release)
 $('home').onclick=()=>{reset();indice=0;$('note').textContent='Camina con el círculo · Desliza para mirar'}
+const map=radar()
+let first=false
+$('camera').onclick=()=>{first=!first;$('camera').textContent=first?'Avatar':'Mis ojos'}
 function show(title,n,copy){
- $('album').hidden=true;release();$('title').textContent=title;$('copy').innerHTML=copy;$('pic').hidden=!n
- if(n){$('pic').src=url(n);$('pic').alt=title}
+ release();$('title').textContent=title;$('copy').innerHTML=copy
  if(!$('info').open)$('info').showModal()
 }
-$('help').onclick=()=>show('Explora la cuadra',0,'Pulsa Vistas para ir a la esquina, a la avenida, al salón o al horno. Fotos abre las referencias ordenadas. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Prototipo con medidas aproximadas. Personajes de prueba y diálogos ficticios.<br><a href="https://assets.babylonjs.com/meshes/HVGirl.glb" target="_blank">HVGirl · Babylon.js Assets</a>, adaptado en Blender con cambios de malla, proporciones, vestuario y animaciones, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>.')
+$('help').onclick=()=>show('Explora el barrio',0,'Mis ojos cambia a primera persona. En el mapa, JL indica el restaurante. Vistas cambia el punto de partida. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Calles de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>. Fachadas y anchos aproximados. El área tiene límites. Personajes de prueba y diálogos ficticios.<br><a href="https://assets.babylonjs.com/meshes/HVGirl.glb" target="_blank">HVGirl · Babylon.js Assets</a>, adaptado en Blender con cambios de malla, proporciones, vestuario y animaciones, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>.')
 $('closeInfo').onclick=()=>$('info').close()
 function valid(x,z){
- return x> -13.7&&x<18.8&&z<9.58&&z> -8.65&&(z>=0||x> -2.1&&x<6.9)&&!obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)&&!locals.some(l=>Math.hypot(l.root.position.x-x,l.root.position.z-z)<.51)
+ return !ocupado(x,z)&&!obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)&&!locals.some(l=>Math.hypot(l.root.position.x-x,l.root.position.z-z)<.51)
 }
 function frame(dt){
  elapsed+=dt
@@ -109,7 +112,7 @@ function frame(dt){
  const x=pos.x,z=pos.z
  if(valid(x+v.x*dt,z))pos.x+=v.x*dt
  if(valid(pos.x,z+v.z*dt))pos.z+=v.z*dt
- pos.y=-.103*T.MathUtils.smoothstep(pos.z,2.58,2.93)
+ pos.y=damp(pos.y,pos.x>-15&&pos.x<23&&Math.abs(pos.z-10.9)<.77?.05:altura(pos.x,pos.z),23,dt)
  const dist=Math.hypot(pos.x-x,pos.z-z)
  if(dist>dt*.05){
   const delta=Math.atan2(pos.x-x,pos.z-z)-player.root.rotation.y
@@ -128,19 +131,25 @@ function frame(dt){
    p.x+=l.dir*dt*(i?.88:1.09);l.root.rotation.y=l.dir*pi/2;l.step(dt,Math.abs(old-p.x))
   }
  }
- const inside=pos.z<0,entry=Math.abs(pos.x)<4.6&&pos.z<4.6
- const label=inside?'Salón de JL':entry?'Surtidora de Aves JL':pos.x< -5?'La esquina':'Barrio Boyacá'
+ const inside=pos.z<0&&pos.z>-9&&pos.x>-2.18&&pos.x<7,entry=Math.abs(pos.x)<4.6&&pos.z>=0&&pos.z<4.6
+ const street=map(pos.x,pos.z,yaw,elapsed)
+ const label=inside?'Salón de JL':entry?'Surtidora de Aves JL':street
  if($('place').textContent!==label)$('place').textContent=label
  $('note').hidden=elapsed>6
  const a=$('action')
- const mode=near?'near':inside?'inside':entry?'entry':pos.x< -5?'corner':'street'
+ const mode=near?'near':inside?'inside':'street'
  if(a.dataset.mode!==mode){
- a.dataset.mode=mode
- a.hidden=false
- if(near){a.textContent='Saludar';a.onclick=()=>show('¡Quiubo, veci!',14,'¿Buscas el asadero? Sigue por el andén hasta el aviso café de Surtidora de Aves JL. La puerta se abre al acercarte.')}
- else if(inside){a.textContent='Ver el horno';a.onclick=()=>show('El asadero',4,'En el mostrador se ve el horno de pollos. Al fondo están las neveras y el mural del gallo.')}
- else if(entry){a.textContent='Ver fachada';a.onclick=()=>show('Surtidora de Aves JL',21,'Barrio Boyacá, Duitama. Camina hacia las puertas centrales para conocer el salón.')}
- else{a.textContent='Ver la cuadra';a.onclick=()=>show('La calle de JL',pos.x< -5?11:8,'Desliza para mirar alrededor. Busca el aviso del gallo sobre la entrada.')}
+  a.dataset.mode=mode
+  a.hidden=mode==='street'
+  if(near){a.textContent='Saludar';a.onclick=()=>show('¡Quiubo, veci!',0,'Busca el letrero café de JL. La puerta de vidrio se abre cuando te acercas.')}
+  if(inside){a.textContent='Menú de JL';a.onclick=()=>show('Surtidora de Aves JL',0,'Combo asado · $45.000<br>Bandeja con pollo · $17.000<br>Arroz con pollo · $20.000<br>Alitas BBQ · $32.000')}
+ }
+ for(const obj of scene.userData.local)obj.visible=Math.abs(pos.x)<235&&Math.abs(pos.z)<165
+ scene.userData.sky.position.set(pos.x,30,pos.z)
+ if(first){
+  player.root.visible=false
+  eye.set(pos.x,pos.y+1.59,pos.z);camera.position.copy(eye)
+  camera.rotation.set(-pitch,yaw,0,'YXZ');return
  }
  // Acortar la cámara antes de atravesar las paredes.
  focus.set(pos.x,pos.y+1.34,pos.z)
@@ -148,7 +157,7 @@ function frame(dt){
  let length=inside?2.7:3.6+1.47*T.MathUtils.smoothstep(pos.z,3,8)
  for(let r=.12;r<length;r+=.06){
   const X=pos.x+r*ray.x,Z=pos.z+r*ray.z,Y=focus.y+r*ray.y
-  if(Y<.13||(Z<0&&(X< -2.27||X>7.04||Z< -8.8||Y>2.89))||(Math.abs(Z)<.18&&(Math.abs(X)>1.64*opened||Y>2.82))){length=Math.max(.09,r-.15);break}
+  if(Y<.13||ocupado(X,Z)||(Z<0&&Z>-9&&X>-2.3&&X<7.1&&Y>2.89)||(Math.abs(Z)<.18&&X>-14&&X<20.2&&(Math.abs(X)>1.64*opened||Y>2.82))){length=Math.max(.09,r-.15);break}
  }
  eye.lerp(ray.multiplyScalar(length).add(focus),1-Math.exp(-15*dt))
  if(eye.distanceTo(focus)>length+.03)eye.copy(ray)
@@ -156,9 +165,9 @@ function frame(dt){
  camera.position.copy(eye);camera.lookAt(focus)
 }
 async function init(){
- const files='auto hojas aviso barra bebidas casas cielo esquina frente horno kikes losa mesa obra roja via vidrio'.split(' ')
+ const files='comercios auto hojas aviso barra bebidas casas cielo esquina frente horno kikes losa mesa obra roja via vidrio'.split(' ')
  const loader=new T.TextureLoader()
- const [asset]=await Promise.all([new GLTFLoader().loadAsync('./manzana/ana.glb'),...[2,4,6,8,9,11,14,18,21].map(load),...files.map(async name=>{
+ const [asset]=await Promise.all([new GLTFLoader().loadAsync('./manzana/ana.glb'),...[2,4,6,8,14,21].map(load),...files.map(async name=>{
  const map=await loader.loadAsync('./manzana/'+name+'.webp')
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;tex[name]=basic(map)
  })])
@@ -182,13 +191,14 @@ async function init(){
 
  render.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.085)
-  if(!$('info').open){frame(dt);render.render(scene,camera)}
+  if(!$("info").open){frame(dt);render.render(scene,camera)}
  })
 }
 init().catch(e=>{console.error(e);$('loading').innerHTML='No se pudo cargar la escena.<button onclick="location.reload()">Reintentar</button>'})
 
 // Puntos de partida opcionales. Se puede seguir caminando desde cada vista.
 const vistas=[
+ [-21,-24,3.14,.06,'Carrera 9'],[12,-41,1.57,.045,'Calle 3A'],[-22,49,0,.05,'Hacia JL'],[61,19,1.57,.045,'Calle 4'],
  [-7,6.5,1.41,-.14,'Cruce de la carrera 9'],
  [1,7.44,1.57,.05,'Avenida hacia el centro'],
  [1,7.44,-1.57,.05,'Avenida hacia arriba'],
@@ -207,17 +217,3 @@ $('vistas').onclick=()=>{
  $('note').textContent=nombre+' · Desliza para mirar'
 }
 
-const album=[
- [9,'Carrera 9 · Separador'],[14,'El cruce'],[22,'Esquina de Kike’s'],[8,'Andén de JL'],
- [21,'Frente de JL'],[6,'Salón y mural'],[4,'Caja y horno']
-]
-let foto=0
-function comparar(i){
- foto=(i+album.length)%album.length
- const [id,lugar]=album[foto]
- show(lugar,id,'Fotografía de referencia · '+(foto+1)+' de '+album.length)
- $('album').hidden=false
-}
-$('fotos').onclick=()=>comparar(pos.z<0?5:pos.x< -5?2:pos.z<4?4:0)
-$('prev').onclick=()=>comparar(foto-1)
-$('next').onclick=()=>comparar(foto+1)

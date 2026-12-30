@@ -1,4 +1,4 @@
-import {avenida} from "./avenida.js"
+import {avenida} from "./avenida.js?v=8"
 // Metros estimados. El eje X sigue la fachada y el origen es el centro de la puerta.
 export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,scene,tex,doors,photos}=ctx
  const pi=Math.PI
@@ -13,18 +13,18 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
    floor(x,y,z,w,d,basic(t,{color:name==="via"?0xb2b4ba:0xffffff}))
  }
  tex.via.map.colorSpace=T.SRGBColorSpace
- mosaico('via',0,-.103,7,74,40,18,10)
+ mosaico('via',0,-.103,7,1220,1220,274,274)
  mosaico('losa',3,0,1.35,34,2.7,26,2)
  box(3,-.066,2.73,34,.132,.12,0xaaa79e)
  for(let x=-13.5;x<20;x+=1.31)floor(x,.004,1.35,.074,2.69,0xa3624b)
  for(const z of [.08,2.53])floor(3,.005,z,34,.058,0x9c5641)
  avenida(ctx)
  const sky=ctx.texture(512,768,(c,w,h)=>{
-  c.fillStyle="#759bca";c.fillRect(0,0,w,h);c.drawImage(tex.cielo.map.image,0,340,w,345)
-  const g=c.createLinearGradient(0,340,0,452);g.addColorStop(0,"#759bca");g.addColorStop(1,"#759bca00");c.fillStyle=g;c.fillRect(0,340,w,112)
+  c.fillStyle="#759bca";c.fillRect(0,0,w,h);c.drawImage(tex.cielo.map.image,0,270,w,300)
+  const g=c.createLinearGradient(0,270,0,382);g.addColorStop(0,"#759bca");g.addColorStop(1,"#759bca00");c.fillStyle=g;c.fillRect(0,270,w,112)
  });sky.wrapS=T.MirroredRepeatWrapping;sky.repeat.x=6
  scene.background=new T.Color(0x759bca)
- add(new T.CylinderGeometry(46,46,80,48,1,true),basic(sky,{side:T.BackSide,fog:false}),0,30,0)
+ scene.userData.sky=add(new T.CylinderGeometry(98,98,160,48,1,true),basic(sky,{side:T.BackSide,fog:false}),0,30,0)
  // Separador y línea del carril
  box(4,-.045,10.9,38,.15,1.57,0xa79e90)
  box(4,.025,10.9,37.8,.05,1.28,0x6d7042)
@@ -87,7 +87,7 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
  for(const s of [-1,1]){
    const door=tramo(tex.frente,s<0?.075:.25,s<0?.25:.43,0,2.92,.088)
    doors.push({door,s,base:door.position.x})
-   block(s*11.55,0,19.65,.2)
+   block(s*4.36,0,5.38,.18)
  }
  box(2.4,3.56,.08,9.69,1.43,.68,0x46332a)
  plane(2.4,3.58,.426,9.66,1.4,tex.aviso)

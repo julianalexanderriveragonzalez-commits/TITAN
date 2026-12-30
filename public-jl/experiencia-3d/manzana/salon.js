@@ -55,8 +55,8 @@ export function salon({T,box,plane,add,block,floor,basic,cut,shadow,tex,photos,t
   add(new T.CylinderGeometry(.164,.164,.02,24),0x91867e,x,2.999,z)
  }
  const metal=0x222326,cream=0xe7dece
- for(const x of [-1.26,2.27])for(const z of [-2.6,-5.85]){
-   block(x,z,1.99,2.04)
+ for(const x of [-1.38,2.27])for(const z of [-2.6,-5.85]){
+   block(x,z,1.98,2.04)
    floor(x,.006,z,3.5,3.3,shadow)
    box(x,.718,z,2,.054,.94,metal)
    box(x,.764,z,2.05,.055,1,0xe9e6df)

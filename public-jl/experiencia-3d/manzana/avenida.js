@@ -1,33 +1,18 @@
 // Carrera 9. El punto de fuga está aproximadamente a la altura de los ojos.
 export function avenida({T,plane,box,cut,texture,basic,photos,floor,shadow,add,pi}){
- function fondo(n,x,z,w,h,angle,horizon){
-  const m=basic(texture(1024,570,(c,W,H)=>{
-   c.drawImage(photos[n],0,0,photos[n].width,photos[n].height*.74,0,0,W,H)
-   c.globalCompositeOperation='destination-in'
-   const g=c.createLinearGradient(0,0,0,H)
-   for(const [a,b] of [[0,0],[.06,.06],[.3,1],[.71,1],[.93,0],[1,0]])g.addColorStop(a,'rgba(0,0,0,'+b+')')
-   c.fillStyle=g;c.fillRect(0,0,W,H)
-  }),{transparent:true,depthWrite:false})
-  plane(x,1.5+h*(horizon-.5),z,w,h,m,angle).renderOrder=-2
- }
- fondo(9,-36,12,55,30,pi/2,.56)
- fondo(18,36,10,53,29,-pi/2,.56)
- fondo(11,-15,-22,54,30,0,.55)
- fondo(9,0,26,80,33,pi,.56)
- // Volumen de cinco plantas del otro lado de la bocacalle
- const cara=plane(-29,7.92,0,14,15.84,cut(14,0,0,360,270))
+ const cara=plane(-33.7,7.92,0,14,15.84,cut(14,0,0,360,270))
  const uv=cara.geometry.attributes.uv
  ;[[84,8],[212,18],[74,153],[202,153]].forEach(([u,v],i)=>uv.setXY(i,u/360,1-v/270))
- box(-29,7.9,-5.08,14,15.8,10,0x719591)
- for(let i=0;i<5;i++)box(-29,3.65+i*3.04,.04,14.12,.13,.37,0xd3cbc0)
- for(const x of [-31.7,-26.45,-24.92])box(x,8.31,.1,.14,9.4,.23,0xb7735b)
- box(-29,-.045,-3,17,.11,11,0x99958c)
- plane(-21.98,8,-5,10,15.8,cut(8,141,2,18,94),pi/2)
+ box(-33.7,7.9,-5.11,14,15.8,10,0x719591)
+ for(let i=0;i<5;i++)box(-33.7,3.65+i*3.04,.04,14.12,.13,.37,0xd3cbc0)
+ for(const x of [-36.4,-31.15,-29.62])box(x,8.31,.1,.14,9.4,.23,0xb7735b)
+ box(-33.7,-.045,-3,17,.11,11,0x99958c)
+ plane(-26.68,8,-5,10,15.8,cut(8,141,2,18,94),pi/2)
  for(let i=0;i<3;i++){
-  const x=-18.6+i*1.28
-  add(new T.CylinderGeometry(.055,.069,.83,12),0x363633,x,.31,10.5)
-  add(new T.CylinderGeometry(.058,.059,.095,12),0xf1bd34,x,.6,10.5)
-  floor(x,-.098,10.5,.68,.63,shadow)
+  const x=-18.1+i*1.28
+  add(new T.CylinderGeometry(.055,.069,.83,12),0x363633,x,.31,10.23)
+  add(new T.CylinderGeometry(.058,.059,.095,12),0xf1bd34,x,.6,10.23)
+  floor(x,-.098,10.23,.68,.63,shadow)
  }
  // Señal de la esquina
  const stop=basic(texture(256,256,c=>{
