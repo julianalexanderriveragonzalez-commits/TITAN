@@ -1,13 +1,13 @@
 import {medicion} from './manzana/medicion.js'
-import {agrupar,ambiente,cargarFachadas,construirInterseccionHeroJL} from './manzana/hero.js?v=10'
+import {agrupar,ambiente,cargarFachadas,construirInterseccionHeroJL} from './manzana/hero.js?v=11'
 import {transito,sonido} from './manzana/transito.js'
-import {barrio,ocupado,altura,radar} from './manzana/barrio.js?v=10'
-import {detalles} from './manzana/detalles.js?v=10'
+import {barrio,ocupado,altura,radar} from './manzana/barrio.js?v=11'
+import {detalles} from './manzana/detalles.js?v=11'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {avatar as persona} from './manzana/peatones.js?v=10'
-import {salon} from './manzana/salon.js?v=10'
-import {calle} from './manzana/calle.js?v=10'
+import {avatar as persona} from './manzana/peatones.js?v=11'
+import {salon} from './manzana/salon.js?v=11'
+import {calle} from './manzana/calle.js?v=11'
 const $=id=>document.getElementById(id),pi=Math.PI,V=T.Vector3,clamp=T.MathUtils.clamp,damp=T.MathUtils.damp
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.06,175)
 const render=new T.WebGLRenderer({antialias:devicePixelRatio<1.4})
@@ -173,7 +173,7 @@ function frame(dt){
  camera.position.copy(eye);camera.lookAt(focus)
 }
 async function init(){
- const files='comercios auto hojas barra bebidas casas cielo esquina horno losa mesa roja via vidrio'.split(' ')
+ const files='costados auto hojas barra bebidas cielo esquina horno losa mesa roja via vidrio'.split(' ')
  const loader=new T.TextureLoader()
  const [asset]=await Promise.all([new GLTFLoader().loadAsync('./manzana/ana.glb'),cargarFachadas(tex),...[2,4,6,8,14,21].map(load),...files.map(async name=>{
  const map=await loader.loadAsync('./manzana/'+name+'.webp')
@@ -219,7 +219,7 @@ init().catch(e=>{console.error(e);$('loading').innerHTML='No se pudo cargar la e
 
 // Puntos de partida opcionales. Se puede seguir caminando desde cada vista.
 const vistas=[
- [9,6.3,-.59,-.30,"Casas junto a JL"],[-21,-1,1.24,-.25,"Edificio de la esquina"],
+ [13.4,9.3,0,-.286,"Casas junto a JL"],[20,15,3.14,-.15,'Comercios de enfrente'],[-48,9.4,0,-.22,'Altacava y vecinos'],
  [-21,-24,3.14,.06,'Carrera 9'],[12,-41,1.57,.045,'Calle 3A'],[-22,49,0,.05,'Hacia JL'],[61,19,1.57,.045,'Calle 4'],
  [-7,6.5,1.41,-.14,'Cruce de la carrera 9'],
  [1,7.44,1.57,.05,'Avenida hacia el centro'],
@@ -233,6 +233,7 @@ const vistas=[
 let indice=0
 $('vistas').onclick=()=>{
  const [x,z,giro,elevacion,nombre]=vistas[indice++%vistas.length]
+ if(indice%vistas.length>=1&&indice%vistas.length<=3&&!first)$('camera').click()
  release();reset();pos.set(x,z>3?-.103:0,z);yaw=giro;pitch=elevacion
  player.root.rotation.y=pi+yaw
  eye.set(x+Math.sin(yaw)*3,pos.y+1.34+elevacion*3,z+Math.cos(yaw)*3)

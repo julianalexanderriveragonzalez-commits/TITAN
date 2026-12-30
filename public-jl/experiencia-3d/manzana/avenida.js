@@ -2,10 +2,7 @@
 export function avenida({T,tex,plane,box,cut,texture,basic,photos,floor,shadow,add,pi}){
  plane(-33.7,7.92,0,14,15.84,tex.turquesa)
  box(-33.7,7.9,-5.11,14,15.8,10,0x719591)
- for(let i=0;i<5;i++)box(-33.7,3.65+i*3.04,.04,14.12,.13,.37,0xd3cbc0)
- for(const x of [-36.4,-31.15,-29.62])box(x,8.31,.1,.14,9.4,.23,0xb7735b)
  box(-33.7,-.045,-3,17,.11,11,0x99958c)
- plane(-26.68,8,-5,10,15.8,cut(8,141,2,18,94),pi/2)
  for(let i=0;i<3;i++){
   const x=-18.1+i*1.28
   add(new T.CylinderGeometry(.055,.069,.83,12),0x363633,x,.31,10.23)

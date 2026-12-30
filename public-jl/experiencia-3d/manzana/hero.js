@@ -33,16 +33,6 @@ export function taller(parent){
 export function construirInterseccionHeroJL({scene,plane,box,block,floor,tex,shadow,texture,basic}){
  const g=new T.Group();g.name='Interseccion_Hero_Barrio_Boyaca';scene.add(g)
  // ALTACAVA queda a la izquierda del edificio de cinco pisos en la toma frontal.
- plane(-44.95,3.8,.048,8.5,7.6,tex.altacava)
- box(-44.95,3.81,-4.28,8.5,7.62,8.55,0xd9d6cb)
- box(-44.95,3.78,.1,8.52,1.17,.26,0x212222)
- const bar=texture(1024,160,c=>{
-  c.fillStyle='#161c21';c.fillRect(0,0,1024,160);c.strokeStyle='#e0dccc';c.lineWidth=4;c.strokeRect(9,9,1006,142)
-  c.fillStyle='#fff3d9';c.font='bold 113px Georgia';c.fillText('ALTACAVA',37,119,660)
-  c.fillStyle='white';c.font='bold 34px sans-serif';c.fillText('LICORERÍA',742,71);c.font='bold 55px sans-serif';c.fillText('BAR',768,126)
- })
- plane(-44.95,3.78,.238,8.47,1.16,basic(bar))
- for(let i=0;i<4;i++)box(-48.9+i*2.64,1.59,.084,.14,3.18,.19,0x30404a)
  // Placas con profundidad y columnas entre los dos negocios
  for(const y of [4.21,6.49,10.31,13.73]){
   box(-3.36,y,-4.68,21.29,.16,9.04,0x93897e)

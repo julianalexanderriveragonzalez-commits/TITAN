@@ -67,20 +67,14 @@ export function radar(){
  }
 }
 export function barrio({T,add,basic,texture,photos,tex,scene}){
- // Proyección de fachadas. Cuatro puntos por toma, arriba y abajo de cada medianera.
- const atlas=tex.comercios.map
- const mats=[basic(atlas,{side:T.DoubleSide,vertexColors:true}),new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})]
+ // Volúmenes de contexto sin asignarles fotografías de otros inmuebles.
  const chunks=new Map()
- let seed=283
- const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- function quad(a,b,c,d,color,id=-1){
-  const key=[Math.floor(a[0]/60),Math.floor(a[2]/60),+ (id<0)].join()
-  if(!chunks.has(key))chunks.set(key,{pos:[],uv:[],colors:[],m:+(id<0)})
+ function quad(a,b,c,d,color){
+  const key=[Math.floor(a[0]/60),Math.floor(a[2]/60)].join()
+  if(!chunks.has(key))chunks.set(key,{pos:[],colors:[]})
   const g=chunks.get(key),rgb=new T.Color(color)
-  const U=id%4*.25+.005,V=1-Math.floor(id/4)*.25-.005
-  for(const [p,u,v] of [[a,0,0],[b,1,0],[c,1,1],[a,0,0],[c,1,1],[d,0,1]]){
-   g.pos.push(...p);const light=id<0?1:(v?.68:1.07);g.colors.push(rgb.r*light,rgb.g*light,rgb.b*light)
-   if(id>=0)g.uv.push(U+u*.24,V-v*.24)
+  for(const p of [a,b,c,a,c,d]){
+   g.pos.push(...p);g.colors.push(rgb.r,rgb.g,rgb.b)
   }
  }
  const m=tex.losa.map.clone();m.wrapS=m.wrapT=T.MirroredRepeatWrapping
@@ -102,66 +96,29 @@ export function barrio({T,add,basic,texture,photos,tex,scene}){
  add(ground,pavement,0,0,0)
  for(const poly of solares)for(const ring of poly)ring.forEach(([x,z],i)=>{
    const [u,v]=ring[(i+1)%ring.length],L=Math.hypot(u-x,v-z),dx=(u-x)/L,dz=(v-z)/L
-   let start=0,end=L
-   if(!z&&!v&&x===-14)start=34.2
-   if(!z&&!v&&x< -100)end=L-22.5
-   if(u===-14&&v===0)end=L-10.3
-   if(x===-26.7&&z===0)start=10
-   if(end<=start)return
-   const count=Math.ceil((end-start)/7.9),w=(end-start)/count
-   for(let j=0;j<count;j++){
-    const l=start+j*w,r=l+w
-    let id=[0,1,2,3,4,5,6,7,8,15][Math.floor(rand()*10)]
-    if(z>24&&z<28&&Math.abs(x)<100)id=[3,4,5,7,6][j%5]
-    if(!z&&x===-14&&j<3)id=[2,6,7][j]
-    const h=id===12?2.65:5.5+rand()*1.5+(rand()<.27?2.3:0)
-    const pt=(a,y,d=0)=>[x+a*dx-dz*d,y,z+a*dz+dx*d]
-    quad(pt(l,h),pt(r,h),pt(r,-.1),pt(l,-.1),new T.Color().setRGB(.99,.95,.91).multiplyScalar(.79+rand()*.21+.11*dx-.13*dz),id)
-    const trim=[0xa49480,0x45494a,0xb8b3a3,0x754736][j%4]
-    for(const y of id===12?[h]:[h,2.84]){
-     const depth=y===h?.23:.39
-     quad(pt(l,y),pt(r,y),pt(r,y,depth),pt(l,y,depth),0x524c46)
-     quad(pt(l,y,depth),pt(r,y,depth),pt(r,y-.13,depth),pt(l,y-.13,depth),trim)
-     quad(pt(l,y-.14),pt(r,y-.14),pt(r,y-.13,depth),pt(l,y-.13,depth),0x463d37)
-    }
-    // Relieve sin añadir llamadas de dibujo a las manzanas cercanas
-    const centro=pt((l+r)/2,0)
-    if(w>3&&Math.hypot(centro[0],centro[2])<135){
-     const f=(a,b,y,Y,d,color)=>quad(pt(a,Y,d),pt(b,Y,d),pt(b,y,d),pt(a,y,d),color)
-     const metal=0x414342
-     const borde=[0x814639,0x36575b,0x846b53,0x56545a][id%4]
-     f(l,r,.03,.21,.022,borde)
-     f(l,r,h-.38,h-.14,.01,0x625d59)
-     for(const t of [.1,.9]){
-      const a=l+w*t
-      f(a,a+.07,.18,h-.1,.078,0x87857c)
-      quad(pt(a,h,.078),pt(a,h),pt(a,.18),pt(a,.18,.078),metal)
-     }
-     if([3,4,5,7,15].includes(id)){
-      const d=.86+.16*(j%3)
-      quad(pt(l+.1,2.82),pt(r-.1,2.82),pt(r-.1,2.51,d),pt(l+.1,2.51,d),borde)
-      f(l+.1,r-.1,2.36,2.51,d,borde)
-      for(const a of [l+.11,r-.13])quad(pt(a,2.51,d),pt(a,1.98),pt(a,2.04),pt(a,2.57,d),metal)
-     }else{
-      const a=l+.17*w,b=r-.17*w
-      quad(pt(a,3.02),pt(b,3.02),pt(b,3.02,.7),pt(a,3.02,.7),trim)
-      f(a,b,2.91,3.02,.7,trim)
-      for(const y of [3.1,3.88])f(a,b,y,y+.043,.69,metal)
-      for(let k=0;k<=14;k++){const q=a+(b-a)*k/14;f(q,q+.033,3,3.91,.69,metal)}
-      for(const q of [a,b])quad(pt(q,3.88),pt(q,3.88,.69),pt(q,3.93,.69),pt(q,3.93),metal)
-     }
-    }
-    quad(pt(l,h,.055),pt(l+.105,h,.055),pt(l+.105,0,.055),pt(l,0,.055),trim)
-    quad(pt(l,h),pt(l,h,-4),pt(l,0,-4),pt(l,0),0x866f5a)
-    quad(pt(l,h),pt(r,h),pt(r,h,-4),pt(l,h,-4),0x65554a)
+   if(!L)return
+   let inicio=0,fin=L
+   if(!z&&!v&&x===-14)inicio=53.4
+   if(!z&&!v&&x< -100)fin=L-36.6
+   if(u===-14&&v===0)fin=L-15.9
+   if(x===-26.7&&z===0)inicio=10
+   const pt=(a,y,d=0)=>[x+a*dx-dz*d,y,z+a*dz+dx*d]
+   const rangos=x===98.7&&z===26.5?[[0,(x-40)/-dx],[(x-9)/-dx,L]]:
+     x===-27&&z===26.9?[[0,3/-dx],[32/-dx,L]]:[[inicio,fin]]
+   for(const [l,r] of rangos){
+    if(r<=l)continue
+    const h=6.1
+    quad(pt(l,h),pt(r,h),pt(r,-.11),pt(l,-.11),0x958f87)
+    quad(pt(l,h),pt(r,h),pt(r,h,-4),pt(l,h,-4),0x69615b)
    }
  })
- for(const {pos,uv,colors,m} of chunks.values()){
+ const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+ for(const {pos,colors} of chunks.values()){
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-  if(!m)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+
   g.computeBoundingSphere()
-  add(g,mats[m],0,0,0)
+  add(g,mat,0,0,0)
  }
 }

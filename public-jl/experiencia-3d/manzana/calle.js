@@ -1,5 +1,5 @@
-import {laterales} from "./laterales.js?v=10"
-import {avenida} from "./avenida.js?v=9"
+import {laterales} from "./laterales.js?v=11"
+import {avenida} from "./avenida.js?v=11"
 // Metros estimados. El eje X sigue la fachada y el origen es el centro de la puerta.
 export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,scene,tex,doors,photos}=ctx
  const pi=Math.PI
