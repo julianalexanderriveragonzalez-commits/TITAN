@@ -27,12 +27,7 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
  for(let x=-13.5;x<20;x+=1.31)floor(x,.004,1.35,.074,2.69,0xa3624b)
  for(const z of [.08,2.53])floor(3,.005,z,34,.058,0x9c5641)
  avenida(ctx)
- const sky=ctx.texture(512,768,(c,w,h)=>{
-  c.fillStyle="#759bca";c.fillRect(0,0,w,h);c.drawImage(tex.cielo.map.image,0,270,w,300)
-  const g=c.createLinearGradient(0,270,0,382);g.addColorStop(0,"#759bca");g.addColorStop(1,"#759bca00");c.fillStyle=g;c.fillRect(0,270,w,112)
- });sky.wrapS=T.MirroredRepeatWrapping;sky.repeat.x=6
- scene.background=new T.Color(0x759bca)
- scene.userData.sky=add(new T.CylinderGeometry(98,98,160,48,1,true),basic(sky,{toneMapped:false,side:T.BackSide,fog:false}),0,30,0)
+ scene.userData.sky=add(new T.CylinderGeometry(98,98,160,48,1,true),new T.MeshBasicMaterial({side:T.BackSide}),0,30,0)
  // Separador y línea del carril
  box(4,-.045,10.9,38,.15,1.57,0xa79e90)
  box(4,.025,10.9,37.8,.05,1.28,0x6d7042)

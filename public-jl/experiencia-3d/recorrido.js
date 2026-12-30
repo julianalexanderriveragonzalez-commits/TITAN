@@ -1,13 +1,14 @@
+import {clima} from "./manzana/clima.js?v=12"
 import {medicion} from './manzana/medicion.js'
-import {agrupar,ambiente,cargarFachadas,construirInterseccionHeroJL} from './manzana/hero.js?v=11'
-import {transito,sonido} from './manzana/transito.js'
-import {barrio,ocupado,altura,radar} from './manzana/barrio.js?v=11'
-import {detalles} from './manzana/detalles.js?v=11'
+import {agrupar,ambiente,cargarFachadas,construirInterseccionHeroJL} from './manzana/hero.js?v=12'
+import {transito,sonido} from './manzana/transito.js?v=12'
+import {barrio,ocupado,altura,radar} from './manzana/barrio.js?v=12'
+import {detalles} from './manzana/detalles.js?v=12'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {avatar as persona} from './manzana/peatones.js?v=11'
-import {salon} from './manzana/salon.js?v=11'
-import {calle} from './manzana/calle.js?v=11'
+import {avatar as persona} from './manzana/peatones.js?v=12'
+import {salon} from './manzana/salon.js?v=12'
+import {calle} from './manzana/calle.js?v=12'
 const $=id=>document.getElementById(id),pi=Math.PI,V=T.Vector3,clamp=T.MathUtils.clamp,damp=T.MathUtils.damp
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.06,175)
 const render=new T.WebGLRenderer({antialias:devicePixelRatio<1.4})
@@ -21,7 +22,7 @@ const resize=()=>{
 resize();addEventListener('resize',resize)
 scene.background=new T.Color(0xc7def4);scene.fog=new T.Fog(0xd6e4ed,46,134)
 const luz=ambiente(scene,render),audio=sonido($('audio'))
-let trafico
+let trafico,actualizarClima,cadencia=60
 function add(geo,m,x,y,z,parent=scene){
  const o=new T.Mesh(geo,m.isMaterial?m:new T.MeshLambertMaterial({color:m}))
  o.position.set(x,y,z);parent.add(o);return o
@@ -139,7 +140,7 @@ function frame(dt){
   }
  }
  const inside=pos.z<0&&pos.z>-9&&pos.x>-2.18&&pos.x<7,entry=Math.abs(pos.x)<4.6&&pos.z>=0&&pos.z<4.6
- luz(pos);audio(trafico.paso(dt,pos),inside)
+ luz(pos);const agua=actualizarClima(dt,pos,inside,cadencia);audio(trafico.paso(dt,pos,agua),inside,agua)
  const street=map(pos.x,pos.z,yaw,elapsed)
  const label=inside?'Salón de JL':entry?'Surtidora de Aves JL':street
  if($('place').textContent!==label)$('place').textContent=label
@@ -173,7 +174,7 @@ function frame(dt){
  camera.position.copy(eye);camera.lookAt(focus)
 }
 async function init(){
- const files='costados auto hojas barra bebidas cielo esquina horno losa mesa roja via vidrio'.split(' ')
+ const files='costados hojas barra bebidas esquina horno losa mesa roja via vidrio'.split(' ')
  const loader=new T.TextureLoader()
  const [asset]=await Promise.all([new GLTFLoader().loadAsync('./manzana/ana.glb'),cargarFachadas(tex),...[2,4,6,8,14,21].map(load),...files.map(async name=>{
  const map=await loader.loadAsync('./manzana/'+name+'.webp')
@@ -191,10 +192,16 @@ async function init(){
  })
  batch.castShadow=batch.receiveShadow=true;scene.add(batch)
  trafico=transito(scene,texture,shadow)
+ actualizarClima=clima(scene,camera,tex,texture,$('clima'))
  player=avatar(asset,1.72,0x8f3229)
  locals=[avatar(asset,1.63,0xf2bd3c),avatar(asset,1.79,0x214963)]
  locals.forEach((l,i)=>{l.root.position.set(i?6:-6,0,i?2.59:2.16);l.dir=i?-1:1})
- reset();$('loading').replaceChildren()
+ reset()
+ if(new URLSearchParams(location.search).get('vista')==='avenida'){
+  pos.set(-5.8,-.103,12.25);yaw=-.56;pitch=.014;player.root.rotation.y=pi+yaw
+  eye.set(-8.49,1.31,16.54)
+ }
+ $('loading').replaceChildren()
  const clock=new T.Clock()
  const medir=medicion()
  let inicio=performance.now(),cuadros=0
@@ -207,7 +214,7 @@ async function init(){
   if(ahora-inicio>2000){
    const fps=Math.round(cuadros*1000/(ahora-inicio));inicio=ahora;cuadros=0
    if(!document.hidden&&!$('info').open){
-    $('fps').textContent=fps+' FPS'
+    cadencia=fps;$('fps').textContent=fps+' FPS'
     const nueva=clamp(calidad+(fps<48?-.13:fps>=58?.05:0),.75,Math.min(1.36,devicePixelRatio))
     if(nueva!==calidad){calidad=nueva;resize()}
    }

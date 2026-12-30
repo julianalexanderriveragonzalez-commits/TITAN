@@ -74,7 +74,7 @@ export function ambiente(scene,render){
  sol.shadow.normalBias=.038;sol.shadow.bias=-.00035
  scene.fog=new T.FogExp2(0xd7dce1,.0105)
  // Cordillera con varias frecuencias, sin una punta cónica repetida
- const horizonte=new T.Group();scene.add(horizonte)
+ const horizonte=new T.Group();horizonte.name='Cordillera';scene.add(horizonte)
  for(let j=0;j<3;j++){
   const coords=[],idx=[],r=93-5*j
   for(let i=0;i<=256;i++){
