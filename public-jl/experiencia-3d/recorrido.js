@@ -158,7 +158,7 @@ function frame(dt){
 async function init(){
  const files='auto hojas aviso barra bebidas casas cielo esquina frente horno kikes losa mesa obra roja via vidrio'.split(' ')
  const loader=new T.TextureLoader()
- const [asset]=await Promise.all([new GLTFLoader().loadAsync('./manzana/ana.glb'),...[2,4,6,9,14,18,21].map(load),...files.map(async name=>{
+ const [asset]=await Promise.all([new GLTFLoader().loadAsync('./manzana/ana.glb'),...[2,4,6,9,11,14,18,21].map(load),...files.map(async name=>{
  const map=await loader.loadAsync('./manzana/'+name+'.webp')
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;tex[name]=basic(map)
  })])
