@@ -1,5 +1,6 @@
+import {avenida} from "./avenida.js"
 // Metros estimados. El eje X sigue la fachada y el origen es el centro de la puerta.
-export function calle({T,box,plane,add,block,floor,basic,cut,shadow,scene,tex,doors,photos}){
+export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,scene,tex,doors,photos}=ctx
  const pi=Math.PI
  function tramo(mat,x0,x1,y0,y1,z){
    const t=mat.map.clone();t.repeat.x=x1-x0;t.offset.x=x0
@@ -17,10 +18,13 @@ export function calle({T,box,plane,add,block,floor,basic,cut,shadow,scene,tex,do
  box(3,-.066,2.73,34,.132,.12,0xaaa79e)
  for(let x=-13.5;x<20;x+=1.31)floor(x,.004,1.35,.074,2.69,0xa3624b)
  for(const z of [.08,2.53])floor(3,.005,z,34,.058,0x9c5641)
- plane(0,5,22,48,20,cut(14,0,0,360,200),pi)
- for(const s of [-1,1])plane(s*31,4.85,5,38,18,cut(s<0?9:18,0,0,360,193),-s*pi/2)
- const sky=tex.cielo.map;sky.wrapS=T.MirroredRepeatWrapping;sky.repeat.x=7
- add(new T.CylinderGeometry(55,55,64,48,1,true),basic(sky,{side:T.BackSide,fog:false}),0,23,0)
+ avenida(ctx)
+ const sky=ctx.texture(512,768,(c,w,h)=>{
+  c.fillStyle="#759bca";c.fillRect(0,0,w,h);c.drawImage(tex.cielo.map.image,0,340,w,345)
+  const g=c.createLinearGradient(0,340,0,452);g.addColorStop(0,"#759bca");g.addColorStop(1,"#759bca00");c.fillStyle=g;c.fillRect(0,340,w,112)
+ });sky.wrapS=T.MirroredRepeatWrapping;sky.repeat.x=6
+ scene.background=new T.Color(0x759bca)
+ add(new T.CylinderGeometry(46,46,80,48,1,true),basic(sky,{side:T.BackSide,fog:false}),0,30,0)
  // Separador y línea del carril
  box(4,-.045,10.9,38,.15,1.57,0xa79e90)
  box(4,.025,10.9,37.8,.05,1.28,0x6d7042)
@@ -52,7 +56,6 @@ export function calle({T,box,plane,add,block,floor,basic,cut,shadow,scene,tex,do
  }
  box(-5.98,3.61,.01,7.13,1.14,.48,0x42573d)
  box(-6,3.47,.265,7.1,.03,.025,0xabb0a6)
- plane(-23,3.3,-10.43,18,6.6,cut(11,4,34,125,110))
  plane(-14,5.91,-5.15,10.4,11.82,tex.esquina,-pi/2)
  plane(13.72,3.2,-.02,13,6.4,tex.casas)
  for(let i=0;i<3;i++){

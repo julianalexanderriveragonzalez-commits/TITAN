@@ -1,20 +1,20 @@
-import {detalles} from './manzana/detalles.js'
+import {detalles} from './manzana/detalles.js?v=7'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {avatar as persona} from './manzana/peatones.js'
-import {salon} from './manzana/salon.js'
-import {calle} from './manzana/calle.js'
+import {salon} from './manzana/salon.js?v=7'
+import {calle} from './manzana/calle.js?v=7'
 const $=id=>document.getElementById(id),pi=Math.PI,V=T.Vector3,clamp=T.MathUtils.clamp,damp=T.MathUtils.damp
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.04,95)
-const render=new T.WebGLRenderer({antialias:devicePixelRatio<1.5})
+const render=new T.WebGLRenderer({antialias:true})
 document.body.prepend(render.domElement)
 const resize=()=>{
- render.setPixelRatio(Math.min(1.25,devicePixelRatio))
+ render.setPixelRatio(Math.min(1.55,devicePixelRatio))
  render.setSize(innerWidth,innerHeight)
  camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.9?77:55;camera.updateProjectionMatrix()
 }
 resize();addEventListener('resize',resize)
-scene.background=new T.Color(0xc7def4);scene.fog=new T.Fog(0xd6e4ed,17,58)
+scene.background=new T.Color(0xc7def4);scene.fog=new T.Fog(0xd6e4ed,23,76)
 const sun=new T.DirectionalLight(0xffecd3,1.58);sun.position.set(-5,8,5)
 scene.add(sun,new T.HemisphereLight(0xfffafa,0xd2c6bb,1.67))
 function add(geo,m,x,y,z,parent=scene){
@@ -30,7 +30,7 @@ function texture(w,h,draw){
  return t
 }
 const basic=(map,extra)=>new T.MeshBasicMaterial({map,...extra})
-const url=n=>'./fotos/'+(n===21?'frente-original':String(n).padStart(2,'0'))+'.webp'
+const url=n=>'./fotos/'+(n===22?'esquina-jl':n===21?'frente-original':String(n).padStart(2,'0'))+'.webp'
 const photos={}
 async function load(n){const img=new Image();img.src=url(n);await img.decode();photos[n]=img}
 // Coordenadas de recorte en una copia de referencia de 360 × 270
@@ -58,7 +58,7 @@ function block(x,z,w,d){obstacles.push([x-w/2-.29,x+w/2+.29,z-d/2-.29,z+d/2+.29]
 const doors=[]
 const tex={}
 function build(){
- const ctx={T,box,plane,add,block,floor,basic,cut,shadow,scene,tex,doors,photos,surface,pi}
+ const ctx={T,box,plane,add,block,floor,basic,cut,shadow,scene,tex,doors,photos,texture,surface,pi}
  calle(ctx);salon(ctx);detalles(ctx)
 }
 const avatar=(...args)=>persona(...args,{scene,floor,shadow,damp})
@@ -91,11 +91,11 @@ addEventListener('keydown',e=>keys.add(e.code));addEventListener('keyup',e=>keys
 addEventListener('blur',release)
 $('home').onclick=()=>{reset();indice=0;$('note').textContent='Camina con el círculo · Desliza para mirar'}
 function show(title,n,copy){
- release();$('title').textContent=title;$('copy').innerHTML=copy;$('pic').hidden=!n
+ $('album').hidden=true;release();$('title').textContent=title;$('copy').innerHTML=copy;$('pic').hidden=!n
  if(n){$('pic').src=url(n);$('pic').alt=title}
- $('info').showModal()
+ if(!$('info').open)$('info').showModal()
 }
-$('help').onclick=()=>show('Explora la cuadra',0,'Pulsa Vistas para ir a la esquina, al horno o al mural. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Prototipo con medidas aproximadas. Personajes de prueba y diálogos ficticios.<br><a href="https://assets.babylonjs.com/meshes/HVGirl.glb" target="_blank">HVGirl · Babylon.js Assets</a>, adaptado en Blender con cambios de malla, proporciones, vestuario y animaciones, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>.')
+$('help').onclick=()=>show('Explora la cuadra',0,'Pulsa Vistas para ir a la esquina, a la avenida, al salón o al horno. Fotos abre las referencias ordenadas. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Prototipo con medidas aproximadas. Personajes de prueba y diálogos ficticios.<br><a href="https://assets.babylonjs.com/meshes/HVGirl.glb" target="_blank">HVGirl · Babylon.js Assets</a>, adaptado en Blender con cambios de malla, proporciones, vestuario y animaciones, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>.')
 $('closeInfo').onclick=()=>$('info').close()
 function valid(x,z){
  return x> -13.7&&x<18.8&&z<9.58&&z> -8.65&&(z>=0||x> -2.1&&x<6.9)&&!obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)&&!locals.some(l=>Math.hypot(l.root.position.x-x,l.root.position.z-z)<.51)
@@ -158,7 +158,7 @@ function frame(dt){
 async function init(){
  const files='auto hojas aviso barra bebidas casas cielo esquina frente horno kikes losa mesa obra roja via vidrio'.split(' ')
  const loader=new T.TextureLoader()
- const [asset]=await Promise.all([new GLTFLoader().loadAsync('./manzana/ana.glb'),...[2,4,6,9,11,14,18,21].map(load),...files.map(async name=>{
+ const [asset]=await Promise.all([new GLTFLoader().loadAsync('./manzana/ana.glb'),...[2,4,6,8,9,11,14,18,21].map(load),...files.map(async name=>{
  const map=await loader.loadAsync('./manzana/'+name+'.webp')
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;tex[name]=basic(map)
  })])
@@ -189,7 +189,11 @@ init().catch(e=>{console.error(e);$('loading').innerHTML='No se pudo cargar la e
 
 // Puntos de partida opcionales. Se puede seguir caminando desde cada vista.
 const vistas=[
+ [-7,6.5,1.41,-.14,'Cruce de la carrera 9'],
+ [1,7.44,1.57,.05,'Avenida hacia el centro'],
+ [1,7.44,-1.57,.05,'Avenida hacia arriba'],
  [-12.94,8.3,-.77,-.195,'Esquina de Kike’s'],
+ [0,-2.01,-.19,.055,'Comedor desde la entrada'],
  [3.87,-3.46,-1.11,.205,'Horno y mostrador'],
  [.11,-5.93,-3.05,.125,'Desde el mural'],
  [-.91,9.24,-.092,.012,'Entrada']
@@ -202,3 +206,18 @@ $('vistas').onclick=()=>{
  eye.set(x+Math.sin(yaw)*3,pos.y+1.34+elevacion*3,z+Math.cos(yaw)*3)
  $('note').textContent=nombre+' · Desliza para mirar'
 }
+
+const album=[
+ [9,'Carrera 9 · Separador'],[14,'El cruce'],[22,'Esquina de Kike’s'],[8,'Andén de JL'],
+ [21,'Frente de JL'],[6,'Salón y mural'],[4,'Caja y horno']
+]
+let foto=0
+function comparar(i){
+ foto=(i+album.length)%album.length
+ const [id,lugar]=album[foto]
+ show(lugar,id,'Fotografía de referencia · '+(foto+1)+' de '+album.length)
+ $('album').hidden=false
+}
+$('fotos').onclick=()=>comparar(pos.z<0?5:pos.x< -5?2:pos.z<4?4:0)
+$('prev').onclick=()=>comparar(foto-1)
+$('next').onclick=()=>comparar(foto+1)

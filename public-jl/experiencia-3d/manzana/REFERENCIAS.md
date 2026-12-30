@@ -12,3 +12,17 @@ La prueba se abre desde barrio-jl.html en el servidor estático. recorrido.js co
 ## Alcance
 
 Las texturas fueron rectificadas por perspectiva con ImageMagick. La ubicación de los planos y volúmenes se estimó visualmente. Los reflejos de las vitrinas y los fondos están fijos. El sector caminable mide aproximadamente 32,5 m a lo largo de la vía. Las versiones anteriores usan archivos independientes.
+
+## Segunda revisión desde el celular
+
+Las capturas 3713 a 3717 sirven para diagnosticar el corte del horizonte y los recortes interiores. Quedan fuera del contenido público. La galería usa las copias optimizadas del proyecto.
+
+1. 2900 → 09, eje de la avenida y separador.
+2. 2863 → 14, cruce con el edificio turquesa.
+3. 2866 → esquina-jl, referencia de la esquina y la obra desde la avenida.
+4. 2899 → 08, andén y descenso hacia Kike’s.
+5. Frente original, puerta y vitrina.
+6. 2968 → 06, comedor visto desde la entrada, mural reconstruido y nevera.
+7. 04, estación del horno y caja.
+
+Las fotos de la galería corresponden al sector. Los ángulos de cámara son orientativos.

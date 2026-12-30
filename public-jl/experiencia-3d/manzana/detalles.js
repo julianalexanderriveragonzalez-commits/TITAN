@@ -30,6 +30,16 @@ export function detalles({T,box,add,plane,floor,tex,shadow,block,basic}){
    box(x+1.936,.645,z+.63*s,.037,.18,.34,0x9c2318)
    box(x-1.926,.545,z+.59*s,.042,.137,.34,0xf4e9cf)
  }
+ box(x-1.951,.437,z,.023,.104,1.58,0x24252a)
+ box(x-1.959,.544,z,.02,.141,.73,0x262427)
+ for(let j=-1;j<=1;j++)box(x-1.971,.544+j*.038,z,.012,.009,.69,0x909394)
+ box(x-1.974,.342,z,.025,.153,.37,0xd7a725)
+ for(const s of [-1,1]){
+  box(x-1.95,.545,z+s*.614,.024,.15,.32,0xf9f3dc)
+  box(x-1.96,.54,z+s*.789,.02,.11,.053,0xd78524)
+  box(x-.67,.935,z+s*.89,.19,.112,.18,0x323439)
+  box(x-.67,.96,z+s*.89,.188,.069,.186,0xb5b8b7)
+ }
  box(x+1.965,.427,z,.02,.147,.33,0xd4ab37)
  floor(x,-.089,z,5.65,3.4,shadow);block(x,z,4.02,1.73)
  // Follaje de la foto del separador, con máscara de cielo y borde irregular.
