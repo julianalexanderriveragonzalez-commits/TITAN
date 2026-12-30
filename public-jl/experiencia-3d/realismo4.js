@@ -219,8 +219,34 @@ export function crearFachadaJL({scene,root,mesh,block,sun,setQuality,parts,mostr
  })
  walls.receiveShadow=true;root.add(walls)
  addEventListener('pagehide',e=>{if(!e.persisted){env.dispose();renderer.dispose()}},{once:true})
- let last=0
+ // Conservar los materiales originales para cambiar de modo sin reconstruir la escena.
+ const originals=new Map(),mobileMaterials=new Map()
+ let last=0,mode
+ function surfaces(q){
+   if(mode===q)return
+   mode=q
+   if(q!=='mobile'){
+     scene.environment=env
+     originals.forEach((m,o)=>o.material=m)
+     return
+   }
+   scene.environment=null
+   scene.traverse(o=>{
+     const m=o.material
+     if(!m?.isMeshStandardMaterial)return
+     originals.set(o,m)
+     if(!mobileMaterials.has(m)){
+       const opts={map:m.map,color:m.color,side:m.side,vertexColors:m.vertexColors,
+         transparent:m.transparent,opacity:m.opacity,depthWrite:m.depthWrite,emissive:m.emissive,
+         emissiveIntensity:m.emissiveIntensity}
+       mobileMaterials.set(m,m.metalness>.35?
+         new T.MeshPhongMaterial({...opts,specular:0x989da1,shininess:42}):new T.MeshLambertMaterial(opts))
+     }
+     o.material=mobileMaterials.get(m)
+   })
+ }
  return {quality:setQuality,update(t,z,x=0){
+   surfaces(scene.userData.quality)
    const focus=z??Math.max(-4.48,5-t*1.45)
    const open=z==null?T.MathUtils.smoothstep(t,2.48,3.81):1-T.MathUtils.smoothstep(Math.hypot(z,x*.55),.94,2.36)
    for(const {pivot,s} of doors)pivot.rotation.y=-s*open*1.54

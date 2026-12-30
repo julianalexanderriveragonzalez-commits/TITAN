@@ -46,7 +46,7 @@ function positionCamera(camera,time,procedural){
 }
 
 export function cine(renderer,scene,camera){
-  let fx,loading=false,failed=false
+  let frameTime=0,scale=1,fx,loading=false,failed=false
   function draw(){
     if(scene.userData.quality==='mobile'){
       if(fx){fx.dispose();fx=null}
@@ -100,7 +100,17 @@ export function cine(renderer,scene,camera){
   }
   function render(t,dish,subtitle,subtitlesOn=true,free=false){
     last=[t,dish,subtitle,subtitlesOn]
-    if(active)camera.aspect=canvas.width/canvas.height
+    if(active){
+      camera.aspect=canvas.width/canvas.height
+      // El lienzo final mantiene 720p y los subtítulos a resolución completa.
+      if(scene.userData.jl4&&scene.userData.quality==='mobile'){
+        if(frameTime&&t-frameTime>.09&&scale>.25){
+          scale=Math.max(.25,scale*.74)
+          renderer.setPixelRatio(scale)
+        }
+        frameTime=t
+      }
+    }
     if(!free)positionCamera(camera,t,scene.userData.jl4)
     draw()
     if(active && !active.closing){
@@ -128,7 +138,7 @@ export function cine(renderer,scene,camera){
     try{
       const portrait=aspect==='9:16'
       canvas.width=portrait?720:1280;canvas.height=portrait?1280:720
-      renderer.setPixelRatio(mobile?.68:1);renderer.setSize(canvas.width,canvas.height,false)
+      frameTime=0;scale=mobile?(scene.userData.jl4 ? .52:.68):1;renderer.setPixelRatio(scale);renderer.setSize(canvas.width,canvas.height,false)
       const mimeType=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm','video/mp4']
         .find(m=>MediaRecorder.isTypeSupported?.(m))
       job.stream=canvas.captureStream(30)
