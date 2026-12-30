@@ -7,7 +7,7 @@ La prueba se abre desde barrio-jl.html en el servidor estático. recorrido.js co
 - calle.js usa 2866 para los pisos en obra y Kike’s, 2861 para el costado y las casas, 2898 para vitrinas, 2899 para el pavimento y 3395 para el aviso, la entrada y las losas.
 - detalles.js coloca el separador arbolado a partir de 2861 y un carro estacionado con perfil lateral de 2898. El techo, frente y reverso del vehículo son aproximaciones.
 - salon.js usa 3398 para la nevera roja y la mesa, 3399 para el horno, las bebidas y el acero. Se conservan referencias anteriores en fotos para el mural, vistas lejanas y detalles.
-- peatones.js controla la mezcla de reposo y marcha. El modelo ana.glb deriva de [HVGirl de Babylon.js Assets](https://assets.babylonjs.com/meshes/HVGirl.glb), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se soldaron vértices, se suavizó y subdividió la malla en Blender 4.3.2, se adaptó el vestuario y se conservaron Idle y Walking. El código ajusta escala, cabeza y materiales.
+- peatones.js controla la mezcla de reposo y marcha. El modelo ana.glb deriva de [HVGirl de Babylon.js Assets](https://assets.babylonjs.com/meshes/HVGirl.glb), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se soldaron vértices, se suavizó y subdividió la malla en Blender 4.3.2, se adaptó el vestuario y se conservaron Idle y Walking. El código ajusta la escala global y los materiales.
 
 ## Recorrido continuo
 

@@ -1,23 +1,26 @@
-import {barrio,ocupado,altura,radar} from './manzana/barrio.js'
-import {detalles} from './manzana/detalles.js?v=8'
+import {agrupar,ambiente,cargarFachadas,construirInterseccionHeroJL} from './manzana/hero.js'
+import {transito,sonido} from './manzana/transito.js'
+import {barrio,ocupado,altura,radar} from './manzana/barrio.js?v=9'
+import {detalles} from './manzana/detalles.js?v=9'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {avatar as persona} from './manzana/peatones.js'
-import {salon} from './manzana/salon.js?v=8'
-import {calle} from './manzana/calle.js?v=8'
+import {avatar as persona} from './manzana/peatones.js?v=9'
+import {salon} from './manzana/salon.js?v=9'
+import {calle} from './manzana/calle.js?v=9'
 const $=id=>document.getElementById(id),pi=Math.PI,V=T.Vector3,clamp=T.MathUtils.clamp,damp=T.MathUtils.damp
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.06,175)
-const render=new T.WebGLRenderer({antialias:true})
+const render=new T.WebGLRenderer({antialias:devicePixelRatio<1.4})
 document.body.prepend(render.domElement)
+let calidad=Math.min(1.36,devicePixelRatio)
 const resize=()=>{
- render.setPixelRatio(Math.min(1.4,devicePixelRatio))
+ render.setPixelRatio(calidad)
  render.setSize(innerWidth,innerHeight)
  camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.9?77:55;camera.updateProjectionMatrix()
 }
 resize();addEventListener('resize',resize)
 scene.background=new T.Color(0xc7def4);scene.fog=new T.Fog(0xd6e4ed,46,134)
-const sun=new T.DirectionalLight(0xffecd3,1.58);sun.position.set(-5,8,5)
-scene.add(sun,new T.HemisphereLight(0xfffafa,0xd2c6bb,1.67))
+const luz=ambiente(scene,render),audio=sonido($('audio'))
+let trafico
 function add(geo,m,x,y,z,parent=scene){
  const o=new T.Mesh(geo,m.isMaterial?m:new T.MeshLambertMaterial({color:m}))
  o.position.set(x,y,z);parent.add(o);return o
@@ -30,7 +33,7 @@ function texture(w,h,draw){
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=2
  return t
 }
-const basic=(map,extra)=>new T.MeshBasicMaterial({map,...extra})
+const basic=(map,extra)=>new T.MeshBasicMaterial({map,toneMapped:false,...extra})
 const url=n=>'./fotos/'+(n===22?'esquina-jl':n===21?'frente-original':String(n).padStart(2,'0'))+'.webp'
 const photos={}
 async function load(n){const img=new Image();img.src=url(n);await img.decode();photos[n]=img}
@@ -60,7 +63,8 @@ const doors=[]
 const tex={}
 function build(){
  const ctx={T,box,plane,add,block,floor,basic,cut,shadow,scene,tex,doors,photos,texture,surface,pi}
- barrio(ctx);const start=scene.children.length;calle(ctx);salon(ctx);detalles(ctx);scene.userData.local=scene.children.slice(start).filter(o=>o!==scene.userData.sky&&o.geometry?.parameters?.width!==1220&&o.geometry?.type!=="BoxGeometry")
+ barrio(ctx);const start=scene.children.length;calle(ctx);construirInterseccionHeroJL(ctx);salon(ctx);detalles(ctx);scene.userData.local=scene.children.slice(start).filter(o=>o!==scene.userData.sky&&o.geometry?.parameters?.width!==1220&&o.geometry?.type!=="BoxGeometry")
+ agrupar(scene,scene.userData.local)
 }
 const avatar=(...args)=>persona(...args,{scene,floor,shadow,damp})
 const joy=new T.Vector2(),keys=new Set(),pad=$('pad'),knob=$('knob')
@@ -101,7 +105,7 @@ function show(title,n,copy){
 $('help').onclick=()=>show('Explora el barrio',0,'Mis ojos cambia a primera persona. En el mapa, JL indica el restaurante. Vistas cambia el punto de partida. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Calles de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>. Fachadas y anchos aproximados. El área tiene límites. Personajes de prueba y diálogos ficticios.<br><a href="https://assets.babylonjs.com/meshes/HVGirl.glb" target="_blank">HVGirl · Babylon.js Assets</a>, adaptado en Blender con cambios de malla, proporciones, vestuario y animaciones, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>.')
 $('closeInfo').onclick=()=>$('info').close()
 function valid(x,z){
- return !ocupado(x,z)&&!obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)&&!locals.some(l=>Math.hypot(l.root.position.x-x,l.root.position.z-z)<.51)
+ return trafico.libre(x,z)&&!ocupado(x,z)&&!obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)&&!locals.some(l=>Math.hypot(l.root.position.x-x,l.root.position.z-z)<.51)
 }
 function frame(dt){
  elapsed+=dt
@@ -124,14 +128,17 @@ function frame(dt){
  let near=false
  for(const [i,l] of locals.entries()){
   const p=l.root.position,d=p.distanceTo(pos)
+  if(d>68){l.root.visible=false;continue}
+  l.root.visible=true
   if(d<2.2&&pos.z>=0){near=true;l.root.rotation.y=Math.atan2(pos.x-p.x,pos.z-p.z);l.step(dt,0)}
   else{
    const old=p.x
-   if(p.x>11||p.x< -11)l.dir=-Math.sign(p.x)
+   if(p.x>6.7||p.x< -11)l.dir=-Math.sign(p.x)
    p.x+=l.dir*dt*(i?.88:1.09);l.root.rotation.y=l.dir*pi/2;l.step(dt,Math.abs(old-p.x))
   }
  }
  const inside=pos.z<0&&pos.z>-9&&pos.x>-2.18&&pos.x<7,entry=Math.abs(pos.x)<4.6&&pos.z>=0&&pos.z<4.6
+ luz(pos);audio(trafico.paso(dt,pos),inside)
  const street=map(pos.x,pos.z,yaw,elapsed)
  const label=inside?'Salón de JL':entry?'Surtidora de Aves JL':street
  if($('place').textContent!==label)$('place').textContent=label
@@ -165,9 +172,9 @@ function frame(dt){
  camera.position.copy(eye);camera.lookAt(focus)
 }
 async function init(){
- const files='comercios auto hojas aviso barra bebidas casas cielo esquina frente horno kikes losa mesa obra roja via vidrio'.split(' ')
+ const files='comercios auto hojas barra bebidas casas cielo esquina horno losa mesa roja via vidrio'.split(' ')
  const loader=new T.TextureLoader()
- const [asset]=await Promise.all([new GLTFLoader().loadAsync('./manzana/ana.glb'),...[2,4,6,8,14,21].map(load),...files.map(async name=>{
+ const [asset]=await Promise.all([new GLTFLoader().loadAsync('./manzana/ana.glb'),cargarFachadas(tex),...[2,4,6,8,14,21].map(load),...files.map(async name=>{
  const map=await loader.loadAsync('./manzana/'+name+'.webp')
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;tex[name]=basic(map)
  })])
@@ -181,16 +188,27 @@ async function init(){
    batch.setMatrixAt(i,o.matrix.scale(new V(width,height,depth)))
    batch.setColorAt(i,o.material.color);scene.remove(o);o.geometry.dispose();o.material.dispose()
  })
- scene.add(batch)
+ batch.castShadow=batch.receiveShadow=true;scene.add(batch)
+ trafico=transito(scene,texture,shadow)
  player=avatar(asset,1.72,0x8f3229)
  locals=[avatar(asset,1.63,0xf2bd3c),avatar(asset,1.79,0x214963)]
- locals.forEach((l,i)=>{l.root.position.set(i?8:-6,0,i?2.48:1.28);l.dir=i?-1:1})
+ locals.forEach((l,i)=>{l.root.position.set(i?6:-6,0,i?2.59:2.16);l.dir=i?-1:1})
  reset();$('loading').replaceChildren()
  const clock=new T.Clock()
+ let inicio=performance.now(),cuadros=0
 
 
  render.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.085)
+  const ahora=performance.now();cuadros++
+  if(ahora-inicio>2000){
+   const fps=Math.round(cuadros*1000/(ahora-inicio));inicio=ahora;cuadros=0
+   if(!document.hidden&&!$('info').open){
+    $('fps').textContent=fps+' FPS'
+    const nueva=clamp(calidad+(fps<48?-.13:fps>=58?.05:0),.75,Math.min(1.36,devicePixelRatio))
+    if(nueva!==calidad){calidad=nueva;resize()}
+   }
+  }
   if(!$("info").open){frame(dt);render.render(scene,camera)}
  })
 }

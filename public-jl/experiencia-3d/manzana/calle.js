@@ -1,16 +1,23 @@
-import {avenida} from "./avenida.js?v=8"
+import {avenida} from "./avenida.js?v=9"
 // Metros estimados. El eje X sigue la fachada y el origen es el centro de la puerta.
 export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,scene,tex,doors,photos}=ctx
  const pi=Math.PI
  function tramo(mat,x0,x1,y0,y1,z){
    const t=mat.map.clone();t.repeat.x=x1-x0;t.offset.x=x0
    const hoja=plane(-2.43+9.66*(x0+x1)/2,(y0+y1)/2,z,9.66*(x1-x0),y1-y0,basic(t))
-   const interior=new T.Mesh(hoja.geometry,basic(t,{side:T.BackSide,transparent:true,opacity:.32,depthWrite:false}))
-   hoja.add(interior);return hoja
+   if(x0>0){
+    hoja.material.transparent=true;hoja.material.opacity=.31;hoja.material.depthWrite=false
+    const franja=t.clone();franja.offset.y=.435;franja.repeat.y=.10
+    const marca=new T.Mesh(new T.PlaneGeometry(9.66*(x1-x0),.31),basic(franja,{side:T.DoubleSide,transparent:true,opacity:.98}))
+    marca.position.set(0,-.07,.019);marca.renderOrder=3;hoja.add(marca)
+    const vidrio=new T.Mesh(hoja.geometry,new T.MeshStandardMaterial({color:0xb8dedf,transparent:true,opacity:.095,depthWrite:false,side:T.DoubleSide,roughness:.14}))
+    vidrio.position.z=-.01;hoja.add(vidrio)
+   }
+   return hoja
  }
  function mosaico(name,x,y,z,w,d,n,m){
    const t=tex[name].map.clone();t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.repeat.set(n,m)
-   floor(x,y,z,w,d,basic(t,{color:name==="via"?0xb2b4ba:0xffffff}))
+   const suelo=floor(x,y,z,w,d,new T.MeshLambertMaterial({map:t,color:name==="via"?0xbcbcc0:0xffffff}));suelo.receiveShadow=true
  }
  tex.via.map.colorSpace=T.SRGBColorSpace
  mosaico('via',0,-.103,7,1220,1220,274,274)
@@ -24,7 +31,7 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
   const g=c.createLinearGradient(0,270,0,382);g.addColorStop(0,"#759bca");g.addColorStop(1,"#759bca00");c.fillStyle=g;c.fillRect(0,270,w,112)
  });sky.wrapS=T.MirroredRepeatWrapping;sky.repeat.x=6
  scene.background=new T.Color(0x759bca)
- scene.userData.sky=add(new T.CylinderGeometry(98,98,160,48,1,true),basic(sky,{side:T.BackSide,fog:false}),0,30,0)
+ scene.userData.sky=add(new T.CylinderGeometry(98,98,160,48,1,true),basic(sky,{toneMapped:false,side:T.BackSide,fog:false}),0,30,0)
  // Separador y línea del carril
  box(4,-.045,10.9,38,.15,1.57,0xa79e90)
  box(4,.025,10.9,37.8,.05,1.28,0x6d7042)
@@ -51,6 +58,8 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
  for(let i=0;i<3;i++){
    const x=-8.31+i*2.36
    plane(x,1.54,0,2.36,3.08,tex.vidrio)
+   const banda=ctx.texture(512,68,c=>{c.fillStyle="#e1e4dc";c.fillRect(0,0,512,68);c.fillStyle="#425645";c.font="italic 900 40px sans-serif";c.fillText("KIKE’S  ·  BOYACÁ",62,49)})
+   plane(x,1.2,.02,2.32,.26,basic(banda,{transparent:true,opacity:.83}))
    box(x-1.15,1.51,.04,.078,3.02,.1,dark)
    box(x,.19,.045,2.36,.38,.1,dark)
  }
@@ -86,6 +95,7 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
  tramo(tex.frente,.43,1,0,2.92,.015)
  for(const s of [-1,1]){
    const door=tramo(tex.frente,s<0?.075:.25,s<0?.25:.43,0,2.92,.088)
+   const manija=new T.Mesh(new T.CylinderGeometry(.018,.018,.86,10),new T.MeshStandardMaterial({color:0xd4d3cb}));manija.position.set(-s*.74,-.32,.085);door.add(manija)
    doors.push({door,s,base:door.position.x})
    block(s*4.36,0,5.38,.18)
  }

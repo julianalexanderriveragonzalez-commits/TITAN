@@ -1,0 +1,24 @@
+# Duitama 3D JL · Intersección 9
+
+Para una instalación independiente, conserva la estructura del paquete y sirve public-jl por HTTP. Desde la carpeta descomprimida ejecuta `python -m http.server 8080 --directory public-jl` y abre http://localhost:8080/experiencia-3d/barrio-jl.html?v=9 . Requiere WebGL 2 e Internet para Three.js 0.175.0 y sus complementos de jsDelivr. En el proyecto existente se publica solo la rama jl/realismo-2. No reemplaces la página de pedidos.
+
+## Integración
+
+barrio-jl.html importa recorrido.js, que prepara cámara, controles, luz y renderizador. En init se espera a cargarFachadas(tex) junto con el avatar y las texturas. build conserva una única red de colisiones, con la puerta en el origen. calle.js y avenida.js construyen las fachadas. hero.js añade estructura, terraza, Altacava, luz y montañas. salon.js crea el interior transitable. transito.js anima tres vehículos y sintetiza el ruido del motor y la vía mediante Web Audio tras pulsar Sonido.
+
+Los seis archivos en public-jl/static/texturas son WebP de 1024 × 512. Para sustituir una toma, rectifica las cuatro esquinas del plano, sin cielo ni margen, y ajusta el recorte al lienzo completo sin añadir bandas. La geometría recupera la proporción del plano. Al cambiar a PNG actualiza la extensión en cargarFachadas. Las mallas ya incluyen la proyección UV.
+
+| Archivo | Recorte | Aplicación |
+|---|---|---|
+| aviso.webp | Letrero JL de borde a borde | 9,66 × 1,40 m |
+| frente.webp | Entrada completa debajo del aviso, incluidas las columnas | 9,66 × 2,92 m. Mantener la puerta entre 7,5 % y 43 % del ancho para el corte móvil |
+| kikes.webp | Módulo de esquina con aviso y vitrina | 4,50 × 4,16 m |
+| obra.webp | Tres niveles sobre el comercio | 21,23 × 9,54 m |
+| turquesa.webp | Cinco pisos hasta el andén | 14 × 15,84 m |
+| altacava.webp | Fachada del bar y planta alta | 8,50 × 7,60 m |
+
+## Comprobación
+
+Visita la esquina, cruza después del taxi y camina hasta el mural. Cambia la cámara con Mis ojos. Para comparar dispositivos mantén la misma vista durante 30 segundos y observa FPS. La resolución cambia cada dos segundos según la cadencia. No hay SSAO ni Bloom. El contador representa cuadros de navegador y no mide la latencia táctil. Las distancias, el relieve y el tráfico son aproximaciones.
+
+Para probar otro GLB con animaciones autorizadas de Mixamo, exporta un único archivo con los clips Idle y Walking en el mismo esqueleto, marcha en el sitio y eje vertical Y. Sustituye ana.glb y ajusta la altura base 21.2 en peatones.js al tamaño del modelo. No se escalan huesos en ejecución. El archivo actual utiliza los clips incorporados de HVGirl. Ver REFERENCIAS.md para atribución de avatar y mapa.

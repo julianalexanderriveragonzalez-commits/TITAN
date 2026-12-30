@@ -1,8 +1,6 @@
 // Carrera 9. El punto de fuga está aproximadamente a la altura de los ojos.
-export function avenida({T,plane,box,cut,texture,basic,photos,floor,shadow,add,pi}){
- const cara=plane(-33.7,7.92,0,14,15.84,cut(14,0,0,360,270))
- const uv=cara.geometry.attributes.uv
- ;[[84,8],[212,18],[74,153],[202,153]].forEach(([u,v],i)=>uv.setXY(i,u/360,1-v/270))
+export function avenida({T,tex,plane,box,cut,texture,basic,photos,floor,shadow,add,pi}){
+ plane(-33.7,7.92,0,14,15.84,tex.turquesa)
  box(-33.7,7.9,-5.11,14,15.8,10,0x719591)
  for(let i=0;i<5;i++)box(-33.7,3.65+i*3.04,.04,14.12,.13,.37,0xd3cbc0)
  for(const x of [-36.4,-31.15,-29.62])box(x,8.31,.1,.14,9.4,.23,0xb7735b)

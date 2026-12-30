@@ -10,7 +10,7 @@ export function salon({T,box,plane,add,block,floor,basic,cut,shadow,tex,photos,t
    c.drawImage(photos[6],66/360*photos[6].width,55/270*photos[6].height,49/360*photos[6].width,65/270*photos[6].height,0,0,435,578)
    c.fillStyle='#86352d';c.beginPath();c.moveTo(0,575);c.lineTo(190,575);c.lineTo(347,740);c.lineTo(0,740);c.fill()
    c.fillStyle='#e79d32';c.beginPath();c.arc(w,0,310,0,Math.PI*2);c.fill()
-   c.fillStyle='#2d2322';c.font='bold 69px sans-serif';c.fillText('El punto perfecto',443,465)
+   c.fillStyle='#2d2322';c.font='bold 69px sans-serif';c.fillText('El punto',443,465)
    c.fillStyle='#7c2732';c.font='italic 92px Georgia';c.fillText('del sabor ♡',495,575)
  }))
  plane(1.53,1.51,-8.979,4.84,2.98,mural)

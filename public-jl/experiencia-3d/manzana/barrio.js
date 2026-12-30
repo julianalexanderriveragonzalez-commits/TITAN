@@ -104,7 +104,7 @@ export function barrio({T,add,basic,texture,photos,tex,scene}){
    const [u,v]=ring[(i+1)%ring.length],L=Math.hypot(u-x,v-z),dx=(u-x)/L,dz=(v-z)/L
    let start=0,end=L
    if(!z&&!v&&x===-14)start=34.2
-   if(!z&&!v&&x< -100)end=L-14
+   if(!z&&!v&&x< -100)end=L-22.5
    if(u===-14&&v===0)end=L-10.3
    if(x===-26.7&&z===0)start=10
    if(end<=start)return
