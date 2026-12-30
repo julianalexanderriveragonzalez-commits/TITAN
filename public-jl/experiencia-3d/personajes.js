@@ -56,12 +56,13 @@ export function personajes(scene,onTimeout=()=>{}){
  const draco=new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.175.0/examples/jsm/libs/draco/gltf/')
  draco.setWorkerLimit(1)
  const loader=new GLTFLoader().setDRACOLoader(draco)
+ const kit=scene.userData.jl4,mat=kit?.crearMaterialesPBR()
  function actor(staff){
-   const root=joint(scene),body=civil(staff)
+   const root=joint(scene),body=kit?kit.personaje(staff,mat):civil(staff)
    root.add(body)
    const a={root,body,staff}
    scene.userData.contact(root,0,0,.94,.76)
-   humano(a,loader).catch(e=>console.warn('JL · respaldo',e))
+   if(!kit)humano(a,loader).catch(e=>console.warn('JL · respaldo',e))
    return a
  }
  const guest=actor(false),staff=actor(true)
@@ -71,6 +72,7 @@ export function personajes(scene,onTimeout=()=>{}){
  const tray=V(0,0,0),target=V(0,.787,-5.14)
  function pose(a,t,walk,sit,carry,wave,talk){
    a.root.position.y=a.root.position.z>2?-.08:0
+   if(kit)return kit.actualizarPersonaje(a.body,t,walk,sit,carry,wave,talk)
    if(!a.asset)return
    const {model,mixer,clips}=a.asset
    model.visible=true
@@ -120,7 +122,7 @@ export function personajes(scene,onTimeout=()=>{}){
      pose(staff,manual.time,0,0,0,0,0);return
    }
    const sit=ease(t,6.34,7)
-   if(guest.asset?.clips.sit)chair.position.set(-1.3*(1-ease(t,5.96,6.6)),0,-3.68-.82*sit)
+   if(kit||guest.asset?.clips.sit)chair.position.set(-1.3*(1-ease(t,5.96,6.6)),0,-3.68-.82*sit)
    else chair.position.set(-1.3,0,-3.68)
    pose(guest,t,(1-wave)*(1-ease(t,6.15,6.45)),sit,0,wave,t>=7&&t<9||t>13?1:0)
    const out=ease(t,7.4,9.05),back=ease(t,9.17,10.97)
@@ -131,8 +133,8 @@ export function personajes(scene,onTimeout=()=>{}){
    staff.root.rotation.y=moving?Math.atan2(tangent.x,tangent.z)+(back?pi:0):-1.26
    const carry=ease(t,8.95,9.21)*(1-ease(t,11.12,11.5))
    pose(staff,t,+moving,0,carry,0,!moving&&((t>=5&&t<7.4)||(t>=11&&t<13.35))?1:0)
-   plate.visible=t>=(staff.asset?.clips.carry?9:11.45)
-   tray.set(0,1.12,.52).applyQuaternion(staff.root.quaternion).add(staff.root.position)
+   plate.visible=t>=(kit||staff.asset?.clips.carry?9:11.45)
+   tray.set(0,kit?1.06:1.12,kit ? .49:.52).applyQuaternion(staff.root.quaternion).add(staff.root.position)
    plate.position.copy(tray).lerp(target,ease(t,10.98,11.45))
    drink.visible=/bebida/i.test(dish);bowl.visible=/almuerzo/i.test(dish)
    roast.visible=!drink.visible&&!bowl.visible;sides.visible=/bandeja/i.test(dish)

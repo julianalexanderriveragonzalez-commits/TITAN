@@ -55,12 +55,17 @@
 <script>
   // Al compartir la dirección de la visita, abrir primero la carta.
   // El botón del sitio crea el marco dentro del diálogo al pulsarlo.
-  const prueba=location.hostname==='jl-realismo-2.onrender.com'&&location.search==='?prueba=2'
+  const prueba=location.hostname==='jl-realismo-2.onrender.com'&&['?prueba=2','?prueba=4'].includes(location.search)
   if (!prueba && !window.frameElement?.closest('#jlVisitaModal')) {
     location.replace('/')
   } else {
     document.title='Viajero JL · Barrio Boyacá'
     const view=document.getElementById('contenidoVisita')
+    if(prueba&&location.search==='?prueba=4'){
+      document.title='Realismo 4.0 · Surtidora JL'
+      view.content.querySelector('#estado small').textContent='REALISMO 4.0 · BARRIO BOYACÁ'
+      view.content.querySelector('#portada').removeAttribute('src')
+    }
     view.replaceWith(view.content)
     const entry=document.createElement('script')
     entry.type='module'

@@ -65,6 +65,7 @@ async function init(){
  renderer=new T.WebGLRenderer({canvas:ui.escena,context:gl,antialias})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,.045,100)
  ui.calidad.value=matchMedia('(pointer: coarse)').matches?'mobile':'high'
+ if(location.hostname==='jl-realismo-2.onrender.com'&&location.search==='?prueba=4')scene.userData.jl4=await import('./realismo4.js')
  const world=barrio(scene,renderer,ui.calidad.value),people=personajes(scene),movie=cine(renderer,scene,camera)
  let mobileScale=.8,stable=0
  function resize(){
@@ -76,10 +77,10 @@ async function init(){
  resize()
  addEventListener('resize',resize)
  ui.calidad.onchange=()=>{world.quality(ui.calidad.value);resize()}
- const walk=paseo(ui,camera)
+ const walk=paseo(ui,camera,scene.userData.jl4)
  let manual=false,paused=true,mix,preparing=false
  ui.modos.hidden=false
- const personal=new Audio('/static/modelos/voz_siga_vecinitos.mp3')
+ const personal=new Audio(scene.userData.jl4?'/static/modelos/saludo_jl.mp3':'/static/modelos/voz_siga_vecinitos.mp3')
  personal.preload='auto'
  function silence(){personal.pause();window.speechSynthesis?.cancel()}
  function say(msg){
@@ -144,7 +145,7 @@ async function init(){
    const delta=Math.max(0,Math.min(.1,(now-last)/1000));last=now
    if(manual&&!ui.album.open&&!ui.cine.open){
     const p=walk.step(delta,say)
-    world.update(0,p.z);people(0,'',p);movie.render(0,'',ui.texto.textContent,ui.sub.checked,true)
+    world.update(0,p.z,p.x);people(0,'',p);movie.render(0,'',ui.texto.textContent,ui.sub.checked,true)
    }else if(!closing&&!ui.album.open&&(!ui.cine.open||recording)&&(!preparing||recording)){
 
     t=recording?Math.max(0,Math.min(18,(now-start)/1000)):Math.min(choice?18:7,t+(paused?0:delta))

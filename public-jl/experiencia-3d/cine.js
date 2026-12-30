@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // Tiempo, ojo (XYZ), objetivo (XYZ), campo vertical en horizontal y en vertical.
 // En el umbral se conserva X cerca del eje de la puerta.
-const shots = [
+const original = [
   [0, 1.2,2.15,9.4, 0,1.82,2.1, 46,65],
   [1.8, .38,1.65,5.85, 0,1.24,1.65, 52,68],
   [3.4, .08,1.58,3.3, 0,1.17,-.2, 56,70],
@@ -16,8 +16,15 @@ const shots = [
   [16, 2.86,1.52,-3.68, .43,1.19,-5, 39,58],
   [18, 3.05,1.57,-3.44, .43,1.19,-5, 40,59]
 ]
+// Abrir el plano de mesa para mantener visibles a ambos personajes.
+const tour4=original.map(row=>{
+  if(row[0]===0)return [0,.36,2.02,10.3,0,1.68,2.1,46,73]
+  if(row[0]<7)return row
+  return [row[0],2.06,1.58,-2.32,.4,1.01,-5.12,45,65]
+})
 const clamp = x => Math.max(0,Math.min(1,x))
-function positionCamera(camera,time){
+function positionCamera(camera,time,procedural){
+  const shots=procedural?tour4:original
   let i=0
   while(i<shots.length-2 && shots[i+1][0]<time)i++
   const a=shots[Math.max(0,i-1)], b=shots[i], c=shots[i+1], d=shots[Math.min(shots.length-1,i+2)]
@@ -30,6 +37,11 @@ function positionCamera(camera,time){
   camera.position.set(k(1),k(2),k(3))
   camera.lookAt(k(4),k(5),k(6))
   camera.fov=T.MathUtils.lerp(k(7),k(8),clamp((1.5-camera.aspect)/.94))
+  if(procedural&&camera.aspect<.76){
+    // Ajustar al ancho del teléfono incluso en pantallas 20:9.
+    const width=1.07*(1-T.MathUtils.smoothstep(time,0,1.65))+.78*T.MathUtils.smoothstep(time,5.7,7)
+    camera.fov=Math.max(camera.fov,2*Math.atan(width/(2*camera.aspect))*180/Math.PI)
+  }
   camera.updateProjectionMatrix()
 }
 
@@ -89,7 +101,7 @@ export function cine(renderer,scene,camera){
   function render(t,dish,subtitle,subtitlesOn=true,free=false){
     last=[t,dish,subtitle,subtitlesOn]
     if(active)camera.aspect=canvas.width/canvas.height
-    if(!free)positionCamera(camera,t)
+    if(!free)positionCamera(camera,t,scene.userData.jl4)
     draw()
     if(active && !active.closing){
       try{compose()}catch{active.finish(null,'No se pudo copiar el fotograma. Revisa el origen de las texturas.')}

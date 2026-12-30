@@ -44,6 +44,7 @@ function print(lines,bg,ink){
 export function decorar(scene,root,mesh,block){
  let pending=false
  scene.userData.environmentFor=q=>{
+   if(scene.userData.jl4)return
    if(q==='mobile'){scene.environment?.dispose();scene.environment=null;return}
    if(scene.environment||pending)return
    pending=true
@@ -73,10 +74,11 @@ export function decorar(scene,root,mesh,block){
  const box=(x,y,z,w,h,d,m,r=0)=>add(r?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d),m,x,y,z)
  const oak=finish('oak',0xdbb593)
  const ivory=material(0xefe2d0),legs=material(0xcda579)
- const tabletop=scene.userData.wood=material(0xc4b7a9,{roughness:.72})
+ const tabletop=scene.userData.wood=scene.userData.jl4?finish('oak',0xe2d5c8):material(0xc4b7a9,{roughness:.72})
  const plaster=finish('plaster',0xfff5df,4,2),steel=material(0xc3c9ca,{metalness:.76,roughness:.29})
  const dark=material(0x242127,{roughness:.48}),light=material(0xffd299,{emissive:0xffab47,emissiveIntensity:2.2})
  for(const [z,w,d,y,m] of [[7,44,10,-.08,finish('street',0x66656a,11,2.5)],[.95,44,1.9,0,finish('tile',0xcabdb0,22,1)],[-4.5,10,9,0,finish('tile',0xf3e5d1,5,4.5)]]){
+   if(scene.userData.jl4&&z<0){m.dispose();continue}
    mesh(new T.PlaneGeometry(w,d),m,0,y,z).rotation.x=-Math.PI/2
  }
  for(let i=-22;i<22;i++)block(i+.5,-.05,1.95,.994,.1,.1,0xbfb4a4)

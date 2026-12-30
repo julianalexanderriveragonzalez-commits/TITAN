@@ -95,6 +95,7 @@ export function barrio(scene, renderer, quality) {
     block(x-1.2,5.78,-.16,.17,3.2,.28,stone)
   }
   block(0,7.4,-.01,10.1,.2,.8,stone)
+  if(scene.userData.jl4)return scene.userData.jl4.crearFachadaJL({scene,root,mesh,block,sun,setQuality,parts,mostrarHorno,renderer})
   // Hueco de 2,4 × 2,8 m. La foto frontal rectificada ocupa 10 × 4 m.
   
   for(const side of [-1,1]){
