@@ -549,9 +549,19 @@ main .promo{align-items:end;min-height:clamp(425px,114vw,550px);background:linea
 #fiestaJL button{min-height:50px;border-radius:28px;font:700 clamp(14px,3.8vw,17px)/1.2 system-ui;cursor:pointer;padding:7px 12px;border:1px solid #841921;background:#fff9ef;color:#771019;flex:1}
 #fiestaJL #irCartaJL{background:#83101a;color:white}
 #fiestaJL #salirJL{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;min-height:44px;width:44px;padding:0;font-size:26px;border:none;box-shadow:0 2px 12px #31030526}
+#fiestaJL{background:radial-gradient(ellipse at center,#743711,#230f08 80%)}
+#fiestaJL::backdrop{background:#230f08}
+#fiestaJL picture{display:block;position:relative;width:100%;height:100%;min-height:0;overflow:hidden}
+#fiestaJL img{display:block;filter:brightness(1.08)}
+#fiestaJL #irCartaJL{background:#ffcf76;color:#421700;border-color:#ffcf76}
+#fiestaJL #salirJL{background:#331606dc;color:white}
+#fiestaJL i{position:absolute;pointer-events:none;top:0;width:5px;height:5px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 8px 2px #ffa634;animation:brilloJL 5s infinite ease-in-out;opacity:0}
+@keyframes brilloJL{0%{transform:translateY(35vh) scale(.2)}38%{opacity:.95}75%{opacity:.45}100%{transform:translate(8px,-10px) scale(.45)}}
+@media(prefers-reduced-motion:reduce){#fiestaJL i{animation:none}}
+@media(orientation:portrait){#fiestaJL img{filter:none}}
 </style>
 <dialog id="fiestaJL" aria-label="¡Feliz y próspero año 2027! Surtidora de Aves JL">
-<img alt="¡Feliz y próspero año 2027! Fachada de Surtidora de Aves JL iluminada al atardecer" fetchpriority="high">
+<picture><source media="(orientation:portrait)"><img alt="¡Feliz y próspero año 2027! Gracias por compartir nuestra mesa. Surtidora de Aves JL" fetchpriority="high"></picture>
 <button id="salirJL" aria-label="Cerrar saludo">×</button>
 <div><button id="musicaJL">♫ Activar música</button><button id="irCartaJL" autofocus>Ver la carta →</button></div>
 <audio preload="none"></audio>
@@ -560,9 +570,20 @@ main .promo{align-items:end;min-height:clamp(425px,114vw,550px);background:linea
 (()=>{
  const panel=document.getElementById('fiestaJL')
  if(!panel.showModal||location.hash||new URLSearchParams(location.search).has('jl3d'))return
+ const inicio=Date.parse('2026-12-31T00:00:00-05:00'),fin=Date.parse('2027-01-01T00:00:00-05:00')
+ if(Date.now()<inicio||Date.now()>=fin)return
+ const marco=panel.querySelector('picture')
+ marco.querySelector('source').srcset='/saludo31-movil.webp'
+ for(let i=0;i<28;i++){
+   const luz=document.createElement('i')
+   luz.style.left=(i%2?90+Math.random()*9:Math.random()*9)+'%'
+   luz.style.animationDelay=(-Math.random()*6)+'s'
+   luz.style.animationDuration=(3+Math.random()*4)+'s'
+   marco.append(luz)
+ }
  const foto=panel.querySelector('img'), pista=panel.querySelector('audio'), sonido=document.getElementById('musicaJL')
  foto.onerror=()=>panel.close()
- foto.src='/feliz-2027.webp'
+ foto.src='/saludo31.webp'
  pista.src='/navidad-2027.mp3'
  pista.volume=.55
  const iniciar=()=>pista.play().catch(()=>{})
@@ -576,10 +597,14 @@ main .promo{align-items:end;min-height:clamp(425px,114vw,550px);background:linea
    document.getElementById('cartaJL')?.scrollIntoView()
  }
  const detener=()=>pista.pause()
- const visibilidad=()=>{if(document.hidden)detener()}
+ const expirar=()=>{if(Date.now()>=fin){detener();panel.close()}}
+ const alarma=setTimeout(expirar,fin-Date.now())
+ window.addEventListener("pageshow",expirar)
+ const visibilidad=()=>{expirar();if(document.hidden)detener()}
  document.addEventListener('visibilitychange',visibilidad)
  window.addEventListener('pagehide',detener)
  panel.onclose=()=>{
+   clearTimeout(alarma);window.removeEventListener("pageshow",expirar)
    detener()
    document.removeEventListener('visibilitychange',visibilidad)
    window.removeEventListener('pagehide',detener)
