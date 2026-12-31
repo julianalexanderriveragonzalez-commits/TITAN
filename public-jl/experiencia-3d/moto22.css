@@ -37,3 +37,7 @@ header button, #audio,#clima,#mandosMoto button{background:#10252ced;border:1px 
  #audio{top:124px;right:114px}#clima{top:124px;right:10px}#turno{right:10px;top:80px}
  #ruta{bottom:126px;right:12px;transform:none;flex-direction:row}
 }
+.conduce #medidaJL{bottom:auto!important;top:27%;padding:5px 9px!important;font-size:11px!important}
+@media(max-height:500px){.conduce #medidaJL{top:32%;max-width:50%!important}}
+#mandosMoto:has(#montar[hidden]){pointer-events:none}
+#ruta{bottom:143px}

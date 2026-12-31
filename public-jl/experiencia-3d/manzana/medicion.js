@@ -1,7 +1,7 @@
 // Mide cuadros presentados por el bucle de la aplicación en primer plano.
 export function medicion(render){
  if(!new URLSearchParams(location.search).has('medir'))return ()=>{}
- const panel=document.createElement('output')
+ const panel=document.createElement('output');panel.id='medidaJL'
  panel.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:28%;background:#122326e6;color:white;padding:9px 15px;border-radius:14px;font:600 13px system-ui;text-align:center;width:max-content;max-width:85%;pointer-events:none'
  document.body.append(panel)
  const datos=()=>{const {calls,triangles}=render.info.render
