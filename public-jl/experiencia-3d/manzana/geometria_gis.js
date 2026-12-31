@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {simplificar} from './triangulacion_fachadas.js'
+import {proyectar} from './fotografias.js'
 
 // Combinar directamente en buffers indexados evita crear miles de Mesh temporales.
 class Lote {
@@ -104,24 +106,21 @@ function fachadas(lotes,filas,sector,tex,pos){
   const inclinada=pisos<=2&&id%3!==0
   if(d<59) cubierta(lotes,anillos,h,inclinada,id%2)
   else lotes[inclinada?2:3].piso(anillos,h,2.6)
-  const foto=tex.frentes?.get(clave)
-  // Un frente OSM puede estar dividido por nodos intermedios colineales.
-  const caras=foto?anillos.map(r=>r.filter(([x,z],i)=>{
-   const [a,b]=r[(i+r.length-1)%r.length],[u,v]=r[(i+1)%r.length]
-   return Math.abs((x-a)*(v-b)-(z-b)*(u-a))>.025*Math.hypot(u-a,v-b)
-  })):anillos
+  const fotos=tex.frentes?.get(clave)
+  const caras=fotos?anillos.map(simplificar):anillos
   aristas(caras,(x,z,u,v,l)=>{
    const dx=(u-x)/l,dz=(v-z)/l
    const p=(s,y,d=0)=>[x+dx*s+dz*d,y,z+dz*s-dx*d]
    function banda(m,a,b,y,t,d=0,e=d){
     if(b>a&&t>y)m.quad(p(a,y,d),p(b,y,d),p(b,t,e),p(a,t,e),(b-a)/2.8,(t-y)/2.8)
    }
-   if(foto&&Math.hypot((x+u)/2-foto.centro[0],(z+v)/2-foto.centro[1])<.8){
+   const foto=fotos?.find(f=>Math.hypot((x+u)/2-f.centro[0],(z+v)/2-f.centro[1])<.08)
+   if(foto){
+    // Delante del muro, detrás de los perfiles y rejas. La base sigue
+    // disponible durante la descarga y si el archivo no se puede abrir.
     const f=new Lote()
-    f.quad(p(0,0),p(l,0),p(l,h),p(0,h),1,1);f.sumar(sector,foto.material,true)
-    banda(lotes[3],0,l,0,.17,.017)
-    banda(lotes[2],0,l,h-.14,h+.03,.34,-.04)
-    return
+    f.quad(p(0,0,.018),p(l,0,.018),p(l,h,.018),p(0,h,.018),1,1)
+    f.sumar(sector,foto.material,false)
    }
    const cerca=d<36&&l>2.45&&l<32
    if(!cerca)banda(pared,0,l,-.11,h)
@@ -215,7 +214,13 @@ export function construirGIS({T,scene,tex,texture,movil},data){
  if(movil)for(const m of materiales){m.bumpMap=null;m.roughnessMap=null}
  const activos=new T.Group();grupo.add(activos)
  let centro=null,worker,pendiente=false
- const frentes=new Map(Array.from(tex.frentes||[],([clave,f])=>[clave,{centro:f.centro,material:clave}]))
+ const frentes=new Map()
+ for(const [clave,f] of tex.frentes||[]){
+  const id=f.osm||clave
+  if(!frentes.has(id))frentes.set(id,[])
+  frentes.get(id).push({centro:f.centro,material:clave})
+ }
+ let anterior=null
  function instalar({lotes,fotos}){
   for(const m of activos.children)m.geometry.dispose()
   activos.clear()
@@ -227,11 +232,16 @@ export function construirGIS({T,scene,tex,texture,movil},data){
    const m=new T.Mesh(g,materiales[k])
    m.castShadow=k<4;m.receiveShadow=!movil;activos.add(m)
   })
+  anterior?.()
+  const nuevas=[]
   for(const {clave,p} of fotos){
+   const f=tex.frentes.get(clave)
+   if(!f.material){nuevas.push({f,p});continue}
    const b=new Lote()
    b.quad(...[0,3,6,9].map(i=>p.slice(i,i+3)),1,1)
-   b.sumar(activos,tex.frentes.get(clave).material,true)
+   b.sumar(activos,f.material,false)
   }
+  anterior=proyectar(activos,nuevas,centro,tex.maxAniso)
   pendiente=false
  }
  function actualizar(pos){
@@ -243,7 +253,7 @@ export function construirGIS({T,scene,tex,texture,movil},data){
   instalar(preparar(data.filas,centro,frentes))
   if(typeof Worker!=='undefined'&&worker===undefined){
    try{
-    worker=new Worker('./motor15/barrios20.js')
+    worker=new Worker('./motor15/barrios21.js')
     worker.onmessage=e=>instalar(e.data)
     worker.onerror=()=>{worker.terminate();worker=null;pendiente=false;centro=null}
     worker.postMessage({filas:data.filas,frentes})

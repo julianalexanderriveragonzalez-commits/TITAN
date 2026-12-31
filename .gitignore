@@ -3,3 +3,4 @@ __pycache__/
 .env
 /data/
 *.sqlite3*
+.candidatas-jl/

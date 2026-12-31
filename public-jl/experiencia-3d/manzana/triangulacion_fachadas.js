@@ -31,7 +31,7 @@ export function rayos(m){
  }
  const lados=[]
  for(const [osm,,,original,visible] of m.edificios){
-  for(const anillos of visible??original)for(const r of anillos){
+  for(const anillos of (visible?.length?visible:original))for(const r of anillos){
    const v=simplificar(r.map(([x,z])=>[x+m.offsetJL[0],z+m.offsetJL[1]]))
    v.forEach((a,i)=>{
     const b=v[(i+1)%v.length],d=resta(b,a),l=Math.hypot(...d)
