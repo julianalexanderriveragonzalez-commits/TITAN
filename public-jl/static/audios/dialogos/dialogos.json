@@ -1,0 +1,14 @@
+[
+  {
+    "id": "barrio",
+    "ruta": "/static/audios/dialogos/barrio.mp3",
+    "cambio": 2.4,
+    "textos": ["Buenas, vecino. ¿Va para el centro?", "¿Quiubo, vecina? Sí, voy a pie. ¿Me acompaña?"]
+  },
+  {
+    "id": "tienda",
+    "ruta": "/static/audios/dialogos/tienda.mp3",
+    "cambio": 2.81,
+    "textos": ["Buenas tardes. ¿Ya salió el pollito asado?", "Claro, sumercé. Recién salido del horno. ¿Le empaco uno?"]
+  }
+]
