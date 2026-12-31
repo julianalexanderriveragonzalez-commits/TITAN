@@ -1,0 +1,42 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Vista aérea · Barrio Boyacá</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:white;font:16px/1.48 system-ui;background:#142421;display:grid;min-height:100dvh;place-items:center}body:before{content:"";position:fixed;inset:0;background:linear-gradient(#10201b40,#122421ea),url(fotos/09.webp) center/cover;z-index:-1}main{background:#132825f5;width:min(90%,425px);border:1px solid #ffffff29;border-radius:24px;padding:24px}small{color:#ffd16c;font-weight:700;letter-spacing:2px}h1{margin:6px 0 10px;line-height:1.1;font-size:30px}p{font-size:15px;color:#dae4de}button,input,a{font:inherit;border-radius:12px;padding:12px 15px}input{display:block;width:100%;margin:7px 0 14px;background:#233936;border:1px solid #86a29b;color:white}label{font-size:14px}button{background:#ffd26d;color:#282013;border:none;font-weight:700;cursor:pointer;width:100%}a{display:block;text-align:center;color:white;text-decoration:none}canvas{inset:0;position:fixed;touch-action:none}#volver,#mensaje,#creditos{position:fixed;z-index:2;background:#10221fed}#volver{top:16px;left:16px}#mensaje{top:74px;max-width:90vw;padding:9px;border-radius:10px}#creditos{bottom:0;left:0;padding:5px 10px;font:13px/1.5 Arial,sans-serif;max-width:100%;color:#fff;overflow-wrap:anywhere}#creditos b{font:500 16px Roboto,Arial,sans-serif;margin-right:12px}
+</style>
+<main><small>DUITAMA · VISTA AÉREA</small><h1>Barrio Boyacá</h1>
+<p>Explora la zona con Google Maps. Arrastra para girar y usa dos dedos para acercarte. El detalle de los edificios depende de la cobertura 3D disponible.</p>
+<form id="abrir"><label id="fila">Clave de navegador de Map Tiles API<input id="clave" type="password" autocomplete="off" spellcheck="false" required minlength="25" maxlength="100" placeholder="GOOGLE_MAPS_API_KEY"></label>
+<p id="detalle">Usa solo una clave restringida a este sitio. No se guardará en el navegador. Abrir esta vista consume cuota de Google.</p>
+<button>Abrir Google Maps 3D</button></form>
+<a href="barrio-jl.html?v=19&amp;vista=esquina">Volver a la caminata local</a></main>
+<a hidden id="volver" href="barrio-jl.html?v=19&amp;vista=esquina" style="display:none">‹ Volver a JL</a>
+<div id="mensaje" role="status" hidden></div>
+<div id="creditos" hidden><b>Google Maps</b><span id="fuentes"></span></div>
+<script type="module">
+const el=id=>document.getElementById(id)
+const boton=document.querySelector('button')
+let key=''
+try{
+ const cfg=await (await fetch('./motor15/google.json',{cache:'no-store'})).json()
+ key=cfg.GOOGLE_MAPS_API_KEY||''
+ if(key){
+  el('fila').hidden=true;el('clave').required=false
+  el('detalle').textContent='El sitio tiene una clave configurada. Abrir esta vista consume cuota de Google.'
+ }
+}catch{}
+el('abrir').onsubmit=async e=>{
+ e.preventDefault()
+ const token=key||el('clave').value.trim()
+ if(!token)return
+ boton.disabled=true;el('clave').value=''
+ const msg=el('mensaje');msg.hidden=false;msg.textContent='Cargando el mapa 3D…'
+ el('volver').hidden=false;el('volver').style.display='block'
+ try{
+  const {iniciar}=await import('./motor15/aereo19.js')
+  iniciar(token,msg,el('fuentes'))
+  document.querySelector('main').hidden=true;el('creditos').hidden=false
+ }catch{msg.textContent='No se pudo abrir la vista aérea. La caminata local sigue disponible.'}
+}
+</script></html>
