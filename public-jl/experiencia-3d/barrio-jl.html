@@ -14,10 +14,15 @@ footer{padding-bottom:max(22px,env(safe-area-inset-bottom))}#pad{flex-shrink:0;p
 @media(max-width:500px){header{gap:4px;padding:12px 9px 30px}header button{padding:10px 8px;font-size:12px}header small{font-size:8px;letter-spacing:1px}header strong{font-size:13px}#pad{width:102px;height:102px}#radar{width:75px;height:75px;right:12px}#osm{right:10px}#action{font-size:12px;padding:11px 13px}#audio,#clima{top:62px}#fps{top:71px}}
 @media(max-height:470px){#clima{top:60px}#pad{width:94px;height:94px}footer{padding-bottom:12px}}
 </style>
+<link rel="stylesheet" href="moto22.css">
+<section id="turno"><span id="reloj">5:20 p. m.</span><b id="saldo">$0</b></section>
+<div id="ruta"><span id="objetivo">Domicilios JL</span><strong><span id="km">0</span> km/h</strong></div>
+<div id="mandosMoto"><div><button id="pito">Pito</button><button id="montar" hidden>Subirse</button></div>
+<div id="pedales"><button id="freno">Frenar</button><button id="gas">Acelerar</button></div></div>
 <header><div><small>DUITAMA · BOYACÁ</small><strong id="place">Barrio Boyacá</strong></div><div><button id="home" aria-label="Volver al inicio">↺</button> <button id="camera">Mis ojos</button> <button id="vistas">Vistas</button> <button id="help" aria-label="Ayuda">?</button></div></header>
 <div id="note">Empuja hasta el borde para correr</div>
 <canvas id="radar" width="228" height="228"></canvas><a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a><button id="audio" aria-pressed="false">Sonido</button><button id="clima">☀ Sol</button><output id="fps"></output><footer><div id="pad"><div id="knob"></div></div><button hidden id="action">Explorar</button></footer>
 <dialog id="info"><small>BARRIO BOYACÁ</small><h2 id="title"></h2><p id="copy"></p><button id="closeInfo">Seguir caminando</button></dialog>
 <div id="loading">Abriendo la Calle 4…</div>
 <script>setTimeout(()=>{if(document.querySelector('#loading').textContent==='Abriendo la Calle 4…')document.querySelector('#loading').innerHTML='La carga está tardando. Comprueba tu conexión y que el navegador permita WebGL.<br><button onclick="location.reload()">Reintentar</button>'},22000)</script>
-<script type="module" src="motor15/juego21.js"></script></html>
+<script type="module" src="motor15/juego22.js"></script></html>

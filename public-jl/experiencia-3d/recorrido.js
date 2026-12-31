@@ -1,3 +1,6 @@
+import {domicilios} from './manzana/domicilios.js'
+import {senales} from './manzana/senales.js'
+import {editor} from './manzana/editor.js'
 import {catalogo} from './manzana/fotografias.js'
 import {conversaciones} from './manzana/dialogos.js'
 import {superficies,entorno} from './manzana/superficies.js'
@@ -95,7 +98,9 @@ const avatar=(...args)=>persona(...args,{scene,floor,shadow,damp})
 const joy=new T.Vector2(),keys=new Set(),pad=$('pad'),knob=$('knob')
 let padId,viewId,ox,oy,yaw=0,pitch=.15,player,locals=[],opened=0,elapsed=0
 const ejeY=new V(0,1,0),v=new V(),focus=new V(),eye=new V(),pos=new V()
+const motoJL=domicilios(scene,pos,keys,joy,valid,release)
 function reset(){
+ motoJL.reset()
  pos.set(-.91,-.103,9.24);v.set(0,0,0);yaw=-.092;pitch=.012
  player.root.rotation.y=pi;elapsed=0;eye.set(-1.33,1.31,13.68)
 }
@@ -122,22 +127,27 @@ addEventListener('blur',release)
 $('home').onclick=()=>{reset();indice=0;$('note').textContent='Empuja hasta el borde para correr'}
 const map=radar()
 let first=false
-$('camera').onclick=()=>{first=!first;$('camera').textContent=first?'Avatar':'Mis ojos'}
+$('camera').onclick=()=>{if(motoJL.activa)return motoJL.vista();first=!first;$('camera').textContent=first?'Avatar':'Mis ojos'}
 function show(title,n,copy){
+ motoJL.limpiar()
  release();$('title').textContent=title;$('copy').innerHTML=copy
  if(!$('info').open)$('info').showModal()
 }
-$('help').onclick=()=>show('Explora el barrio',0,'Empuja el círculo hasta el borde para correr. Muévelo un poco para caminar. Mis ojos cambia a primera persona. En el mapa, JL indica el restaurante. Vistas cambia el punto de partida. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Calles de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>. Radio de 400 m · 205 tramos y 2.977 huellas OSM. Anchos, andenes, marcas y acabados aproximados. <a href="./fotogrametria.html">Vista aérea de Google Maps 3D</a><br>Contains modified Copernicus Sentinel data 2025. Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Alturas aproximadas.<br>Activa Sonido y acércate a los vecinos o al mostrador para escuchar diálogos ficticios.<br>Modelos CC0 de <a href="https://tevy.dev/models" target="_blank">tevy</a>.')
+$('help').onclick=()=>show('Explora el barrio',0,'Pulsa Subirse junto a la moto JL. Gira con el círculo, acelera y frena dentro del aro amarillo para entregar. Vuelve a JL por otro pedido. El saldo es ficticio. En teclado usa E, WASD y H para el pito. El reloj alterna mañana y tarde. Empuja el círculo hasta el borde para correr. Muévelo un poco para caminar. Mis ojos cambia a primera persona. En el mapa, JL indica el restaurante. Vistas cambia el punto de partida. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Calles de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>. Radio de 400 m · 205 tramos y 2.977 huellas OSM. Anchos, andenes, marcas y acabados aproximados. <a href="./fotogrametria.html">Vista aérea de Google Maps 3D</a><br>Contains modified Copernicus Sentinel data 2025. Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Alturas aproximadas.<br>Activa Sonido y acércate a los vecinos o al mostrador para escuchar diálogos ficticios.<br>Modelos CC0 de <a href="https://tevy.dev/models" target="_blank">tevy</a>.')
 $('closeInfo').onclick=()=>$('info').close()
 function valid(x,z){
  return trafico.libre(x,z)&&!ocupado(x,z)&&!obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)&&!peatones.some(l=>Math.hypot(l.root.position.x-x,l.root.position.z-z)<.51)
 }
 function frame(dt){
  scene.userData.arboles(pos,cadencia)
+ scene.userData.placas?.(pos,yaw)
  actualizarMapa(pos)
  scene.userData.tiles?.()
  elapsed+=dt
  scene.userData.asador(elapsed,pos)
+ motoJL.paso(dt)
+ if(motoJL.activa){if(player.shade)player.shade.visible=false;yaw=motoJL.yaw;first=false;v.set(0,0,0);player.root.visible=false}
+ else{
  const key=(a,b)=>+(keys.has('Key'+a)||keys.has('Arrow'+b))
  const input=new V(joy.x+key('D','Right')-key('A','Left'),0,joy.y+key('S','Down')-key('W','Up')).clampLength(0,1)
  const intensidad=input.length()
@@ -159,6 +169,7 @@ function frame(dt){
   player.root.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-13*dt))
  }
  player.root.position.copy(pos);if(!first)player.step(dt,dist);if(player.shade)player.shade.visible=!first
+ }
  opened=damp(opened,Math.abs(pos.z)<2.8&&Math.abs(pos.x)<2?1:0,6,dt)
  for(const {door,s,base} of doors)door.position.x=base+s*1.74*opened
  let near=false
@@ -179,10 +190,10 @@ function frame(dt){
  const cercaVidrio=!movil&&Math.hypot(pos.x-2.4,pos.z)<(cadencia<52?7:12)
  for(const panel of cristales)panel.o.material=cercaVidrio?panel.fisico:panel.ligero
  const agua=actualizarClima(dt,pos,inside,cadencia);audio(trafico.paso(dt,pos,agua,peatones,obstacles),inside,agua)
- const street=map(pos.x,pos.z,yaw,elapsed)
+ const street=map(pos.x,pos.z,yaw,elapsed,motoJL.objetivo)
  const label=inside?'Salón de JL':entry?'Surtidora de Aves JL':street
  if($('place').textContent!==label)$('place').textContent=label
- $('note').hidden=elapsed>4
+ $('note').hidden=elapsed>4||motoJL.activa
  const a=$('action')
  const mode=near?'near':inside?'inside':'street'
  if(a.dataset.mode!==mode){
@@ -194,6 +205,7 @@ function frame(dt){
  for(const obj of scene.userData.local)obj.visible=Math.abs(pos.x)<235&&Math.abs(pos.z)<165
  if(movil)for(const o of scene.userData.interior)o.visible=Math.hypot(pos.x-2.4,pos.z+3)<12
  scene.userData.sky.position.set(pos.x,30,pos.z)
+ if(motoJL.activa){motoJL.camara(camera,eye,dt,ocupado);return}
  if(first){
   player.root.visible=false
   eye.set(pos.x,pos.y+1.59,pos.z);camera.position.copy(eye)
@@ -282,6 +294,7 @@ async function init(){
    const base=asset.mesero.scene.getObjectByName('casual-walker')
    if(base?.isSkinnedMesh)for(const l of peatones)l.lod(base)
   }
+  if(n==='moto')motoJL.cargar(asset.moto,shadow)
   trafico.agregar(n,asset)
   performance.mark('listo-'+n)
   filtrar(asset[n].scene,render,movil)
@@ -297,7 +310,9 @@ async function init(){
  const vista=new URLSearchParams(location.search).get('vista')
  if(vista==='barrio'){pos.set(12,-.103,-41);yaw=1.57;pitch=-.08;first=true}
  if(vista==='vecinos'){pos.set(-5.1,-.103,4.7);yaw=0;pitch=.09;first=true}
- if(vista==='esquina'){pos.set(-4.7,-.103,9.12);yaw=-.204;pitch=-.061;player.root.rotation.y=pi+yaw;eye.set(-5.73,1.04,14.08)}
+ if(vista==='esquina'){pos.set(-3.1,-.103,9.18);yaw=.34;pitch=.045;player.root.rotation.y=pi+yaw;eye.set(-1.45,1.65,13.91)}
+ senales(scene).catch(console.warn)
+ editor(scene,camera,render,tex,release).catch(console.warn)
  if(vista==='vitrina'||vista==='asador'){
    const fuera=vista==='vitrina'
    pos.set(...(fuera?[-.56,-.103,6.28]:[3.91,0,-3.42]))
