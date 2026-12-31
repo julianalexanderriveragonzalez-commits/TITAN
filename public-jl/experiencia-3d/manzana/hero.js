@@ -92,7 +92,7 @@ export function ambiente(scene,render,movil){
   horizonte.add(new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,fog:false,toneMapped:false,color:[0xa1b6c5,0x809dab,0x698884][j]})))
  }
  return pos=>{
-  if(movil&&performance.now()>refresco){sol.shadow.needsUpdate=true;refresco=performance.now()+100}
+  if(movil&&performance.now()>refresco){sol.shadow.needsUpdate=true;refresco=performance.now()+(scene.userData.lento?220:100)}
   horizonte.position.set(pos.x,0,pos.z)
   const x=Math.round(pos.x/2)*2,z=Math.round(pos.z/2)*2
   sol.position.set(x+34,28,z+21);sol.target.position.set(x,0,z)

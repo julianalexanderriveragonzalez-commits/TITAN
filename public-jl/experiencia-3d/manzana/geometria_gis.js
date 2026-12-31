@@ -34,27 +34,59 @@ function aristas(rings,fn){
   if(l>.001)fn(x,z,u,v,l)
  }
 }
-function fachadas(lotes,filas){
- for(const {anillos,pisos,id} of filas){
+function fachadas(lotes,filas,sector,tex){
+ for(const {anillos,pisos,id,clave} of filas){
   const h=pisos*2.94+.27
   const pared=lotes[id%3===0?0:1]
   lotes[pisos<=2&&id%2?2:3].piso(anillos,h,2.6)
-  aristas(anillos,(x,z,u,v,l)=>{
-   pared.quad([x,-.11,z],[u,-.11,v],[u,h,v],[x,h,z],l/2.9,h/2.9)
+  const foto=tex.frentes?.get(clave)
+  // Un frente OSM puede estar dividido por nodos intermedios colineales.
+  const caras=foto?anillos.map(r=>r.filter(([x,z],i)=>{
+   const [a,b]=r[(i+r.length-1)%r.length],[u,v]=r[(i+1)%r.length]
+   return Math.abs((x-a)*(v-b)-(z-b)*(u-a))>.025*Math.hypot(u-a,v-b)
+  })):anillos
+  aristas(caras,(x,z,u,v,l)=>{
+   const dx=(u-x)/l,dz=(v-z)/l
+   const p=(s,y,d=0)=>[x+dx*s+dz*d,y,z+dz*s-dx*d]
+   function banda(m,a,b,y,t,d=0,e=d){
+    if(b>a&&t>y)m.quad(p(a,y,d),p(b,y,d),p(b,t,e),p(a,t,e),(b-a)/2.8,(t-y)/2.8)
+   }
+   if(foto&&Math.hypot((x+u)/2-foto.centro[0],(z+v)/2-foto.centro[1])<.8){
+    const f=new Lote()
+    f.quad(p(0,0),p(l,0),p(l,h),p(0,h),1,1);f.sumar(sector,foto.material,true)
+    banda(lotes[3],0,l,0,.17,.017)
+    banda(lotes[2],0,l,h-.14,h+.03,.34,-.04)
+    return
+   }
+   const cerca=Math.hypot((x+u)/2,(z+v)/2)<74&&l>2.45&&l<32
+   if(!cerca)banda(pared,0,l,-.11,h)
    if(l<2.15)return
-   // Alfajía superior de la fachada y zócalo de protección.
-   const ox=(v-z)*.012/l,oz=(x-u)*.012/l
-   const linea=(y,h)=>lotes[3].quad([x+ox,y,z+oz],[u+ox,y,v+oz],[u+ox,y+h,v+oz],[x+ox,y+h,z+oz],l/2,h/2)
-   linea(-.04,.29);linea(h-.15,.15)
-   const n=Math.max(1,Math.floor(l/2.8)),dx=(u-x)/l,dz=(v-z)/l
-   // Pequeño desplazamiento al exterior de cada anillo orientado.
-   const p=(s,y)=>[x+dx*s+dz*.024,y,z+dz*s-dx*.024]
+   banda(lotes[3],0,l,-.04,.29,.012)
+   banda(lotes[3],0,l,h-.15,h,.012)
+   if(cerca){
+    banda(lotes[2],-.06,l+.06,h-.18,h+.04,.42,-.08)
+    banda(lotes[2],-.06,l+.06,h-.24,h-.18,.42)
+   }
+   const n=Math.max(1,Math.floor(l/2.8))
    for(let k=0;k<n;k++)for(let j=0;j<pisos;j++){
-    const a=(k+.5)*l/n,b=2.94*j+.94
-    const puerta=j===0&&k===0&&l>3.3
-    const y=puerta?.02:b
-    lotes[puerta?5:4].quad(p(a-.64,y),p(a+.64,y),p(a+.64,b+1.31),p(a-.64,b+1.31),1,1)
-    if(!puerta)lotes[3].quad(p(a-.7,b-.09),p(a+.7,b-.09),p(a+.7,b),p(a-.7,b),.5,.04)
+    const a=(k+.5)*l/n,b=2.94*j+.94,puerta=j===0&&k===0&&l>3.3
+    const y=puerta?.02:b,t=b+1.31,A=a-.64,B=a+.64,D=cerca?-.13:.024
+    lotes[puerta?5:4].quad(p(A,y,D),p(B,y,D),p(B,t,D),p(A,t,D),1,1)
+    if(!cerca)continue
+    const iz=k*l/n,de=(k+1)*l/n,base=j?j*2.94:-.11,alto=j===pisos-1?h:(j+1)*2.94
+    banda(pared,iz,A,base,alto);banda(pared,B,de,base,alto)
+    banda(pared,A,B,base,y);banda(pared,A,B,t,alto)
+    const marco=lotes[3]
+    for(const s of [A,B])marco.quad(p(s,y,D),p(s,y,.035),p(s,t,.035),p(s,t,D),.1,.6)
+    for(const q of [y,t])marco.quad(p(A,q,D),p(B,q,D),p(B,q,.08),p(A,q,.08),.5,.1)
+    banda(marco,A-.05,B+.05,y-.07,y,.08)
+    if(!j&&!puerta)for(let s=A+.09;s<B;s+=.19)banda(lotes[6],s,s+.024,y,t,.044)
+    if(j===1&&k===0&&id%3!==0&&l>3.6){
+     marco.quad(p(A-.25,b-.7),p(B+.25,b-.7),p(B+.25,b-.7,.66),p(A-.25,b-.7,.66),1,.28)
+     banda(marco,A-.25,B+.25,b-.82,b-.7,.66)
+     banda(lotes[6],A-.25,B+.25,b+.22,b+.27,.66)
+     for(let s=A-.25;s<B+.26;s+=.16)banda(lotes[6],s,s+.03,b-.7,b+.24,.66)
+    }
    }
   })
  }
@@ -95,8 +127,9 @@ export function construirGIS({T,scene,tex,texture},data){
  const materiales=[clonar(tex.red_brick,0xffe5cf),clonar(concreto,0xfff1da),
   new T.MeshStandardMaterial({map:teja,bumpMap:teja,bumpScale:.022,side:T.DoubleSide}),
   clonar(concreto,0xa39b91),
-  new T.MeshStandardMaterial({map:ventana,metalness:.34,roughness:.2,color:0xe4f2fc,side:T.DoubleSide}),
-  new T.MeshStandardMaterial({map:acceso,roughness:.62,side:T.DoubleSide})]
+  new T.MeshStandardMaterial({map:ventana,metalness:.34,roughness:.2,envMapIntensity:1.42,color:0xe4f2fc,side:T.DoubleSide}),
+  new T.MeshStandardMaterial({map:acceso,roughness:.62,side:T.DoubleSide}),new T.MeshStandardMaterial({color:0x353332,metalness:.56,side:T.DoubleSide})]
+ for(const m of materiales)for(const t of Object.values(m))if(t?.isTexture)t.anisotropy=tex.maxAniso||1
  const lotes=new Map(),paso=54
  for(const fila of data.filas){
   const [x,z]=fila.anillos[0][0],i=Math.floor(x/paso),j=Math.floor(z/paso),key=i+','+j
@@ -110,11 +143,12 @@ export function construirGIS({T,scene,tex,texture},data){
   if(Math.hypot(pos.x-anteriorX,pos.z-anteriorZ)<5)return
   anteriorX=pos.x;anteriorZ=pos.z
   for(const sector of lotes.values()){
-   const d=Math.hypot(pos.x-sector.x,pos.z-sector.z)
+   const d=Math.hypot(pos.x-sector.x,pos.z-sector.z)+(scene.userData.lento?24:0)
    if(d<132&&!sector.obj){
     const buffers=materiales.map(()=>new Lote())
-    fachadas(buffers,sector.filas)
-    sector.obj=new T.Group();grupo.add(sector.obj);vivos.add(sector)
+    sector.obj=new T.Group()
+    fachadas(buffers,sector.filas,sector.obj,tex)
+    grupo.add(sector.obj);vivos.add(sector)
     buffers.forEach((b,i)=>b.sumar(sector.obj,materiales[i],i<4))
    }
    if(!sector.obj)continue
@@ -129,7 +163,11 @@ export function construirGIS({T,scene,tex,texture},data){
  for(const r of data.suelos)suelo.piso(r,-.036,4)
  for(const r of data.andenes){
   anden.piso(r,-.009,1.65)
-  aristas(r,(x,z,u,v,l)=>bordes.quad([x,-.11,z],[u,-.11,v],[u,-.009,v],[x,-.009,z],l,.1))
+  aristas(r,(x,z,u,v,l)=>{
+   const a=.024*(v-z)/l,b=.024*(x-u)/l
+   bordes.quad([x+a,-.11,z+b],[u+a,-.11,v+b],[u+a,-.034,v+b],[x+a,-.034,z+b],l,.08)
+   bordes.quad([x+a,-.034,z+b],[u+a,-.034,v+b],[u,-.009,v],[x,-.009,z],l,.03)
+  })
  }
  for(const r of data.verdes)verde.piso(r,-.025,3)
  suelo.sumar(grupo,clonar(concreto,0x887c65))

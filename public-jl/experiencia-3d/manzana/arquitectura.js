@@ -1,3 +1,4 @@
+import {fotoPBR} from './fotografias.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Proporciones obtenidas de los paños rectificados de la esquina. Unidades en metros.
@@ -52,11 +53,12 @@ export function arquitectura({T,scene,texture,tex,box,plane,basic,shadow,floor})
  panel(verde,-3.39,3.61,.05,21.24,1.09,.7)
  panel(verde,-13.91,3.61,-4.55,.72,1.09,9.3)
  for(const [x,w] of [[-13.83,.36],[-9.48,.26],[-2.11,.63],[7.01,.42]])panel(granito,x,1.52,.011,w,3.04,.29)
- const aviso=pbr({map:tex.aviso.map,emissiveMap:tex.aviso.map,emissive:0xffffff,emissiveIntensity:.36,roughness:.51})
+ const aviso=fotoPBR(tex.aviso.map,{emissiveMap:tex.aviso.map,emissive:0xffffff,emissiveIntensity:.36,roughness:.51})
  plane(2.4,3.58,.426,9.66,1.4,aviso)
  const marca=tex.kikes.map.clone();marca.offset.y=.7;marca.repeat.y=.3
- plane(-11.76,3.62,.419,4.45,1.12,basic(marca))
- plane(-14.28,3.62,-1.91,3.82,1.12,basic(marca),-Math.PI/2)
+ const letrero=fotoPBR(marca)
+ plane(-11.76,3.62,.419,4.45,1.12,letrero)
+ plane(-14.28,3.62,-1.91,3.82,1.12,letrero,-Math.PI/2)
  // La esquina de cinco niveles queda al otro lado de la carrera.
  const t=tex.turquesa.map.clone();t.repeat.y=.235
  plane(-33.7,1.82,.015,14,3.64,basic(t))

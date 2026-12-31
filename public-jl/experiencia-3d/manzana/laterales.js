@@ -1,9 +1,10 @@
+import {fotoPBR} from './fotografias.js'
 // Puntos en los recortes originales, sentido horario desde arriba a la izquierda.
 // Cada paño conserva su perspectiva por homografía. No se sintetizan ventanas.
 export function laterales({T,tex,add,box}){
  const mapa=tex.costados.map
  mapa.anisotropy=4
- const material=new T.MeshBasicMaterial({map:mapa,toneMapped:false})
+ const material=fotoPBR(mapa,{emissiveMap:mapa,emissive:0xffffff,emissiveIntensity:.22})
  const pos=[],uv=[],indices=[]
  function pano(n,x,z,x2,z2,h,[a,b,c,d,e,f,g,k],base=0){
   const A=c-e,B=g-e,C=d-f,D=k-f,E=a-c+e-g,F=b-d+f-k
@@ -26,6 +27,18 @@ export function laterales({T,tex,add,box}){
  frente(1,7.22,11.28,8.8,[21,14,128,50,116,218,10,218],1.70)
  frente(1,11.28,15.65,8.62,[128,57,211,85,199,214,117,214],2.20)
  frente(1,15.65,20.2,9.05,[211,77,261,93,264,207,201,203],2.98)
+ // Los perfiles acompañan los paños del frente contiguo a JL.
+ const aluminio=new T.MeshStandardMaterial({color:0x424341,metalness:.62,roughness:.34})
+ const cristal=new T.MeshStandardMaterial({color:0x9bb4bc,envMapIntensity:1.4,roughness:.14,metalness:.66,opacity:.26,transparent:true,depthWrite:false})
+ for(const [a,b,y] of [[7.22,11.28,8.8],[11.28,15.65,8.62],[15.65,20.2,9.05]]){
+  const w=b-a,m=(a+b)/2
+  box(m,y-.06,.13,w,.12,.38,0x5a4940)
+  for(const h of [3.09,5.92]){
+   box(m,h,.14,w,.13,.38,0x82786e)
+   for(const x of [a+.065,b-.065,m])box(x,h+1.24,.063,.062,2.44,.12,aluminio)
+   box(m,h+1.23,.027,w-.15,2.34,.012,cristal)
+  }
+ }
  // Acera en primer plano, 2869. Ventanales contiguos bajo el voladizo.
  // Ventana verde en 2898 y parte inferior contigua en 2868.
  pano(8,7.22,.012,9.66,.012,2.86,[390,36,589,33,589,267,390,259],.22)
@@ -59,6 +72,6 @@ export function laterales({T,tex,add,box}){
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- geo.setIndex(indices)
+ geo.setIndex(indices);geo.computeVertexNormals()
  add(geo,material,0,0,0).name='Frentes fotografiados'
 }

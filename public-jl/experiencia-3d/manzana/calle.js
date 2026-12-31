@@ -1,3 +1,4 @@
+import {fotoPBR} from './fotografias.js'
 import {arquitectura} from './arquitectura.js?v=14'
 import {laterales} from "./laterales.js?v=11"
 import {avenida} from "./avenida.js?v=14"
@@ -6,10 +7,10 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
  const pi=Math.PI
  function tramo(mat,x0,x1,y0,y1,z){
    const t=mat.map.clone();t.repeat.x=x1-x0;t.offset.x=x0
-   const hoja=plane(-2.43+9.66*(x0+x1)/2,(y0+y1)/2,z,9.66*(x1-x0),y1-y0,basic(t))
+   const hoja=plane(-2.43+9.66*(x0+x1)/2,(y0+y1)/2,z,9.66*(x1-x0),y1-y0,x0>0?basic(t):fotoPBR(t))
    if(x0>0){
     hoja.name='Vidrio JL'
-    hoja.material=new T.MeshPhysicalMaterial({color:0xf3faff,transmission:.6,roughness:.1,ior:1.49,thickness:.012,transparent:false,opacity:1,depthWrite:false,side:T.DoubleSide,forceSinglePass:true})
+    hoja.material=new T.MeshPhysicalMaterial({color:0xf3faff,envMapIntensity:1.32,transmission:.6,roughness:.1,ior:1.49,thickness:.012,transparent:false,opacity:1,depthWrite:false,side:T.DoubleSide,forceSinglePass:true})
     hoja.renderOrder=1
     const franja=t.clone();franja.offset.y=.435;franja.repeat.y=.10
     const marca=new T.Mesh(new T.PlaneGeometry(9.66*(x1-x0),.31),basic(franja,{side:T.DoubleSide,transparent:true,opacity:.68,depthWrite:false}))
@@ -17,36 +18,12 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
    }
    return hoja
  }
- function mosaico(name,x,y,z,w,d,n,m){
-   const t=tex[name].map.clone();t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.repeat.set(n,m)
-   if(name!=='via'){const m=new T.MeshStandardMaterial({map:t,roughness:.86});floor(x,y,z,w,d,m).receiveShadow=true;scene.userData.anden=m;return}
-   const mapa=ctx.texture(1024,1024,c=>{
-    c.drawImage(t.image,0,0,1024,1024)
-    c.fillStyle='#5a565342';c.fillRect(32,168,238,145)
-    let sem=1241;const rnd=()=>((sem=sem*16807%2147483647)/2147483647)
-    for(let i=0;i<5;i++){
-     let a=24+rnd()*840,b=100+rnd()*700;c.beginPath();c.moveTo(a,b)
-     for(let k=0;k<32;k++){a+=rnd()*9-2;b+=rnd()*14-6;c.lineTo(a,b)}
-     c.strokeStyle='#2c231e78';c.lineWidth=.7+rnd()*1.6;c.stroke()
-    }
-   })
-   mapa.wrapS=mapa.wrapT=T.MirroredRepeatWrapping;mapa.repeat.copy(t.repeat)
-   const relieve=mapa.clone();relieve.colorSpace=T.NoColorSpace
-   const desgaste=ctx.texture(256,256,c=>{
-    c.fillStyle='#fafafa';c.fillRect(0,0,256,256)
-    for(let i=1;i<=64;i++){
-     const g=c.createRadialGradient(0,0,0,0,0,1)
-     g.addColorStop(0,'#77777788');g.addColorStop(1,'#77777700')
-     c.save();c.translate(i*173%256,i*i*11%256);c.scale(12+i%30,6+i%10);c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
-    }
-   })
-   desgaste.wrapS=desgaste.wrapT=T.MirroredRepeatWrapping;desgaste.repeat.set(75,75);desgaste.colorSpace=T.NoColorSpace
-   const suelo=floor(x,y,z,w,d,new T.MeshStandardMaterial({map:mapa,roughnessMap:desgaste,bumpMap:relieve,bumpScale:.011,roughness:.96}))
-   suelo.receiveShadow=true
- }
- tex.via.map.colorSpace=T.SRGBColorSpace
- mosaico('via',0,-.103,7,1220,1220,274,274)
- mosaico('losa',3,0,1.35,34,2.7,26,2)
+ const via=floor(0,-.103,7,1220,1220,tex.asfalto)
+ via.receiveShadow=true
+ const baldosa=tex.losa.map.clone();baldosa.wrapS=baldosa.wrapT=T.MirroredRepeatWrapping
+ baldosa.repeat.set(26,2)
+ const anden=scene.userData.anden=new T.MeshStandardMaterial({map:baldosa,roughness:.86})
+ floor(3,0,1.35,34,2.7,anden).receiveShadow=true
  box(3,-.066,2.73,34,.132,.12,0xaaa79e)
  for(let x=-13.5;x<20;x+=1.31)floor(x,.004,1.35,.074,2.69,0xa3624b)
  for(const z of [.08,2.53])floor(3,.005,z,34,.058,0x9c5641)
@@ -83,7 +60,7 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
   }
  }
  // Comercio de la esquina. Las dos tiendas quedan bajo la misma placa.
- plane(-11.75,2.08,-.03,4.5,4.16,tex.kikes)
+ plane(-11.75,2.08,-.03,4.5,4.16,fotoPBR(tex.kikes.map))
  for(let i=0;i<3;i++){
    const x=-8.31+i*2.36
    const reflejo=tex.vidrio.map.clone();reflejo.repeat.x=.33334;reflejo.offset.x=i/3
@@ -96,7 +73,7 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
  box(-5.98,3.61,.01,7.13,1.14,.48,0x42573d)
  box(-6,3.47,.415,7.1,.03,.025,0xabb0a6)
  const costado=tex.esquina.map.clone();costado.repeat.y=.35
- plane(-14,2.06,-5.15,10.4,4.12,basic(costado),-pi/2)
+ plane(-14,2.06,-5.15,10.4,4.12,fotoPBR(costado),-pi/2)
  laterales(ctx)
  arquitectura(ctx)
  // Fachada JL. Las divisiones siguen las juntas del vidrio original

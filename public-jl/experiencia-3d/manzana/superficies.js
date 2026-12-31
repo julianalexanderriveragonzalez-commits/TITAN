@@ -3,6 +3,13 @@ import {RGBELoader} from 'three/addons/loaders/RGBELoader.js'
 
 export async function superficies(tex){
  const loader=new T.TextureLoader()
+ const [map,normalMap,roughnessMap,bumpMap]=await Promise.all(['diff','nor_gl','rough','disp'].map(async tipo=>{
+  const t=await loader.loadAsync('/static/texturas/asphalt_04_'+tipo+'.jpg')
+  t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(224,224)
+  if(tipo==='diff')t.colorSpace=T.SRGBColorSpace
+  return t
+ }))
+ tex.asfalto=new T.MeshStandardMaterial({map,normalMap,roughnessMap,bumpMap,normalScale:new T.Vector2(.65,.65),bumpScale:.012})
  await Promise.all(['red_brick','concrete_wall_007'].map(async nombre=>{
   const [map,roughnessMap,bumpMap]=await Promise.all(['diff','rough','disp'].map(async tipo=>{
    const t=await loader.loadAsync('/static/texturas/'+nombre+'_'+tipo+'.jpg')

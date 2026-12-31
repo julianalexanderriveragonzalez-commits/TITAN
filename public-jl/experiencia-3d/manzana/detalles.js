@@ -1,56 +1,53 @@
-export function detalles({T,scene,box,add,plane,floor,tex,shadow,block,basic}){
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+export async function vegetacion(tex){
+ tex.arbol=(await new GLTFLoader().loadAsync('/static/modelos/arboles/arbol_jl.glb')).scene
+}
+export function detalles({T,scene,box,add,plane,floor,tex,shadow,block,texture}){
  block(6,4.1,4.12,1.87)
- // Follaje de la foto del separador, con máscara de cielo y borde irregular.
- const map=tex.hojas.map,canvas=document.createElement('canvas')
- canvas.width=247;canvas.height=198
- const c=canvas.getContext('2d');c.drawImage(map.image,0,0)
- const img=c.getImageData(0,0,247,198),d=img.data
- for(let i=0;i<d.length;i+=4){
-   const u=(i/4%247-124)/124,v=(Math.floor(i/988)-101)/104
-   if(d[i+2]>d[i+1]+3||d[i]>185||u*u+v*v>1+.071*Math.sin(35*u)+.045*Math.sin(55*v))d[i+3]=0
- }
- c.putImageData(img,0,0);map.image=canvas;map.needsUpdate=true
- const leaves=basic(map,{alphaTest:.46,side:T.DoubleSide})
- // Arbolado en los tramos de separador que continúan a ambos lados del cruce
- const puntos=[]
+ const puntos=[[-7.5,10.8],[3,10.9],[13,10.85]]
  for(let i=0;i<10;i++)puntos.push([-31-i*10.7,12.5-i*.15])
  for(let i=0;i<6;i++)puntos.push([26+9*i,12.86+i*.13])
- for(let i=0;i<8;i++)puntos.push([-15.13, -5-i*4.12])
+ for(let i=0;i<8;i++)puntos.push([-15.13,-5-i*4.12])
  for(let i=0;i<7;i++)puntos.push([24+i*10,1.95])
- function inst(geo,m,n,fn){
-  const batch=new T.InstancedMesh(geo,m,n)
-  for(let i=0;i<n;i++){
+ for(const [x,z] of puntos)block(x,z,.34,.34)
+ const copas=[]
+ tex.arbol.updateMatrixWorld()
+ tex.arbol.traverse(m=>{
+  if(!m.isMesh)return
+  const mat=m.material
+  if(mat.name==='Hojas'){mat.alphaTest=.5;mat.transparent=false;mat.alphaToCoverage=true}
+  const lote=new T.InstancedMesh(m.geometry,mat,puntos.length)
+  lote.name=mat.name;lote.castShadow=lote.receiveShadow=true
+  const matrices=puntos.map(([x,z],i)=>{
    const o=new T.Object3D()
-   fn(o,i);o.updateMatrix();batch.setMatrixAt(i,o.matrix)
+   o.position.set(x,i<3?.03:-.07,z);o.rotation.y=i*2.39
+   o.scale.setScalar(i<3?1.29:.79+.22*Math.sin(i*4.27))
+   o.updateMatrix();return o.matrix.multiply(m.matrixWorld)
+  })
+  copas.push({lote,matrices});scene.add(lote)
+ })
+ let ax=Infinity,az=Infinity
+ scene.userData.arboles=(pos,fps)=>{
+  if(Math.hypot(pos.x-ax,pos.z-az)<3)return
+  ax=pos.x;az=pos.z
+  for(const {lote,matrices} of copas){
+   let n=0
+   puntos.forEach(([x,z],i)=>{if(Math.hypot(x-ax,z-az)<(fps<49?56:88))lote.setMatrixAt(n++,matrices[i])})
+   lote.count=n;lote.instanceMatrix.needsUpdate=true;lote.computeBoundingSphere()
   }
-  if(m===leaves)batch.castShadow=true
-  scene.add(batch)
  }
- inst(new T.CylinderGeometry(.065,.145,1,9),new T.MeshLambertMaterial({color:0x664c39}),puntos.length,(o,i)=>{
-  const [x,z]=puntos[i];block(x,z,.24,.24)
-  o.position.set(x,1.85,z);o.scale.y=3.72;o.rotation.z=.044*Math.sin(i*42)
+ const sombras=new T.InstancedMesh(new T.PlaneGeometry(5,3.8),shadow,puntos.length)
+ puntos.forEach(([x,z],i)=>sombras.setMatrixAt(i,new T.Matrix4().makeRotationX(-Math.PI/2).setPosition(x+.5,i<3?.061:.009,z+.44)))
+ scene.add(sombras)
+ for(const [a,b] of [[-133,-27],[24,91]])for(let x=a;x<b;x+=4.5)floor(x,-.09,8.7,2.15,.088,0xe2c371)
+ const tapa=texture(256,256,c=>{
+  c.fillStyle='#413e39';c.fillRect(0,0,256,256)
+  c.strokeStyle='#171719';c.lineWidth=6
+  for(let r=22;r<130;r+=23){c.beginPath();c.arc(128,128,r,0,2*Math.PI);c.stroke()}
+  c.translate(128,128)
+  for(let i=0;i<18;i++){c.rotate(Math.PI/9);c.fillStyle='#797771';c.fillRect(28,0,83,3)}
  })
- inst(new T.PlaneGeometry(),leaves,puntos.length*3,(o,i)=>{
-  const j=Math.floor(i/3),[x,z]=puntos[j],s=(j>=16?2.64:4.6)+.62*Math.cos(j*43)
-  o.position.set(x,3.66+.45*Math.cos(j)+.09*(i%3),z)
-  o.scale.set(s,s*.86,1);o.rotation.y=i*1.045
- })
- inst(new T.PlaneGeometry(),shadow,puntos.length,(o,i)=>{
-  const [x,z]=puntos[i];o.position.set(x+1,.013,z+.59);o.rotation.x=-Math.PI/2;o.scale.set(6.3,4.5,1)
- })
- for(const [a,b] of [[-133,-27],[24,91]]){
-  for(let x=a;x<b;x+=4.5)floor(x,-.09,8.7,2.15,.088,0xe2c371)
- }
- for(const [a,b] of [[-7.5,10.8],[3,10.9],[13,10.85]]){
-   block(a,b,.35,.35)
-   add(new T.CylinderGeometry(.084,.175,4,13),0x6b5341,a,2,b)
-   for(let i=0;i<4;i++){
-    const angle=i*1.63+a,t=angle+.5
-    const copa=plane(a+.62*Math.cos(t),4.52+.44*Math.sin(angle*3),b+.54*Math.sin(t),3.44,3.71,leaves,angle)
-    copa.castShadow=true
-    const rama=add(new T.CylinderGeometry(.04,.106,2.02,7),0x544031,a+.27*Math.cos(t),3.19,b+.27*Math.sin(t))
-    rama.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(.63*Math.cos(t),1.82,.63*Math.sin(t)).normalize())
-   }
-   floor(a,-.093,b-1.96,6.7,4.6,shadow)
- }
+ const discos=new T.InstancedMesh(new T.CircleGeometry(.36,32),new T.MeshStandardMaterial({map:tapa,bumpMap:tapa,bumpScale:.014,roughness:.57,metalness:.52}),8)
+ ;[[-6,4.1],[14,5.6],[-20,8],[-21,-20],[-21,-35],[18,18.6],[41,6.3],[-38,17.4]].forEach(([x,z],i)=>discos.setMatrixAt(i,new T.Matrix4().makeRotationX(-Math.PI/2).setPosition(x,-.094,z)))
+ scene.add(discos)
 }

@@ -29,7 +29,7 @@ export function filtrar(scene,render,movil=false){
  const max=render.capabilities.getMaxAnisotropy(),vistas=new Set()
  function aplicar(t){
   if(!t?.isTexture||vistas.has(t)||t.isRenderTargetTexture)return
-  t.anisotropy=movil?Math.min(2,max):max;t.needsUpdate=true;vistas.add(t)
+  t.anisotropy=max;t.needsUpdate=true;vistas.add(t)
  }
  scene.traverse(o=>{
   for(const m of [o.material].flat())if(m){

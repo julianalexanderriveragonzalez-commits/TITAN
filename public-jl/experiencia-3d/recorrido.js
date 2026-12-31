@@ -1,3 +1,4 @@
+import {catalogo} from './manzana/fotografias.js'
 import {conversaciones} from './manzana/dialogos.js'
 import {superficies,entorno} from './manzana/superficies.js'
 import {clima} from "./manzana/clima.js?v=14"
@@ -5,7 +6,7 @@ import {medicion} from './manzana/medicion.js'
 import {agrupar,ambiente,cargarFachadas,construirInterseccionHeroJL} from './manzana/hero.js?v=14'
 import {transito,sonido} from './manzana/transito.js?v=14'
 import {barrio,ocupado,altura,radar,cargarMapa,actualizarMapa} from './manzana/barrio.js?v=14'
-import {detalles} from './manzana/detalles.js?v=14'
+import {detalles,vegetacion} from './manzana/detalles.js?v=14'
 import * as T from 'three'
 import {modelos,filtrar} from './manzana/modelos.js?v=14'
 import {avatar as persona} from './manzana/peatones.js?v=14'
@@ -14,15 +15,16 @@ import {calle} from './manzana/calle.js?v=14'
 const $=id=>document.getElementById(id),pi=Math.PI,V=T.Vector3,clamp=T.MathUtils.clamp,damp=T.MathUtils.damp
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.06,175)
 const movil=(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches)&&!location.search.includes('calidad=alta')
-const render=new T.WebGLRenderer({antialias:!movil&&devicePixelRatio<1.4,powerPreference:'high-performance'})
+const render=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
 render.transmissionResolutionScale=.5
+render.domElement.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh'
 document.body.prepend(render.domElement)
-const limiteDPR=Math.min(window.devicePixelRatio,1.5)
-let calidad=movil?Math.min(1,limiteDPR):limiteDPR
+let calidad=movil?.9:1
 const resize=()=>{
- render.setPixelRatio(calidad)
- render.setSize(innerWidth,innerHeight)
- camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.9?77:55;camera.updateProjectionMatrix()
+ const w=document.documentElement.clientWidth,h=document.documentElement.clientHeight
+ const dpr=Math.max(.85,calidad)*window.devicePixelRatio
+ render.setDrawingBufferSize(w,h,Math.max(Math.ceil(w*dpr)/w,Math.ceil(h*dpr)/h))
+ camera.aspect=w/h;camera.fov=camera.aspect<.9?77:55;camera.updateProjectionMatrix()
 }
 resize();addEventListener('resize',resize)
 scene.background=new T.Color(0xc7def4);scene.fog=new T.Fog(0xd6e4ed,46,134)
@@ -68,7 +70,7 @@ function block(x,z,w,d){obstacles.push([x-w/2-.29,x+w/2+.29,z-d/2-.29,z+d/2+.29]
 const doors=[]
 const tex={}
 function build(){
- const ctx={T,box,plane,add,block,floor,basic,cut,shadow,scene,tex,doors,photos,texture,surface,pi}
+ const ctx={T,render,box,plane,add,block,floor,basic,cut,shadow,scene,tex,doors,photos,texture,surface,pi}
  barrio(ctx);const start=scene.children.length;calle(ctx);construirInterseccionHeroJL(ctx);salon(ctx);detalles(ctx);scene.userData.local=scene.children.slice(start).filter(o=>o!==scene.userData.sky&&o.geometry?.parameters?.width!==1220&&o.geometry?.type!=="BoxGeometry")
  agrupar(scene,scene.userData.local)
 }
@@ -108,12 +110,13 @@ function show(title,n,copy){
  release();$('title').textContent=title;$('copy').innerHTML=copy
  if(!$('info').open)$('info').showModal()
 }
-$('help').onclick=()=>show('Explora el barrio',0,'Empuja el círculo hasta el borde para correr. Muévelo un poco para caminar. Mis ojos cambia a primera persona. En el mapa, JL indica el restaurante. Vistas cambia el punto de partida. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Calles de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>. Radio de 400 m · 205 tramos y 2.977 huellas OSM. Anchos, andenes, marcas y acabados aproximados. Activa Sonido y acércate a los vecinos o al mostrador para escuchar diálogos ficticios.<br>Modelos CC0 de <a href="https://tevy.dev/models" target="_blank">tevy</a>.')
+$('help').onclick=()=>show('Explora el barrio',0,'Empuja el círculo hasta el borde para correr. Muévelo un poco para caminar. Mis ojos cambia a primera persona. En el mapa, JL indica el restaurante. Vistas cambia el punto de partida. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Calles de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>. Radio de 400 m · 205 tramos y 2.977 huellas OSM. Anchos, andenes, marcas y acabados aproximados. <a href="./fotogrametria.html">Vista aérea de Google Maps 3D</a><br>Activa Sonido y acércate a los vecinos o al mostrador para escuchar diálogos ficticios.<br>Modelos CC0 de <a href="https://tevy.dev/models" target="_blank">tevy</a>.')
 $('closeInfo').onclick=()=>$('info').close()
 function valid(x,z){
  return trafico.libre(x,z)&&!ocupado(x,z)&&!obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)&&!peatones.some(l=>Math.hypot(l.root.position.x-x,l.root.position.z-z)<.51)
 }
 function frame(dt){
+ scene.userData.arboles(pos,cadencia)
  actualizarMapa(pos)
  elapsed+=dt
  scene.userData.asador(elapsed,pos)
@@ -191,13 +194,13 @@ function frame(dt){
  camera.position.copy(eye);camera.lookAt(focus)
 }
 async function init(){
- const files='costados hojas esquina horno losa mesa via vidrio atlas16'.split(' ')
+ const files='costados esquina horno losa mesa vidrio atlas16'.split(' ')
  const loader=new T.TextureLoader()
  const progreso=$('loading')
  let recibidos=0
  const secundarios=['barra','bebidas','roja']
  for(const n of secundarios)tex[n]=basic(texture(2,2,c=>{c.fillStyle="#615a52";c.fillRect(0,0,2,2)}))
- const listas=[cargarMapa(),superficies(tex),cargarFachadas(tex),...files.map(async name=>{
+ const listas=[catalogo(tex,render),vegetacion(tex),cargarMapa(),superficies(tex),cargarFachadas(tex),...files.map(async name=>{
  const map=await loader.loadAsync('./manzana/'+name+'.webp')
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;tex[name]=basic(map)
  })]
@@ -207,6 +210,7 @@ async function init(){
  await Promise.all(listas.map(p=>p.then(()=>estado('Calle 4 · '+(++recibidos)+' / '+listas.length))))
  estado('Preparando la calle y el restaurante…')
  await pausa()
+ tex.maxAniso=render.capabilities.getMaxAnisotropy()
  build()
  await pausa()
  // Agrupar la carpintería estática para reducir las llamadas de dibujo.
@@ -300,7 +304,7 @@ async function init(){
  progreso.replaceChildren();elapsed=0
  performance.mark('calle-lista')
  for(const n of secundarios)loader.load('./manzana/'+n+'.webp',t=>{
-  t.colorSpace=T.SRGBColorSpace;t.anisotropy=movil?2:render.capabilities.getMaxAnisotropy()
+  t.colorSpace=T.SRGBColorSpace;t.anisotropy=render.capabilities.getMaxAnisotropy()
   const m=tex[n];m.map.dispose();m.map=t
  })
  requestAnimationFrame(()=>modelos(render,recibir).then(()=>{if(!player.root.parent){first=true;$('camera').textContent='Mis ojos'}}).catch(console.warn))
@@ -316,8 +320,8 @@ async function init(){
   if(ahora-inicio>2000){
    const fps=Math.round(cuadros*1000/(ahora-inicio));inicio=ahora;cuadros=0
    if(!document.hidden&&!$('info').open){
-    cadencia=fps;$('fps').textContent=fps+' FPS'
-    const nueva=clamp(calidad+(fps<40?-.28:fps<55?-.13:fps>=59?.05:0),Math.min(.68,limiteDPR),movil?Math.min(1.15,limiteDPR):limiteDPR)
+    cadencia=fps;scene.userData.lento=fps<50;$('fps').textContent=fps+' FPS'
+    const nueva=clamp(calidad+(fps<40?-.28:fps<55?-.13:fps>=59?.05:0),.85,1)
     if(nueva!==calidad){calidad=nueva;resize()}
    }
   }

@@ -86,3 +86,19 @@ La proyección azimutal equidistante sobre WGS84 usa la posición solicitada com
 - google_maps_bridge.js se importa únicamente al solicitar una futura integración. conectarGoogle recibe un objeto con activar, GOOGLE_MAPS_API_KEY, mapa (JSON local), modo y visor. Se exige visor.atribucionesVisibles y visor.elemento para satelite o panorama. tiles delega en visor.cargarTiles(url, referencia), que debe implementar el renderizado georreferenciado y mostrar los créditos. No hay clave incluida ni cobertura comprobada.
 
 Datos © OpenStreetMap contributors · ODbL 1.0. Base derivada disponible en /static/datos/barrio_boyaca_mapa.json bajo https://opendatacommons.org/licenses/odbl/1-0/ . Atribución en https://www.openstreetmap.org/copyright .
+
+## Versión 19 · Nitidez, fotos y vista aérea
+
+La caminata en barrio-jl.html?v=19 mantiene el JSON local y no importa el visor aéreo. Se solicita MSAA al crear WebGL, se usa el máximo de anisotropía para las superficies y se ajusta el búfer entre el 85 % y el 100 % del DPR. El valor real depende de la GPU. Usar &medir=1 para el promedio y P95. Se reduce la distancia de los sectores y se actualizan con menor frecuencia las sombras si caen los FPS. La zona de vanos y rejas detallados ocupa 74 m alrededor de JL. Estos detalles son ilustrativos.
+
+Las fotos de la esquina mantienen la proyección de laterales.js. Los mapas de normales y rugosidad se derivan de la luminosidad de cada fotografía. No son mediciones de profundidad. Para los tres frentes de Calle 3A hay que cargar calle3a_01.jpg, calle3a_02.jpg y calle3a_03.jpg en public-jl/static/texturas/fachadas/, verificar la posición y poner activa en true para la entrada correspondiente de catalogo.json. Capturar de frente, encuadrando los dos pisos desde la acera hasta el techo, sin personas ni placas identificables. Se recomienda JPEG sRGB rectificado de 1024 a 1536 px. Las referencias de posición son los puntos medios en metros de la escena JL, en orden creciente de X. Las imágenes sustituyen únicamente ese paño conservando el alero y el zócalo. No usar capturas de Street View como texturas. La prueba tools/prueba_fachadas.mjs valida los tres vínculos geométricos sin fotos de sustitución.
+
+El visor fotogrametria.html usa Three 0.175.0, 3d-tiles-renderer 0.5.5 y el complemento GoogleCloudAuthPlugin. El centro se orienta en radianes con una altura elipsoidal inicial aproximada de 2540 m. Es una vista orbital independiente. La disponibilidad de edificios depende de la cobertura de Google. El archivo google_maps_bridge.js de la versión anterior sigue disponible para sus consumidores. El visor nuevo usa directamente aereo.js.
+
+La clave de navegador es visible para el cliente. Restringirla a Map Tiles API y al sitio https://jl-realismo-2.onrender.com/* y limitar la cuota en Google Cloud. Para uso puntual introducirla en el visor. El formulario no la persiste. Para uso permanente, en Render configurar GOOGLE_MAPS_API_KEY y añadir al final de Build Command el fragmento siguiente.
+
+    && node tools/configurar_google.mjs
+
+El comando escribe motor15/google.json únicamente en el despliegue. Conservar la copia vacía en Git. No publicar claves de servidor. Las solicitudes de pago comienzan al abrir Google Maps 3D. Para compilar instalar también 3d-tiles-renderer@0.5.5 y usar el mismo script de la versión 18.
+
+Recursos CC0 de Poly Haven. Asphalt 04, https://polyhaven.com/a/asphalt_04, mapas JPEG a 768 px. Tree Small 02, https://polyhaven.com/a/tree_small_02, tronco y ramas simplificados con meshoptimizer. La copa utiliza planos en las posiciones agrupadas del follaje original y una máscara sobre el recorte local de hojas.webp. 34 instancias, alphaTest de 0.5, sin identificación botánica ni medición del arbolado individual.
