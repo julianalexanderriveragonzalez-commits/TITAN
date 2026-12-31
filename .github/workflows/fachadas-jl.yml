@@ -1,0 +1,30 @@
+name: Catalogar fachadas JL
+on:
+  push:
+    branches: [jl/realismo-2]
+    paths: ['public-jl/static/fotos_barrio/**', 'public-jl/static/datos/barrio_boyaca_mapa.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fachadas-jl
+  cancel-in-progress: true
+jobs:
+  catalogo:
+    if: github.ref == 'refs/heads/jl/realismo-2'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'Pillow>=11,<14'
+      - run: python tools/fachadas.py
+      - run: |
+          git add public-jl/static/datos/fachadas_trianguladas.json
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'JL · Actualizar catálogo GPS'
+          git push origin HEAD:jl/realismo-2
