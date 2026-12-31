@@ -11,11 +11,12 @@ import {salon} from './manzana/salon.js?v=14'
 import {calle} from './manzana/calle.js?v=14'
 const $=id=>document.getElementById(id),pi=Math.PI,V=T.Vector3,clamp=T.MathUtils.clamp,damp=T.MathUtils.damp
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.06,175)
-const render=new T.WebGLRenderer({antialias:devicePixelRatio<1.4})
+const movil=(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches)&&!location.search.includes('calidad=alta')
+const render=new T.WebGLRenderer({antialias:!movil&&devicePixelRatio<1.4,powerPreference:'high-performance'})
 render.transmissionResolutionScale=.5
 document.body.prepend(render.domElement)
 const limiteDPR=Math.min(window.devicePixelRatio,1.75)
-let calidad=limiteDPR
+let calidad=movil?Math.min(1,limiteDPR):limiteDPR
 const resize=()=>{
  render.setPixelRatio(calidad)
  render.setSize(innerWidth,innerHeight)
@@ -33,7 +34,7 @@ const box=(x,y,z,w,h,d,m)=>add(new T.BoxGeometry(w,h,d),m,x,y,z)
 function plane(x,y,z,w,h,m,a=0){const o=add(new T.PlaneGeometry(w,h),m,x,y,z);o.rotation.y=a;return o}
 function floor(x,y,z,w,d,m){const o=plane(x,y,z,w,d,m);o.rotation.x=-pi/2;return o}
 function texture(w,h,draw){
- const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h)
+ const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d',{willReadFrequently:true}),w,h)
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=2
  return t
 }
@@ -73,7 +74,7 @@ function build(){
 const avatar=(...args)=>persona(...args,{scene,floor,shadow,damp})
 const joy=new T.Vector2(),keys=new Set(),pad=$('pad'),knob=$('knob')
 let padId,viewId,ox,oy,yaw=0,pitch=.15,player,locals=[],opened=0,elapsed=0
-const v=new V(),focus=new V(),eye=new V(),pos=new V()
+const ejeY=new V(0,1,0),v=new V(),focus=new V(),eye=new V(),pos=new V()
 function reset(){
  pos.set(-.91,-.103,9.24);v.set(0,0,0);yaw=-.092;pitch=.012
  player.root.rotation.y=pi;elapsed=0;eye.set(-1.33,1.31,13.68)
@@ -98,7 +99,7 @@ screen3d.onpointermove=e=>{
 screen3d.onlostpointercapture=()=>viewId=null
 addEventListener('keydown',e=>keys.add(e.code));addEventListener('keyup',e=>keys.delete(e.code))
 addEventListener('blur',release)
-$('home').onclick=()=>{reset();indice=0;$('note').textContent='Camina con el círculo · Desliza para mirar'}
+$('home').onclick=()=>{reset();indice=0;$('note').textContent='Empuja hasta el borde para correr'}
 const map=radar()
 let first=false
 $('camera').onclick=()=>{first=!first;$('camera').textContent=first?'Avatar':'Mis ojos'}
@@ -106,7 +107,7 @@ function show(title,n,copy){
  release();$('title').textContent=title;$('copy').innerHTML=copy
  if(!$('info').open)$('info').showModal()
 }
-$('help').onclick=()=>show('Explora el barrio',0,'Mis ojos cambia a primera persona. En el mapa, JL indica el restaurante. Vistas cambia el punto de partida. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Calles de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>. Fachadas y anchos aproximados. El área tiene límites. Personajes de prueba y diálogos ficticios.<br>Modelos CC0 de <a href="https://tevy.dev/models" target="_blank">tevy</a>.')
+$('help').onclick=()=>show('Explora el barrio',0,'Empuja el círculo hasta el borde para correr. Muévelo un poco para caminar. Mis ojos cambia a primera persona. En el mapa, JL indica el restaurante. Vistas cambia el punto de partida. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Calles de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>. Fachadas y anchos aproximados. El área tiene límites. Personajes de prueba y diálogos ficticios.<br>Modelos CC0 de <a href="https://tevy.dev/models" target="_blank">tevy</a>.')
 $('closeInfo').onclick=()=>$('info').close()
 function valid(x,z){
  return trafico.libre(x,z)&&!ocupado(x,z)&&!obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)&&!locals.some(l=>Math.hypot(l.root.position.x-x,l.root.position.z-z)<.51)
@@ -116,23 +117,30 @@ function frame(dt){
  scene.userData.asador(elapsed,pos)
  const key=(a,b)=>+(keys.has('Key'+a)||keys.has('Arrow'+b))
  const input=new V(joy.x+key('D','Right')-key('A','Left'),0,joy.y+key('S','Down')-key('W','Up')).clampLength(0,1)
- input.applyAxisAngle(new V(0,1,0),yaw).multiplyScalar(1.58)
- v.lerp(input,1-Math.exp(-11*dt))
+ const intensidad=input.length()
+ const correr=T.MathUtils.smoothstep(intensidad,.53,.93)
+ const rapidez=keys.has('ShiftLeft')||keys.has('ShiftRight')?2.1:3.15+2.45*correr
+ input.applyAxisAngle(ejeY,yaw).multiplyScalar(rapidez)
+ v.lerp(input,1-Math.exp(-(intensidad?19:28)*dt))
  const x=pos.x,z=pos.z
- if(valid(x+v.x*dt,z))pos.x+=v.x*dt
- if(valid(pos.x,z+v.z*dt))pos.z+=v.z*dt
+ const pasos=Math.max(1,Math.ceil(v.length()*dt/.105))
+ for(let i=0;i<pasos;i++){
+  const nx=pos.x+v.x*dt/pasos,nz=pos.z+v.z*dt/pasos
+  if(valid(nx,pos.z))pos.x=nx
+  if(valid(pos.x,nz))pos.z=nz
+ }
  pos.y=damp(pos.y,pos.x>-15&&pos.x<23&&Math.abs(pos.z-10.9)<.77?.05:altura(pos.x,pos.z),23,dt)
  const dist=Math.hypot(pos.x-x,pos.z-z)
  if(dist>dt*.05){
   const delta=Math.atan2(pos.x-x,pos.z-z)-player.root.rotation.y
   player.root.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-13*dt))
  }
- player.root.position.copy(pos);player.step(dt,dist)
+ player.root.position.copy(pos);if(!first)player.step(dt,dist);if(player.shade)player.shade.visible=!first
  opened=damp(opened,Math.abs(pos.z)<2.8&&Math.abs(pos.x)<2?1:0,6,dt)
  for(const {door,s,base} of doors)door.position.x=base+s*1.74*opened
  let near=false
- mesero.root.visible=pos.distanceTo(mesero.root.position)<32;mesero.shade.visible=mesero.root.visible
- if(mesero.root.visible){mesero.step(dt,0);if(pos.z<0&&pos.distanceTo(mesero.root.position)<3.3)mesero.servir()}
+ if(mesero){mesero.root.visible=pos.distanceTo(mesero.root.position)<32;mesero.shade.visible=mesero.root.visible
+ if(mesero.root.visible){mesero.step(dt,0);if(pos.z<0&&pos.distanceTo(mesero.root.position)<3.3)mesero.servir()}}
  for(const [i,l] of locals.entries()){
   const p=l.root.position,d=p.distanceTo(pos)
   l.shade.visible=d<=45;if(d>45){l.root.visible=false;continue}
@@ -145,7 +153,7 @@ function frame(dt){
   }
  }
  const inside=pos.z<0&&pos.z>-9&&pos.x>-2.18&&pos.x<7,entry=Math.abs(pos.x)<4.6&&pos.z>=0&&pos.z<4.6
- const cercaVidrio=Math.hypot(pos.x-2.4,pos.z)<(cadencia<52?7:12)
+ const cercaVidrio=!movil&&Math.hypot(pos.x-2.4,pos.z)<(cadencia<52?7:12)
  for(const panel of cristales)panel.o.material=cercaVidrio?panel.fisico:panel.ligero
  luz(pos);const agua=actualizarClima(dt,pos,inside,cadencia);audio(trafico.paso(dt,pos,agua),inside,agua)
  const street=map(pos.x,pos.z,yaw,elapsed)
@@ -175,7 +183,7 @@ function frame(dt){
   const X=pos.x+r*ray.x,Z=pos.z+r*ray.z,Y=focus.y+r*ray.y
   if(Y<.13||ocupado(X,Z)||(Z<0&&Z>-9&&X>-2.3&&X<7.1&&Y>2.89)||(Math.abs(Z)<.18&&X>-14&&X<20.2&&(Math.abs(X)>1.64*opened||Y>2.82))){length=Math.max(.09,r-.15);break}
  }
- eye.lerp(ray.multiplyScalar(length).add(focus),1-Math.exp(-15*dt))
+ eye.lerp(ray.multiplyScalar(length).add(focus),1-Math.exp(-19*dt))
  if(eye.distanceTo(focus)>length+.03)eye.copy(ray)
  player.root.visible=eye.distanceTo(focus)>.96
  camera.position.copy(eye);camera.lookAt(focus)
@@ -183,11 +191,20 @@ function frame(dt){
 async function init(){
  const files='costados hojas barra bebidas esquina horno losa mesa roja via vidrio'.split(' ')
  const loader=new T.TextureLoader()
- const [asset]=await Promise.all([modelos(render),cargarFachadas(tex),...[2,4,6,8,14,21].map(load),...files.map(async name=>{
+ const progreso=$('loading')
+ let recibidos=0
+ const listas=[cargarFachadas(tex),...[4,6,21].map(load),...files.map(async name=>{
  const map=await loader.loadAsync('./manzana/'+name+'.webp')
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;tex[name]=basic(map)
- })])
+ })]
+ const pausa=()=>new Promise(r=>requestAnimationFrame(r))
+ const estado=t=>{progreso.textContent=t;performance.mark(t)}
+ estado('Cargando la Calle 4…')
+ await Promise.all(listas.map(p=>p.then(()=>estado('Calle 4 · '+(++recibidos)+' / '+listas.length))))
+ estado('Preparando la calle y el restaurante…')
+ await pausa()
  build()
+ await pausa()
  // Agrupar la carpintería estática para reducir las llamadas de dibujo.
  const boxes=scene.children.filter(o=>!o.isInstancedMesh&&o.geometry?.type==='BoxGeometry')
  const batch=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),boxes.length)
@@ -198,13 +215,23 @@ async function init(){
    batch.setColorAt(i,o.material.color);scene.remove(o);o.geometry.dispose();o.material.dispose()
  })
  batch.castShadow=batch.receiveShadow=true;scene.add(batch)
- trafico=transito(scene,asset,shadow)
- actualizarClima=clima(scene,camera,tex,texture,$('clima'),render)
+ trafico={libre:()=>true,paso:()=>0}
+ player={root:new T.Group(),step(){}}
+ block(4.43,-7.12,1.21,1.56)
+ function recibir(n,asset){
+  if(n==='protagonista'){
+   const anterior=player.root
  player=avatar(asset.protagonista,1.72,0x8f3229)
  locals=[avatar(asset.protagonista,1.63,0xf2bd3c),avatar(asset.protagonista,1.79,0x214963)]
  locals.forEach((l,i)=>{l.root.position.set(i?6:-6,0,i?2.59:2.16);l.dir=i?-1:1})
- mesero=avatar(asset.mesero,1.73,0x832318)
- mesero.root.position.set(4.43,0,-7.51);block(4.43,-7.12,1.21,1.56)
+
+   player.root.position.copy(pos);player.root.rotation.copy(anterior.rotation)
+   player.root.visible=!first
+   $('camera').disabled=false;$('camera').textContent=first?'Avatar':'Mis ojos'
+  }
+  if(n==='mesero'){
+   mesero=avatar(asset.mesero,1.73,0x832318)
+ mesero.root.position.set(4.43,0,-7.51)
  const tray=mesero.root.getObjectByName('Bandeja')
  const plato=new T.Mesh(new T.CylinderGeometry(.19,.152,.028,22),new T.MeshStandardMaterial({color:0xfffaf5}))
  tray.add(plato)
@@ -212,8 +239,16 @@ async function init(){
   const comida=new T.Mesh(new T.SphereGeometry(.055,10,7),new T.MeshStandardMaterial({color:x?0xe5ab52:0x9e4616}))
   comida.position.set(x,.05,0);tray.add(comida)
  }
+
+  }
+  if(['taxi_amarillo','camion_estacas','moto','auto'].every(k=>asset[k])&&!trafico.activo){
+   trafico=transito(scene,asset,shadow);trafico.activo=true
+  }
+  filtrar(asset[n].scene,render,movil)
+ }
+ actualizarClima=clima(scene,camera,tex,texture,$('clima'),render,movil)
  cristales=scene.getObjectsByProperty("name","Vidrio JL").map(o=>({o,fisico:o.material,ligero:new T.MeshStandardMaterial({transparent:true,opacity:.24,metalness:.58,roughness:.12,color:0xa4bec9,depthWrite:false,side:T.DoubleSide,forceSinglePass:true})}))
- filtrar(scene,render)
+ filtrar(scene,render,movil)
  reset()
  if(new URLSearchParams(location.search).get('vista')==='avenida'){
   pos.set(-5.8,-.103,12.25);yaw=-.56;pitch=.014;player.root.rotation.y=pi+yaw
@@ -228,25 +263,40 @@ async function init(){
    player.root.rotation.y=pi+yaw
    if(!first)$('camera').click()
  }
- $('loading').replaceChildren()
+ if(movil){
+  render.shadowMap.enabled=false
+  scene.traverse(o=>{if(o.isDirectionalLight)o.castShadow=false})
+ }
+ $('camera').disabled=true;$('camera').textContent='Mis ojos'
+ estado('Abriendo el recorrido…')
+ await pausa()
+ frame(0)
+ render.render(scene,camera)
+ await pausa()
+ progreso.replaceChildren();elapsed=0
+ performance.mark('calle-lista')
+ requestAnimationFrame(()=>modelos(render,recibir).then(()=>{if(!player.root.parent){first=true;$('camera').textContent='Mis ojos'}}).catch(console.warn))
  const clock=new T.Clock()
  const medir=medicion()
  let inicio=performance.now(),cuadros=0
 
 
  render.setAnimationLoop(()=>{
-  const dt=Math.min(clock.getDelta(),.085)
+  const dt=Math.min(clock.getDelta(),.16)
   const ahora=performance.now();cuadros++
   medir(ahora,$("info").open)
   if(ahora-inicio>2000){
    const fps=Math.round(cuadros*1000/(ahora-inicio));inicio=ahora;cuadros=0
    if(!document.hidden&&!$('info').open){
     cadencia=fps;$('fps').textContent=fps+' FPS'
-    const nueva=clamp(calidad+(fps<40?-.28:fps<55?-.13:fps>=59?.05:0),Math.min(.75,limiteDPR),limiteDPR)
+    const nueva=clamp(calidad+(fps<40?-.28:fps<55?-.13:fps>=59?.05:0),Math.min(.68,limiteDPR),movil?Math.min(1.15,limiteDPR):limiteDPR)
     if(nueva!==calidad){calidad=nueva;resize()}
    }
   }
-  if(!$("info").open){frame(dt);render.render(scene,camera)}
+  if(!$("info").open&&!document.hidden){
+   frame(dt)
+   render.render(scene,camera)
+  }
  })
 }
 init().catch(e=>{console.error(e);$('loading').innerHTML='No se pudo cargar la escena.<button onclick="location.reload()">Reintentar</button>'})

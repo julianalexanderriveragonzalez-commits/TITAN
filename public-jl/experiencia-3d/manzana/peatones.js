@@ -30,7 +30,7 @@ export function avatar(asset,height,color,{scene,floor,shadow,damp}){
    if(resto<=dt){accion.stop();accion=null;mix=0}
   }
   idle.setEffectiveWeight((1-weight)*(1-mix));walk.setEffectiveWeight(weight*(1-mix))
-  walk.timeScale=dist*walk.getClip().duration/(Math.max(.001,dt)*1.48*height/1.72)
+  walk.timeScale=Math.min(1.92,dist*walk.getClip().duration/(Math.max(.001,dt)*1.48*height/1.72))
   mixer.update(dt)
   shade.position.copy(root.position);shade.position.y+=.009
  }}

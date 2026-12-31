@@ -1,4 +1,4 @@
-# Duitama 3D JL · Intersección 14
+# Duitama 3D JL · Intersección 15
 
 Para una instalación independiente, conserva la estructura del paquete y sirve public-jl por HTTP. Desde la carpeta descomprimida ejecuta `python -m http.server 8080 --directory public-jl` y abre http://localhost:8080/experiencia-3d/barrio-jl.html?v=14 . Requiere WebGL 2 e Internet para Three.js 0.175.0 y sus complementos de jsDelivr. En el proyecto existente se publica solo la rama jl/realismo-2. No reemplaces la página de pedidos.
 
@@ -48,3 +48,11 @@ arquitectura.js modela los paños visibles, las columnas, los forjados y los van
 Para evaluar el teléfono usa ?v=14&vista=esquina&medir=1 y repite con &clima=lluvia. Anota modelo, orientación, FPS y P95. La medición permite comparar la misma escena en cada dispositivo.
 
 El vidrio físico de las hojas automáticas se usa a menos de 12 m del centro del frente. Cuando cae la cadencia bajo 52 FPS se reserva para los 7 m más cercanos. Más lejos se usa vidrio reflectante simplificado. El cambio evita renderizar la transmisión lejos de la entrada.
+
+## Versión 15
+
+La página carga el paquete local motor15/juego.js. Después del primer render se cargan los seis GLB por pares. Las texturas Basis y el motor se sirven desde el mismo sitio. El decodificador Draco externo se reserva para posibles sustituciones de modelos. Para recompilar desde experiencia-3d instala three@0.175.0 y esbuild@0.28.2 y ejecuta sh motor15/crear.sh con esbuild en PATH.
+
+El control táctil alcanza 5,6 m/s al empujar hasta el borde. Para caminar desliza hasta la mitad. El teclado corre por defecto y Mayús permite caminar. La animación existente se acelera con un límite de cadencia. Las comprobaciones de colisión subdividen el desplazamiento en tramos máximos de 10,5 cm.
+
+En pantalla táctil se conservan sombras de contacto y se reducen resolución, filtrado y reflejos. Se omiten la transmisión física, el mapa de sombras y el entorno PMREM en modo ligero. Añade &calidad=alta a una URL con ?v=15 para recuperar esos efectos.

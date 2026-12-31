@@ -2,7 +2,7 @@ import * as T from 'three'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 
 // Un solo mapa de ruido para el cielo, el agua y las laderas.
-export function clima(scene,camera,tex,texture,button,render){
+export function clima(scene,camera,tex,texture,button,render,movil){
  const params=new URLSearchParams(location.search)
  const estados=['Sol','Atardecer','Lluvia']
  let modo=Math.max(0,['sol','tarde','lluvia'].indexOf(params.get('clima')))
@@ -56,10 +56,12 @@ export function clima(scene,camera,tex,texture,button,render){
   }
  })
  env.mapping=T.EquirectangularReflectionMapping
+ if(!movil){
  const pmrem=new T.PMREMGenerator(render)
  env.anisotropy=render.capabilities.getMaxAnisotropy()
  scene.environment=pmrem.fromEquirectangular(env).texture
  pmrem.dispose();env.dispose();scene.environmentIntensity=.56
+ }else env.dispose()
  const fotos=new Map()
  scene.traverse(o=>{
   const m=o.material
@@ -84,7 +86,7 @@ export function clima(scene,camera,tex,texture,button,render){
  // Reflejo planar de baja resolución reservado a la lluvia. El asfalto sigue visible.
  const shader=Reflector.ReflectorShader
  const charco=new Reflector(new T.PlaneGeometry(1100,1100),{
-  textureWidth:288,textureHeight:288,multisample:0,clipBias:.001,
+  textureWidth:movil?144:288,textureHeight:movil?144:288,multisample:0,clipBias:.001,
   shader:{...shader,vertexShader:shader.vertexShader.replace('varying vec4 vUv;', 'varying vec4 vUv; varying vec2 calle;').replace('vUv =','calle=position.xy; vUv ='),
   fragmentShader:comun+`
    varying vec4 vUv;varying vec2 calle;uniform sampler2D tDiffuse;
@@ -144,9 +146,9 @@ export function clima(scene,camera,tex,texture,button,render){
   road.material.roughness=.96-.81*r
   road.material.color.setRGB(.55-.39*r,.53-.34*r,.52-.29*r)
   for(const [m,c] of fotos)m.color.copy(c).multiplyScalar(1-.48*r).multiplyScalar(1-.08*a)
-  intervalo=fps<48?.14:.064
+  intervalo=movil?.22:fps<48?.14:.064
   geo.setDrawRange(0,fps<48?2200:3700)
-  charco.visible=r>.025&&!inside
+  charco.visible=r>.025&&!inside&&(!movil||fps>=42)
   gotas.visible=r>.015
   return r
  }

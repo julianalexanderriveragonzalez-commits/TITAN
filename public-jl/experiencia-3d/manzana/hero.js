@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
-const archivos=['aviso','frente','obra','kikes','turquesa','altacava']
+const archivos=['aviso','frente','obra','kikes','turquesa']
 export function cargarFachadas(tex){
  const loader=new T.TextureLoader()
  return Promise.all(archivos.map(async n=>{
