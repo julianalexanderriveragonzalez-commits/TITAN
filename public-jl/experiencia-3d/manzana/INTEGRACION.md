@@ -56,3 +56,10 @@ La página carga el paquete local motor15/juego.js. Después del primer render s
 El control táctil alcanza 5,6 m/s al empujar hasta el borde. Para caminar desliza hasta la mitad. El teclado corre por defecto y Mayús permite caminar. La animación existente se acelera con un límite de cadencia. Las comprobaciones de colisión subdividen el desplazamiento en tramos máximos de 10,5 cm.
 
 En pantalla táctil se conservan sombras de contacto y se reducen resolución, filtrado y reflejos. Se omiten la transmisión física, el mapa de sombras y el entorno PMREM en modo ligero. Añade &calidad=alta a una URL con ?v=15 para recuperar esos efectos.
+
+## Versión 16
+El botón abre barrio-jl.html?v=16&vista=esquina y el módulo local motor15/juego16.js. Se compila como en v15. No se necesita CDN para estos seis modelos. El atlas16.webp conserva seis regiones de las fotos 04, 06 y frente-original. Barra, bebidas y nevera roja se solicitan tras la primera imagen. Cada vehículo se incorpora al terminar su descarga.
+
+Running_A de Kay Lousberg, KayKit Character Animations 1.1, CC0. Adaptación previa de rotaciones y altura para el esqueleto casual-walker. No es Mixamo. Archivo Rig_Medium_MovementBasic.glb, Git blob 08b16c9239fd020b7f503238a7bccdf10a57ea30 en https://github.com/NoLimitNexus/game-models/tree/d188ebf93ceb3c4b95ba9bc6b1856cd1fd34915d/library/animations y licencia en licenses/kaykit-character-animations.txt. En ejecución AnimationMixer mezcla idle, walk y run. Los peatones utilizan el mismo esqueleto y cambian de geometría a 20 m y 17 m.
+
+El medidor &medir=1 presenta el tiempo hasta calle-lista desde navegación, resolución, llamadas y triángulos del último render y tras 30 s el P95 de intervalos del bucle. No mide latencia del botón de la tienda ni tiempo físico de GPU. Repetir con &clima=lluvia y &calidad=alta.

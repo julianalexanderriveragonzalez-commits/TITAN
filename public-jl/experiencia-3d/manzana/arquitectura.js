@@ -22,8 +22,9 @@ export function arquitectura({T,scene,texture,tex,box,plane,basic,shadow,floor})
    c.fillStyle=i%2?'#ffffff46':'#1208012f';c.fillRect(Math.random()*256,Math.random()*256,1,1)
   }
  }))
- const concreto=pbr({map:grano,bumpMap:grano,bumpScale:.019,color:0xb7b3ad})
- const granito=pbr({map:grano,bumpMap:grano,bumpScale:.003,color:0x28252a,roughness:.2,metalness:.29})
+ const micro=grano.clone();micro.colorSpace=T.NoColorSpace
+ const concreto=pbr({map:grano,bumpMap:micro,bumpScale:.019,color:0xb7b3ad})
+ const granito=pbr({map:grano,bumpMap:micro,bumpScale:.003,color:0x28252a,roughness:.2,metalness:0})
  const ladrillo=repetir(texture(512,512,c=>{
   c.fillStyle='#a4988b';c.fillRect(0,0,512,512)
   for(let j=0;j<8;j++)for(let i=-1;i<4;i++){
@@ -33,7 +34,14 @@ export function arquitectura({T,scene,texture,tex,box,plane,basic,shadow,floor})
    c.fillStyle='#411e1827';for(let k=1;k<16;k++)c.fillRect(x+k*8,y+3,1,57)
   }
  }))
- const barro=pbr({map:ladrillo,bumpMap:ladrillo,bumpScale:.04,roughness:.91})
+ const juntas=repetir(texture(256,256,c=>{
+  c.fillStyle='#444';c.fillRect(0,0,256,256)
+  for(let j=0;j<8;j++)for(let i=-1;i<4;i++){
+   c.fillStyle='#cfcfcf';c.fillRect(i*64+32*(j%2)+1,j*32+1,62,30)
+  }
+ }))
+ juntas.colorSpace=T.NoColorSpace
+ const barro=pbr({map:ladrillo,bumpMap:juntas,bumpScale:.023,roughness:.91})
  const hierro=pbr({color:0x393534,metalness:.67}),oculto=pbr({color:0x3a3735})
  const verde=pbr({color:0x3e563b,roughness:.61})
  for(const y of [4.23,6.51,10.32,13.75]){

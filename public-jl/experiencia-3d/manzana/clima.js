@@ -91,12 +91,12 @@ export function clima(scene,camera,tex,texture,button,render,movil){
   fragmentShader:comun+`
    varying vec4 vUv;varying vec2 calle;uniform sampler2D tDiffuse;
    void main(){
-    float agua=smoothstep(.4,.65,fb(calle*.78));
+    float agua=smoothstep(.57-.15*lluvia,.73-.1*lluvia,fb(calle*.58));
     vec2 uv=vUv.xy/vUv.w;
     float gotas=n(calle*26.+tiempo*7.)-.5;
     uv.y+=(gotas*.015+.02*(n(calle*7.)-.5))*(1.5-agua);
     vec3 c=texture2D(tDiffuse,uv).rgb;
-    gl_FragColor=vec4(c,lluvia*(.12+.39*agua));
+    gl_FragColor=vec4(c,lluvia*(.065+.52*agua));
     #include <colorspace_fragment>
    }`}})
  Object.assign(charco.material.uniforms,uniforms)
@@ -144,6 +144,8 @@ export function clima(scene,camera,tex,texture,button,render,movil){
   scene.fog.color.copy(bruma).lerp(ambar,a).lerp(nuboso,r)
   scene.fog.density=.012+.012*r
   road.material.roughness=.96-.81*r
+  scene.userData.anden.roughness=.86-.51*r
+  scene.userData.anden.color.setScalar(1-.36*r)
   road.material.color.setRGB(.55-.39*r,.53-.34*r,.52-.29*r)
   for(const [m,c] of fotos)m.color.copy(c).multiplyScalar(1-.48*r).multiplyScalar(1-.08*a)
   intervalo=movil?.22:fps<48?.14:.064

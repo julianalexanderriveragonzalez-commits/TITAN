@@ -57,7 +57,7 @@ function vehiculo(tipo,assets,shadow){
   let m=o.material,n=m.name
   if(/^(paint|sport-motorcycle_body)/.test(n)){
    if(!m.isMeshPhysicalMaterial){const p=new T.MeshPhysicalMaterial();T.MeshStandardMaterial.prototype.copy.call(p,m);m=o.material=p}
-   m.clearcoat=1;m.clearcoatRoughness=.19;m.metalness=.36;m.roughness=.26
+   m.clearcoat=1;m.clearcoatRoughness=.19;m.metalness=0;m.roughness=.29
   }
   if(m.transmission)m.transmission=0
   if(n==='glass'||n==='tint'){
@@ -109,18 +109,28 @@ function motociclista(g){
  unir()
 }
 export function transito(scene,assets,shadow){
- const parqueado=vehiculo('Plata',assets,shadow)
- parqueado.g.position.set(6,-.103,4.1);parqueado.g.rotation.y=pi;scene.add(parqueado.g)
- parqueado.mancha.visible=false
- const coches=[['Taxi',28,7,-5.3],['Moto',-19,16.2,7],['Reparto',-46,20.3,4.5]].map(([tipo,x,z,v])=>{
-  const {g,ruedas,freno,mancha}=vehiculo(tipo,assets,shadow)
+ let parqueado
+ const coches=[],creados=new Set()
+ const rutas=[['Taxi',28,7,-5.3],['Moto',-19,16.2,7],['Reparto',-46,20.3,4.5]]
+ function agregar(n,assets){
+   if(creados.has(n))return
+   if(n==='auto'){
+    parqueado=vehiculo('Plata',assets,shadow)
+    parqueado.g.position.set(6,-.103,4.1);parqueado.g.rotation.y=pi;scene.add(parqueado.g)
+    parqueado.mancha.visible=false;creados.add(n);return
+   }
+   const ruta=rutas.find(([tipo])=>archivo[tipo]===n)
+   if(!ruta)return
+   const [tipo,x,z,v]=ruta
+   const {g,ruedas,freno,mancha}=vehiculo(tipo,assets,shadow)
+   creados.add(n)
   scene.add(g);g.position.set(x,-.103,z);g.rotation.y=v<0?pi:0
-  return {g,ruedas,freno,mancha,v,vel:v,z,r:tipo==='Moto'?1.1:2.68,w:tipo==='Moto'?.34:.95}
- })
- return {
+  coches.push({g,ruedas,freno,mancha,v,vel:v,z,r:tipo==='Moto'?1.1:2.68,w:tipo==='Moto'?.34:.95})
+ }
+ return {agregar,
   libre(x,z){return !coches.some(({g,r,w})=>Math.abs(g.position.x-x)<r+.26&&Math.abs(g.position.z-z)<w+.26)},
   paso(dt,pos,agua=0){
-   parqueado.g.visible=pos.distanceTo(parqueado.g.position)<70
+   if(parqueado)parqueado.g.visible=pos.distanceTo(parqueado.g.position)<70
    let intensidad=0
    for(const c of coches){
     const p=c.g.position,s=Math.sign(c.v)

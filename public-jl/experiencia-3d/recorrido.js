@@ -39,13 +39,11 @@ function texture(w,h,draw){
  return t
 }
 const basic=(map,extra)=>new T.MeshBasicMaterial({map,toneMapped:false,...extra})
-const url=n=>'./fotos/'+(n===22?'esquina-jl':n===21?'frente-original':String(n).padStart(2,'0'))+'.webp'
 const photos={}
-async function load(n){const img=new Image();img.src=url(n);await img.decode();photos[n]=img}
-// Coordenadas de recorte en una copia de referencia de 360 × 270
+const cortes={40:0,310:204,66:272,16:416,0:516,111:652}
 function cut(n,x,y,w,h){
- const img=photos[n]
- return basic(texture(Math.ceil(w*2.84),Math.ceil(h*2.84),(c,W,H)=>c.drawImage(img,x*img.width/360,y*img.height/270,w*img.width/360,h*img.height/270,0,0,W,H)))
+ const img=tex.atlas16.map.image
+ return basic(texture(Math.ceil(w*2.84),Math.ceil(h*2.84),(c,W,H)=>c.drawImage(img,cortes[x],0,W,H,0,0,W,H)))
 }
 const shadow=basic(texture(128,128,c=>{
  const g=c.createRadialGradient(64,64,0,64,64,64)
@@ -144,7 +142,7 @@ function frame(dt){
  for(const [i,l] of locals.entries()){
   const p=l.root.position,d=p.distanceTo(pos)
   l.shade.visible=d<=45;if(d>45){l.root.visible=false;continue}
-  l.root.visible=true
+  l.root.visible=true;l.detalle(d)
   if(d<2.2&&pos.z>=0){near=true;l.root.rotation.y=Math.atan2(pos.x-p.x,pos.z-p.z);l.step(dt,0)}
   else{
    const old=p.x
@@ -189,11 +187,13 @@ function frame(dt){
  camera.position.copy(eye);camera.lookAt(focus)
 }
 async function init(){
- const files='costados hojas barra bebidas esquina horno losa mesa roja via vidrio'.split(' ')
+ const files='costados hojas esquina horno losa mesa via vidrio atlas16'.split(' ')
  const loader=new T.TextureLoader()
  const progreso=$('loading')
  let recibidos=0
- const listas=[cargarFachadas(tex),...[4,6,21].map(load),...files.map(async name=>{
+ const secundarios=['barra','bebidas','roja']
+ for(const n of secundarios)tex[n]=basic(texture(2,2,c=>{c.fillStyle="#615a52";c.fillRect(0,0,2,2)}))
+ const listas=[cargarFachadas(tex),...files.map(async name=>{
  const map=await loader.loadAsync('./manzana/'+name+'.webp')
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;tex[name]=basic(map)
  })]
@@ -206,7 +206,7 @@ async function init(){
  build()
  await pausa()
  // Agrupar la carpintería estática para reducir las llamadas de dibujo.
- const boxes=scene.children.filter(o=>!o.isInstancedMesh&&o.geometry?.type==='BoxGeometry')
+ const boxes=scene.children.filter(o=>!o.isInstancedMesh&&o.material?.isMeshLambertMaterial&&!o.material.map&&o.geometry?.type==='BoxGeometry')
  const batch=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),boxes.length)
  boxes.forEach((o,i)=>{
    o.updateMatrix()
@@ -215,7 +215,7 @@ async function init(){
    batch.setColorAt(i,o.material.color);scene.remove(o);o.geometry.dispose();o.material.dispose()
  })
  batch.castShadow=batch.receiveShadow=true;scene.add(batch)
- trafico={libre:()=>true,paso:()=>0}
+ trafico=transito(scene,{},shadow)
  player={root:new T.Group(),step(){}}
  block(4.43,-7.12,1.21,1.56)
  function recibir(n,asset){
@@ -241,9 +241,12 @@ async function init(){
  }
 
   }
-  if(['taxi_amarillo','camion_estacas','moto','auto'].every(k=>asset[k])&&!trafico.activo){
-   trafico=transito(scene,asset,shadow);trafico.activo=true
+  if(asset.protagonista&&asset.mesero&&['protagonista','mesero'].includes(n)){
+   const base=asset.mesero.scene.getObjectByName('casual-walker')
+   if(base?.isSkinnedMesh)for(const l of locals)l.lod(base)
   }
+  trafico.agregar(n,asset)
+  performance.mark('listo-'+n)
   filtrar(asset[n].scene,render,movil)
  }
  actualizarClima=clima(scene,camera,tex,texture,$('clima'),render,movil)
@@ -275,9 +278,13 @@ async function init(){
  await pausa()
  progreso.replaceChildren();elapsed=0
  performance.mark('calle-lista')
+ for(const n of secundarios)loader.load('./manzana/'+n+'.webp',t=>{
+  t.colorSpace=T.SRGBColorSpace;t.anisotropy=movil?2:render.capabilities.getMaxAnisotropy()
+  const m=tex[n];m.map.dispose();m.map=t
+ })
  requestAnimationFrame(()=>modelos(render,recibir).then(()=>{if(!player.root.parent){first=true;$('camera').textContent='Mis ojos'}}).catch(console.warn))
  const clock=new T.Clock()
- const medir=medicion()
+ const medir=medicion(render)
  let inicio=performance.now(),cuadros=0
 
 

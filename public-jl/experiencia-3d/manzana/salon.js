@@ -3,18 +3,24 @@ export function salon({T,scene,box,plane,add,block,floor,basic,cut,shadow,tex,ph
  // Salón
  const tile=texture(512,512,c=>{
   c.fillStyle='#847f77';c.fillRect(0,0,512,512)
-  for(let i=0;i<27000;i++){
+  for(let i=0;i<12000;i++){
    c.fillStyle=['#544e47','#b4aaa0','#efebe1','#796e60','#a59888'][i%5]
    c.beginPath();c.ellipse(Math.random()*512,Math.random()*512,Math.random()*3,1+Math.random()*1.7,i,0,6.29);c.fill()
   }
  });tile.wrapS=tile.wrapT=T.RepeatWrapping;tile.repeat.set(5,6)
- floor(2.4,0,-4.5,9.66,9,new T.MeshStandardMaterial({map:tile,roughness:.48}))
+ // Oclusión fija en los encuentros del piso con las tres paredes.
+ const ao=texture(128,128,c=>{
+  c.fillStyle='white';c.fillRect(0,0,128,128)
+  for(let i=0;i<12;i++){c.fillStyle='rgba(0,0,0,'+(.055*(1-i/12))+')'
+   c.fillRect(i,0,128-2*i,128-i)}
+ });ao.colorSpace=T.NoColorSpace
+ floor(2.4,0,-4.5,9.66,9,new T.MeshStandardMaterial({map:tile,aoMap:ao,aoMapIntensity:.85,roughness:.48}))
  box(2.4,3.05,-4.55,9.66,.1,9,0xddd4c6)
  box(2.4,1.5,-9.1,9.66,3,.2,0xe2dace)
  // Mural, puerta de servicio y nevera al fondo, según la toma 2968
  const mural=basic(texture(1200,740,(c,w,h)=>{
    c.fillStyle='#f2efed';c.fillRect(0,0,w,h)
-   c.drawImage(photos[6],66/360*photos[6].width,55/270*photos[6].height,49/360*photos[6].width,65/270*photos[6].height,0,0,435,578)
+   c.drawImage(tex.atlas16.map.image,272,0,140,185,0,0,435,578)
    c.fillStyle='#86352d';c.beginPath();c.moveTo(0,575);c.lineTo(190,575);c.lineTo(347,740);c.lineTo(0,740);c.fill()
    c.fillStyle='#e79d32';c.beginPath();c.arc(w,0,310,0,Math.PI*2);c.fill()
    c.fillStyle='#2d2322';c.font='bold 69px sans-serif';c.fillText('El punto',443,465)

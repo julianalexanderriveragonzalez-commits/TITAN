@@ -9,7 +9,7 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
    const hoja=plane(-2.43+9.66*(x0+x1)/2,(y0+y1)/2,z,9.66*(x1-x0),y1-y0,basic(t))
    if(x0>0){
     hoja.name='Vidrio JL'
-    hoja.material=new T.MeshPhysicalMaterial({color:0xf3faff,transmission:.6,roughness:.1,ior:1.49,thickness:.012,transparent:true,opacity:.35,depthWrite:false,side:T.DoubleSide,forceSinglePass:true})
+    hoja.material=new T.MeshPhysicalMaterial({color:0xf3faff,transmission:.6,roughness:.1,ior:1.49,thickness:.012,transparent:false,opacity:1,depthWrite:false,side:T.DoubleSide,forceSinglePass:true})
     hoja.renderOrder=1
     const franja=t.clone();franja.offset.y=.435;franja.repeat.y=.10
     const marca=new T.Mesh(new T.PlaneGeometry(9.66*(x1-x0),.31),basic(franja,{side:T.DoubleSide,transparent:true,opacity:.68,depthWrite:false}))
@@ -19,7 +19,7 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
  }
  function mosaico(name,x,y,z,w,d,n,m){
    const t=tex[name].map.clone();t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.repeat.set(n,m)
-   if(name!=='via'){floor(x,y,z,w,d,new T.MeshLambertMaterial({map:t})).receiveShadow=true;return}
+   if(name!=='via'){const m=new T.MeshStandardMaterial({map:t,roughness:.86});floor(x,y,z,w,d,m).receiveShadow=true;scene.userData.anden=m;return}
    const mapa=ctx.texture(1024,1024,c=>{
     c.drawImage(t.image,0,0,1024,1024)
     c.fillStyle='#5a565342';c.fillRect(32,168,238,145)
@@ -32,7 +32,16 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
    })
    mapa.wrapS=mapa.wrapT=T.MirroredRepeatWrapping;mapa.repeat.copy(t.repeat)
    const relieve=mapa.clone();relieve.colorSpace=T.NoColorSpace
-   const suelo=floor(x,y,z,w,d,new T.MeshStandardMaterial({map:mapa,roughnessMap:relieve,bumpMap:relieve,bumpScale:.011,roughness:.96}))
+   const desgaste=ctx.texture(256,256,c=>{
+    c.fillStyle='#fafafa';c.fillRect(0,0,256,256)
+    for(let i=1;i<=64;i++){
+     const g=c.createRadialGradient(0,0,0,0,0,1)
+     g.addColorStop(0,'#77777788');g.addColorStop(1,'#77777700')
+     c.save();c.translate(i*173%256,i*i*11%256);c.scale(12+i%30,6+i%10);c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+    }
+   })
+   desgaste.wrapS=desgaste.wrapT=T.MirroredRepeatWrapping;desgaste.repeat.set(75,75);desgaste.colorSpace=T.NoColorSpace
+   const suelo=floor(x,y,z,w,d,new T.MeshStandardMaterial({map:mapa,roughnessMap:desgaste,bumpMap:relieve,bumpScale:.011,roughness:.96}))
    suelo.receiveShadow=true
  }
  tex.via.map.colorSpace=T.SRGBColorSpace

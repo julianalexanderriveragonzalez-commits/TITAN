@@ -1,3 +1,4 @@
+import carrera from './carrera.js'
 import * as T from 'three'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 export function avatar(asset,height,color,{scene,floor,shadow,damp}){
@@ -12,6 +13,10 @@ export function avatar(asset,height,color,{scene,floor,shadow,damp}){
  const mixer=new T.AnimationMixer(model)
  function clip(name){return mixer.clipAction(T.AnimationClip.findByName(asset.animations,name))}
  const idle=clip('idle').play(),walk=clip('walk').play()
+ const run=asset.animations.some(a=>a.name==='servir')?null:mixer.clipAction(T.AnimationClip.parse(carrera)).play()
+ run?.setEffectiveWeight(0)
+ let ritmo=0,lejos=false,alterno
+ const piel=model.getObjectByName('casual-walker'),alta=piel.geometry,original=piel.material
  const saludo=clip('wave'),servicio=asset.animations.some(a=>a.name==='servir')?clip('servir'):null
  let weight=0,accion=null
  walk.setEffectiveWeight(0)
@@ -20,7 +25,18 @@ export function avatar(asset,height,color,{scene,floor,shadow,damp}){
   if(!a||accion)return
   accion=a;a.reset().setLoop(T.LoopOnce,1).play()
  }
- return {root,shade,saludar:()=>gesto(saludo),servir:()=>gesto(servicio),step(dt,dist){
+ return {root,shade,
+ lod(base){
+  if(base.skeleton.bones.some((b,i)=>piel.skeleton.bones[i]?.name!==b.name))return
+  const material=base.material.clone();material.color.lerp(new T.Color(color),.21)
+  alterno={geo:base.geometry,material}
+ },
+ detalle(d){
+  const bajo=d>(lejos?17:20)
+  if(!alterno||bajo===lejos)return
+  lejos=bajo;piel.geometry=bajo?alterno.geo:alta;piel.material=bajo?alterno.material:original
+ },
+ saludar:()=>gesto(saludo),servir:()=>gesto(servicio),step(dt,dist){
   weight=damp(weight,Math.min(1,dist/Math.max(.001,dt)/.65),13,dt)
   let mix=0
   if(accion){
@@ -29,7 +45,10 @@ export function avatar(asset,height,color,{scene,floor,shadow,damp}){
    accion.setEffectiveWeight(mix)
    if(resto<=dt){accion.stop();accion=null;mix=0}
   }
-  idle.setEffectiveWeight((1-weight)*(1-mix));walk.setEffectiveWeight(weight*(1-mix))
+  idle.setEffectiveWeight((1-weight)*(1-mix));const velocidad=dist/Math.max(.001,dt)
+  ritmo=run?damp(ritmo,T.MathUtils.smoothstep(velocidad,2.25,3.8),15,dt):0
+  walk.setEffectiveWeight(weight*(1-mix)*(1-ritmo))
+  if(run){run.timeScale=T.MathUtils.clamp(velocidad*run.getClip().duration/3.27,.87,1.55);run.setEffectiveWeight(weight*(1-mix)*ritmo)}
   walk.timeScale=Math.min(1.92,dist*walk.getClip().duration/(Math.max(.001,dt)*1.48*height/1.72))
   mixer.update(dt)
   shade.position.copy(root.position);shade.position.y+=.009
