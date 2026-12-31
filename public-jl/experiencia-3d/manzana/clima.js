@@ -27,7 +27,7 @@ export function clima(scene,camera,tex,texture,button,render,movil){
  vec3 sol=normalize(vec3(.83,.56-.39*tarde,.52));
  float l=length(d-sol);
  vec2 p=d.xz/(y+.14)*2.5+vec2(.02*tiempo,13.);
- float f=fb(p+fb(p*.6));
+ float f=fb(p+n(p*.6));
  float c=smoothstep(.48-.27*lluvia,.65-.28*lluvia,f);
  vec3 cenit=mix(vec3(.063,.244,.52),vec3(.19,.28,.46),tarde);
  vec3 fondo=mix(vec3(.89,.91,.94),vec3(1.,.52,.21),tarde);
@@ -46,22 +46,7 @@ export function clima(scene,camera,tex,texture,button,render,movil){
   const m=o.material
   if(m?.map&&m.isMeshBasicMaterial&&!m.transparent&&o!==sky&&!fotos.has(m))fotos.set(m,m.color.clone())
  })
- const fondo=scene.children.find(o=>o.name==='Cordillera')
- fondo.children.forEach((o,j)=>{
-  o.material=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...uniforms,capa:{value:j}},
-   vertexShader:`varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-   fragmentShader:comun+`
-   varying vec3 p;uniform float capa;
-   void main(){
-    vec2 uv=vec2(atan(p.z,p.x)*90.,p.y);
-    float f=fb(uv*.54)+.18*fb(uv*6.);
-    vec3 col=mix(vec3(.047,.103,.079),vec3(.22,.29,.19),f);
-    float velo=clamp(.74-capa*.22+.24*lluvia+max(0.,.29-p.y*.024),0.,1.);
-    col=mix(col,mix(vec3(.49,.63,.77),vec3(.34,.41,.5),lluvia),velo);
-    gl_FragColor=vec4(col*vec3(1.+tarde*.15,1.,1.-tarde*.19),1.);
-    #include <colorspace_fragment>
-   }`})
- })
+ sky.scale.setScalar(70);sky.renderOrder=99
  // Reflejo planar de baja resolución reservado a la lluvia. El asfalto sigue visible.
  const shader=Reflector.ReflectorShader
  const charco=new Reflector(new T.PlaneGeometry(1100,1100),{
@@ -116,12 +101,14 @@ export function clima(scene,camera,tex,texture,button,render,movil){
   tiempo.value+=dt
   const r=lluvia.value=T.MathUtils.damp(lluvia.value,+(modo===2),2,dt)
   const a=tarde.value=T.MathUtils.damp(tarde.value,+(modo===1),2,dt)
-  dir.position.y=24-15*a;dir.intensity=2.6-.38*a-2.34*r
+  const altura=modo===1?9:24
+  if(dir.position.y!==altura){dir.position.y=altura;render.shadowMap.needsUpdate=true}
+  dir.intensity=2.6-.38*a-2.34*r
   dir.color.copy(dia).lerp(ocaso,a).lerp(gris,r)
   hemi.intensity=1.55-.26*a-.23*r
   scene.environmentIntensity=.65-.33*r
   scene.fog.color.copy(bruma).lerp(ambar,a).lerp(nuboso,r)
-  scene.fog.density=.012+.012*r
+  scene.fog.density=.016+.009*r
   road.material.roughness=.96-.81*r
   scene.userData.anden.roughness=.86-.51*r
   scene.userData.anden.color.setScalar(1-.36*r)
@@ -129,7 +116,7 @@ export function clima(scene,camera,tex,texture,button,render,movil){
   for(const [m,c] of fotos)m.color.copy(c).multiplyScalar(1-.48*r).multiplyScalar(1-.08*a)
   intervalo=movil?.22:fps<48?.14:.064
   geo.setDrawRange(0,fps<48?2200:3700)
-  charco.visible=r>.025&&!inside&&(!movil||fps>=42)
+  charco.visible=r>.025&&!inside&&!movil
   gotas.visible=r>.015
   return r
  }

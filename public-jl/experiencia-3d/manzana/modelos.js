@@ -26,7 +26,7 @@ export async function modelos(render,recibir){
 }
 
 export function filtrar(scene,render,movil=false){
- const max=render.capabilities.getMaxAnisotropy(),vistas=new Set()
+ const max=Math.min(movil?4:16,render.capabilities.getMaxAnisotropy()),vistas=new Set()
  function aplicar(t){
   if(!t?.isTexture||vistas.has(t)||t.isRenderTargetTexture)return
   t.anisotropy=max;t.needsUpdate=true;vistas.add(t)

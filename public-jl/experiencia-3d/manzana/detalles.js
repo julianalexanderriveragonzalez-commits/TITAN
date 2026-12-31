@@ -32,7 +32,7 @@ export function detalles({T,scene,box,add,plane,floor,tex,shadow,block,texture})
   ax=pos.x;az=pos.z
   for(const {lote,matrices} of copas){
    let n=0
-   puntos.forEach(([x,z],i)=>{if(Math.hypot(x-ax,z-az)<(fps<49?56:88))lote.setMatrixAt(n++,matrices[i])})
+   puntos.forEach(([x,z],i)=>{if(Math.hypot(x-ax,z-az)<(fps<49?22:32))lote.setMatrixAt(n++,matrices[i])})
    lote.count=n;lote.instanceMatrix.needsUpdate=true;lote.computeBoundingSphere()
   }
  }

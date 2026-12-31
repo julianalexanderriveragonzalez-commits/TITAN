@@ -54,7 +54,7 @@ export function construirInterseccionHeroJL({scene,plane,box,block,floor,tex,sha
     const a=giro+i*.18
     pieza(new T.CylinderGeometry(.013,.01,.39,5),madera,x+r*Math.sin(a),h+.19,z+r*Math.cos(a))
    }
-   for(let j=0;j<12;j++)pieza(new T.TorusGeometry(r,j===11?.021:.011,5,16,2.6),j%2?0xba7840:madera,x,h+.065+j*.029,z,Math.PI/2,giro-1.3)
+   for(let j=0;j<12;j++)pieza(new T.TorusGeometry(r,j===11?.021:.011,3,10,2.6),j%2?0xba7840:madera,x,h+.065+j*.029,z,Math.PI/2,giro-1.3)
   }else for(let j=0;j<7;j++)pieza(new T.TorusGeometry(.34,.013,5,20),madera,x,.18+j*.066,z,Math.PI/2)
   const base=unir(),lote=new T.InstancedMesh(base.geometry,base.material,filas.length)
   lote.name=silla?'Sillas de terraza':'Mesa de terraza'
@@ -71,32 +71,13 @@ export function ambiente(scene,render,movil){
  scene.add(sol,sol.target,new T.HemisphereLight(0xfff6e8,0xbda789,1.68))
  sol.castShadow=true;const lado=movil?512:1024
  sol.shadow.mapSize.set(lado,lado)
- sol.shadow.autoUpdate=!movil
- let refresco=-1
+ render.shadowMap.autoUpdate=false;render.shadowMap.needsUpdate=true
+ sol.position.set(34,24,21)
  Object.assign(sol.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:24,far:65})
  sol.shadow.camera.updateProjectionMatrix()
  sol.shadow.normalBias=.038;sol.shadow.bias=-.00035
  scene.fog=new T.FogExp2(0xd7dce1,.0105)
- // Cordillera con varias frecuencias, sin una punta cónica repetida
- const horizonte=new T.Group();horizonte.name='Cordillera';scene.add(horizonte)
- for(let j=0;j<3;j++){
-  const coords=[],idx=[],r=93-5*j
-  for(let i=0;i<=256;i++){
-   const a=i*Math.PI/128
-   const h=14-3*j+4*Math.cos(4*a+j)+2*Math.sin(9*a+j)+Math.cos(19*a)+.38*Math.sin(65*a)
-   for(const y of [-4,h])coords.push(r*Math.sin(a),y,r*Math.cos(a))
-   const n=i*2
-   if(i)idx.push(n-2,n-1,n,n,n-1,n+1)
-  }
-  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(coords,3));geo.setIndex(idx)
-  horizonte.add(new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,fog:false,toneMapped:false,color:[0xa1b6c5,0x809dab,0x698884][j]})))
- }
- return pos=>{
-  if(movil&&performance.now()>refresco){sol.shadow.needsUpdate=true;refresco=performance.now()+(scene.userData.lento?220:100)}
-  horizonte.position.set(pos.x,0,pos.z)
-  const x=Math.round(pos.x/2)*2,z=Math.round(pos.z/2)*2
-  sol.position.set(x+34,28,z+21);sol.target.position.set(x,0,z)
- }
+ return sol
 }
 
 // Agrupar geometría fija por material sin tocar puertas, personajes ni texturas únicas.

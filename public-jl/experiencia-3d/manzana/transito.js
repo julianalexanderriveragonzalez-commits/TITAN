@@ -9,20 +9,25 @@ function compactar(modelo,ruedas){
   let raiz=o
   while(raiz!==modelo&&!ejes.has(raiz))raiz=raiz.parent
   const m=o.material,original=o.geometry
-  const simple=!m.emissive?.getHex()&&!m.map&&!m.transparent&&!m.alphaMap&&!m.emissiveMap&&!m.normalMap&&!m.vertexColors&&!m.clearcoat&&!/glass|light|lamp|sign|tint/.test(m.name)
-  const id=raiz.id+':'+(simple?'fijo':m.uuid)
+  const simple=!m.map&&!/light_rear|lamp_red|^red$/.test(m.name)
+  if(/light_rear|lamp_red|^red$/.test(m.name)){
+   m.emissive.setHex(0xb81521)
+  }
+  const id=raiz.id+':'+(simple?'fijo':/light_rear|lamp_red|^red$/.test(m.name)?'freno':m.uuid)
   if(!lotes.has(id))lotes.set(id,{raiz,partes:[],mat:simple?new T.MeshStandardMaterial({vertexColors:true,metalness:.24,roughness:.49}):m})
   const g=new T.BufferGeometry(),N=original.attributes.position.count
   for(const key of ['position','normal','uv','uv1','color']){
    const v=original.attributes[key]
-   if(!v||simple&&key.startsWith('uv'))continue
+   if(!v||simple&&(key.startsWith('uv')||key==='color'))continue
    const ar=new Float32Array(v.count*v.itemSize)
    for(let i=0;i<v.count;i++)for(let j=0;j<v.itemSize;j++)ar[i*v.itemSize+j]=v.getComponent(i,j)
    g.setAttribute(key,new T.BufferAttribute(ar,v.itemSize))
   }
   if(simple){
    const ar=new Float32Array(N*3)
-   for(let i=0;i<N;i++)m.color.toArray(ar,i*3)
+   const tono=m.color.clone()
+   if(m.emissive)tono.add(m.emissive.clone().multiplyScalar(m.emissiveIntensity))
+   for(let i=0;i<N;i++)tono.toArray(ar,i*3)
    g.setAttribute('color',new T.BufferAttribute(ar,3))
   }
   if(original.index)g.setIndex(original.index)
@@ -34,7 +39,7 @@ function compactar(modelo,ruedas){
  for(const {raiz,partes,mat} of lotes.values()){
   const unidades=partes.length===1?partes:[mergeGeometries(partes)].filter(Boolean)
   for(const geo of unidades.length?unidades:partes){
-   const m=new T.Mesh(geo,mat);m.castShadow=true;raiz.add(m)
+   const m=new T.Mesh(geo,mat);m.castShadow=false;raiz.add(m)
   }
  }
  for(const o of borrar){o.removeFromParent();o.geometry.dispose()}
@@ -67,9 +72,39 @@ function vehiculo(tipo,assets,shadow){
    m.emissive.setHex(0xffebbe);m.emissiveIntensity=1.28
   }
   if(/^light_rear|^lamp_red|^red$/.test(n)&&m.emissive)frenos.push(m)
-  o.castShadow=true
+  o.castShadow=false
  })
  compactar(modelo,ruedas)
+ // Todas las ruedas comparten un solo buffer. Cada eje se mantiene en su pivote.
+ const partes=[],ejes=[]
+ modelo.updateMatrixWorld(true)
+ for(const {eje,signo} of ruedas){
+  for(const m of [...eje.children])if(m.isMesh&&m.material.vertexColors){
+   const g=m.geometry.clone(),a=g.attributes.position
+   const mx=modelo.matrixWorld.clone().invert().multiply(m.matrixWorld)
+   g.applyMatrix4(mx)
+   const centro=new T.Vector3().setFromMatrixPosition(mx)
+   const ejeX=new T.Vector3(signo,0,0).transformDirection(mx)
+   const piv=new Float32Array(3*a.count),ax=new Float32Array(3*a.count)
+   for(let i=0;i<a.count;i++){centro.toArray(piv,i*3);ejeX.toArray(ax,i*3)}
+   g.setAttribute('pivote',new T.BufferAttribute(piv,3))
+   g.setAttribute('ejeX',new T.BufferAttribute(ax,3))
+   partes.push(g);ejes.push(m)
+  }
+ }
+ const giro={value:0}
+ if(partes.length){
+  const mat=new T.MeshLambertMaterial({vertexColors:true})
+  mat.onBeforeCompile=s=>{
+   s.uniforms.giro=giro
+   s.vertexShader=`attribute vec3 pivote,ejeX; uniform float giro;
+   vec3 rotar(vec3 v){return v*cos(giro)+cross(ejeX,v)*sin(giro)+ejeX*dot(ejeX,v)*(1.-cos(giro));}
+   `+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=pivote+rotar(position-pivote);').replace('#include <beginnormal_vertex>','vec3 objectNormal=rotar(normal);')
+  }
+  modelo.add(new T.Mesh(mergeGeometries(partes),mat))
+  ejes.forEach(m=>m.removeFromParent())
+ }
+
  if(tipo==='Reparto'){
   const {pieza,unir}=taller(modelo)
   for(const s of [-1,1]){
@@ -85,7 +120,7 @@ function vehiculo(tipo,assets,shadow){
  mancha.rotation.x=-pi/2;mancha.position.set(moto?1.71:3.49,.017,0);g.add(mancha)
  const shade=new T.Mesh(new T.PlaneGeometry(moto?3.1:7.8,moto?1.55:3.96),shadow)
  shade.rotation.x=-pi/2;shade.position.y=.012;g.add(shade)
- return {g,ruedas,freno,mancha}
+ return {g,ruedas,freno,mancha,giro}
 }
 // Conductor con casco. Malla estática montada sobre la moto.
 function motociclista(g){
@@ -123,16 +158,20 @@ export function transito(scene,assets,shadow){
     coche.g.position.set(56,-.103,7);coche.g.rotation.y=pi;scene.add(coche.g)
     coches.push({...coche,v:-6.4,vel:-6.4,z:7,r:2.45,w:.93})
     parqueado={g:coche.g.clone()}
+    parqueado.g.traverse(o=>{
+     if(o.material?.isMeshLambertMaterial&&o.geometry.attributes.pivote)o.material=new T.MeshLambertMaterial({vertexColors:true})
+     if(o.material?.emissive)o.material=o.material.clone()
+    })
     parqueado.g.position.set(6,-.103,4.1);parqueado.g.rotation.y=pi;scene.add(parqueado.g)
     parqueado.g.children[1].visible=false;creados.add(n);return
    }
    const ruta=rutas.find(([tipo])=>archivo[tipo]===n)
    if(!ruta)return
    const [tipo,x,z,v]=ruta
-   const {g,ruedas,freno,mancha}=vehiculo(tipo,assets,shadow)
+   const {g,ruedas,freno,mancha,giro}=vehiculo(tipo,assets,shadow)
    creados.add(n)
   scene.add(g);g.position.set(x,-.103,z);g.rotation.y=v<0?pi:0
-  coches.push({g,ruedas,freno,mancha,v,vel:v,z,r:tipo==='Moto'?1.1:2.68,w:tipo==='Moto'?.34:.95})
+  coches.push({g,ruedas,freno,mancha,giro,v,vel:v,z,r:tipo==='Moto'?1.1:2.68,w:tipo==='Moto'?.34:.95})
  }
  return {agregar,
   libre(x,z){return !coches.some(({g,r,w})=>Math.abs(g.position.x-x)<r+.26&&Math.abs(g.position.z-z)<w+.26)},
@@ -156,7 +195,7 @@ export function transito(scene,assets,shadow){
      if(distancia>0)hueco=Math.min(hueco,distancia-c.r-.45)
     }
     const limite=Math.min(Math.sqrt(7*Math.max(0,hueco)),Math.max(0,hueco*1.9))
-    c.mancha.material.opacity=.035+.53*agua
+    c.mancha.visible=agua>.06;c.mancha.material.opacity=.035+.53*agua
     c.freno.color.setHex(limite<Math.abs(c.v)?0xff3830:0xb81521)
     c.vel=s*Math.min(limite,Math.abs(c.v)*(1-.24*agua),Math.abs(c.vel)+dt*3)
     const anterior=p.x
@@ -167,6 +206,7 @@ export function transito(scene,assets,shadow){
     const d=pos.distanceTo(p)
     c.g.visible=d<81
     c.g.scale.setScalar(T.MathUtils.smoothstep(90-Math.abs(p.x),0,6))
+    if(c.ruedas.length)c.giro.value=(c.giro.value+avance/c.ruedas[0].radio)%(2*pi)
     for(const {eje,signo,radio} of c.ruedas)eje.rotateX(signo*avance*Math.hypot(1,p.x< -20?(s>0?.019:.008):0)/radio)
     intensidad+=1/(1+d*d*.043)
    }

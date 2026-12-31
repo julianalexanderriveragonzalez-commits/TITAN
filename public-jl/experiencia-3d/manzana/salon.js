@@ -128,7 +128,7 @@ export function salon({T,scene,box,plane,add,block,floor,basic,cut,shadow,tex,ph
  const presas=espadas.flatMap(y=>[-2.29,-1.88,-1.47,-1.06].map(z=>[6.022,y,z]))
  const pollo=lote('Pollos al asador',presas,p=>{
   function carne(x,y,z,a,b,c,color,angulo=0){
-   p(new T.SphereGeometry(1,12,8).scale(a,b,c),color,x,y,z,angulo)
+   p(new T.SphereGeometry(1,8,5).scale(a,b,c),color,x,y,z,angulo)
   }
   carne(0,0,0,.133,.13,.165,0xb64b12)
   for(const s of [-1,1]){
@@ -152,7 +152,7 @@ export function salon({T,scene,box,plane,add,block,floor,basic,cut,shadow,tex,ph
  pollo.instanceMatrix.setUsage(T.DynamicDrawUsage)
  const mx=new T.Matrix4()
  scene.userData.asador=(t,pos)=>{
-  const cerca=pos.x<21&&pos.x>-13&&pos.z<20&&pos.z>-11
+  const cerca=Math.hypot(pos.x-6,pos.z+2)<12
   calor.intensity=cerca?2.4:0
   if(!cerca)return
   presas.forEach(([x,y,z],i)=>pollo.setMatrixAt(i,mx.makeRotationZ(t*.87+i*.91).setPosition(x,y,z)))

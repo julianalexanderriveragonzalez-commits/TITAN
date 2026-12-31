@@ -1,21 +1,32 @@
 import carrera from './carrera.js'
 import * as T from 'three'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
+// Ajuste único del clip KayKit al largo de los brazos del rig de JL.
+const zancada=T.AnimationClip.parse(carrera)
+for(const t of zancada.tracks){
+ const torso=t.name==='spine.quaternion',codo=t.name.startsWith('forearm_')
+ if(!torso&&!codo)continue
+ const q=new T.Quaternion(),eje=new T.Vector3(1,0,0)
+ for(let i=0;i<t.times.length;i++){
+  const fase=2*Math.PI*t.times[i]/zancada.duration+(t.name.includes('_R')?Math.PI:0)
+  const ajuste=new T.Quaternion().setFromAxisAngle(eje,torso?.105:.26+.14*Math.sin(fase))
+  q.fromArray(t.values,i*4).multiply(ajuste).normalize().toArray(t.values,i*4)
+ }
+}
 export function avatar(asset,height,color,{scene,floor,shadow,damp}){
  const model=clone(asset.scene),root=new T.Group()
  root.add(model);scene.add(root)
  model.scale.setScalar(height/1.78)
  model.traverse(o=>{if(o.isMesh){
-  o.castShadow=true;o.frustumCulled=false
+  o.castShadow=false;o.frustumCulled=true
   o.material=o.material.clone()
   o.material.color.lerp(new T.Color(color),.21)
  }})
  const mixer=new T.AnimationMixer(model)
  function clip(name){return mixer.clipAction(T.AnimationClip.findByName(asset.animations,name))}
- const idle=clip('idle').play(),walk=clip('walk').play()
- const run=asset.animations.some(a=>a.name==='servir')?null:mixer.clipAction(T.AnimationClip.parse(carrera)).play()
- run?.setEffectiveWeight(0)
- let ritmo=0,lejos=false,alterno
+ const idle=clip('idle').play(),walk=clip('walk')
+ const run=asset.animations.some(a=>a.name==='servir')?null:mixer.clipAction(zancada)
+ let actual=idle,lejos=false,alterno
  const piel=model.getObjectByName('casual-walker'),alta=piel.geometry,original=piel.material
  const saludo=clip('wave'),servicio=asset.animations.some(a=>a.name==='servir')?clip('servir'):null
  // Pistas relativas a la pose de reposo, sin desplazar la raíz.
@@ -41,7 +52,7 @@ export function avatar(asset,height,color,{scene,floor,shadow,damp}){
   alterno={geo:base.geometry,material}
  },
  detalle(d){
-  const bajo=d>(lejos?17:20)
+  const bajo=d>(lejos?5:7)
   if(!alterno||bajo===lejos)return
   lejos=bajo;piel.geometry=bajo?alterno.geo:alta;piel.material=bajo?alterno.material:original
  },
@@ -54,12 +65,20 @@ export function avatar(asset,height,color,{scene,floor,shadow,damp}){
    accion.setEffectiveWeight(mix)
    if(resto<=dt){accion.stop();accion=null;mix=0}
   }
-  idle.setEffectiveWeight((1-weight)*(1-mix));const velocidad=dist/Math.max(.001,dt)
-  ritmo=run?damp(ritmo,T.MathUtils.smoothstep(velocidad,2.25,3.8),15,dt):0
-  walk.setEffectiveWeight(weight*(1-mix)*(1-ritmo))
-  if(run){run.timeScale=T.MathUtils.clamp(velocidad*run.getClip().duration/3.27,.87,1.55);run.setEffectiveWeight(weight*(1-mix)*ritmo)}
-  walk.timeScale=Math.min(1.92,dist*walk.getClip().duration/(Math.max(.001,dt)*1.48*height/1.72))
+  const velocidad=dist/Math.max(.001,dt)
+  const siguiente=velocidad<(actual===idle?.15:.06)?idle:run&&velocidad>(actual===run?2.55:2.95)?run:walk
+  if(siguiente!==actual){
+   const fase=actual===idle?0:actual.time/actual.getClip().duration
+   actual.fadeOut(.2)
+   actual=siguiente.reset()
+   actual.time=fase*actual.getClip().duration
+   actual.setEffectiveWeight(1).fadeIn(.2).play()
+  }
+  actual.weight=1-mix
+  if(run)run.timeScale=T.MathUtils.clamp(velocidad*zancada.duration/3.27,.76,1.55)
+  walk.timeScale=T.MathUtils.clamp(velocidad*walk.getClip().duration/(1.48*height/1.72),.32,1.92)
   mixer.update(dt)
+  for(const a of [idle,walk,run])if(a&&a!==actual&&!a.enabled&&a.isScheduled())a.stop()
   shade.position.copy(root.position);shade.position.y+=.009
  }}
 }
