@@ -67,7 +67,7 @@ export const altura=(x,z)=>aceras(x,z)||salon(x,z)?0:suelo(x,z)?-.036:-.103
 export function radar(){
  const el=document.getElementById('radar'),c=el.getContext('2d')
  let last=-1,label=''
- return (x,z,yaw,t)=>{
+ return (x,z,yaw,t,meta)=>{
   if(t>=last&&t-last<.09)return label
   last=t
   c.setTransform(1,0,0,1,114,114);c.fillStyle='#14292c';c.fillRect(-114,-114,228,228)
@@ -90,6 +90,12 @@ export function radar(){
   const X=(-x*Math.cos(yaw)+z*Math.sin(yaw))*k,Y=(-x*Math.sin(yaw)-z*Math.cos(yaw))*k
   c.fillStyle='#ffc450';c.beginPath();c.arc(X,Y,15,0,TAU);c.fill()
   c.fillStyle='#231b15';c.font='bold 17px sans-serif';c.textAlign='center';c.fillText('JL',X,Y+6)
+  if(meta){
+   const dx=meta[0]-x,dz=meta[1]-z,r=Math.min(1.22,94/(Math.hypot(dx,dz)||1))
+   const a=(dx*Math.cos(yaw)-dz*Math.sin(yaw))*r,b=(dx*Math.sin(yaw)+dz*Math.cos(yaw))*r
+   c.strokeStyle='#41ffe1';c.lineWidth=5;c.setLineDash([5,7]);c.beginPath();c.moveTo(0,0);c.lineTo(a,b);c.stroke();c.setLineDash([])
+   c.beginPath();c.arc(a,b,11,0,TAU);c.fillStyle='#41ffe1';c.fill();c.strokeStyle='#102425';c.lineWidth=3;c.stroke()
+  }
   c.beginPath();c.moveTo(0,-14);c.lineTo(10,10);c.lineTo(0,6);c.lineTo(-10,10);c.closePath()
   c.fillStyle='#fff';c.strokeStyle='#162b30';c.lineWidth=2;c.stroke();c.fill()
   return label

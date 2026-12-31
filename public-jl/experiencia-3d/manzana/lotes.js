@@ -5,7 +5,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 // Cada pieza conserva su rectángulo, repetición, tinte y opacidad.
 export function compactarBarrio(scene,tex){
  const atlas=document.createElement('canvas')
- atlas.width=atlas.height=2048
+ atlas.width=atlas.height=1024
  const ctx=atlas.getContext('2d'),rects=new Map(),grupos=new Map(),quitar=[]
  ctx.fillStyle='white';ctx.fillRect(0,0,10,10)
  let x=12,y=0,fila=10
@@ -15,12 +15,12 @@ export function compactarBarrio(scene,tex){
   if(rects.has(img))return rects.get(img)
   if(!img?.width||img.data)return null
   const grande=[tex.aviso,tex.frente,tex.kikes,tex.obra,tex.turquesa].some(m=>m.map.image===img)
-  const k=Math.min(1,(grande?800:300)/Math.max(img.width,img.height))
+  const k=Math.min(1,(grande?395:143)/Math.max(img.width,img.height))
   const w=Math.max(1,Math.floor(img.width*k)),h=Math.max(1,Math.floor(img.height*k))
-  if(x+w+6>2048){x=0;y+=fila;fila=0}
-  if(y+h+6>2048)return null
+  if(x+w+6>1024){x=0;y+=fila;fila=0}
+  if(y+h+6>1024)return null
   ctx.drawImage(img,x,y,w+6,h+6);ctx.drawImage(img,x+3,y+3,w,h)
-  const r=[x+3,2048-y-h-3,w,h]
+  const r=[x+3,1024-y-h-3,w,h]
   rects.set(img,r);x+=w+6;fila=Math.max(fila,h+6);return r
  }
  scene.updateMatrixWorld(true)
@@ -68,8 +68,8 @@ export function compactarBarrio(scene,tex){
   mat.onBeforeCompile=s=>{
    s.vertexShader='attribute vec4 rect; varying vec4 region;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nregion=rect;')
    s.fragmentShader='varying vec4 region;\n'+s.fragmentShader.replace('#include <map_fragment>',`
-    vec2 span=region.zw/2048.;
-    vec2 p=(region.xy+.5+fract(vMapUv)*(region.zw-1.))/2048.;
+    vec2 span=region.zw/1024.;
+    vec2 p=(region.xy+.5+fract(vMapUv)*(region.zw-1.))/1024.;
     diffuseColor*=textureGrad(map,p,dFdx(vMapUv)*span,dFdy(vMapUv)*span);`)
   }
   const lote=new T.Mesh(mergeGeometries(partes),mat)

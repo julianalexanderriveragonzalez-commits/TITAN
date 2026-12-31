@@ -5,10 +5,12 @@ import {Reflector} from 'three/addons/objects/Reflector.js'
 export function clima(scene,camera,tex,texture,button,render,movil){
  const params=new URLSearchParams(location.search)
  const estados=['Sol','Atardecer','Lluvia']
- let modo=Math.max(0,['sol','tarde','lluvia'].indexOf(params.get('clima')))
+ let modo=Math.max(0,['sol','tarde','lluvia'].indexOf(params.get('clima')||'tarde'))
+ let fase=modo===1?1:0,prev=-1
+ const reloj=document.getElementById('reloj')
  const lluvia={value:+(modo===2)},tarde={value:+(modo===1)},tiempo={value:0}
  function titulo(){button.textContent=['☀ Sol','◒ Atardecer','☂ Lluvia'][modo];button.setAttribute('aria-label',estados[modo]+'. Cambiar a '+estados[(modo+1)%3])}
- titulo();button.onclick=()=>{modo=(modo+1)%3;titulo()}
+ titulo();button.onclick=()=>{modo=(modo+1)%3;fase=modo===1?1:0;titulo()}
  const noise=new T.DataTexture(Uint8Array.from({length:65536},()=>Math.random()*256),256,256,T.RedFormat)
  noise.wrapS=noise.wrapT=T.RepeatWrapping;noise.magFilter=noise.minFilter=T.LinearFilter;noise.needsUpdate=true
  const uniforms={lluvia,tarde,tiempo,ruido:{value:noise}}
@@ -24,7 +26,7 @@ export function clima(scene,camera,tex,texture,button,render,movil){
  void main(){
  vec3 d=normalize(r);
  float y=max(d.y,.001);
- vec3 sol=normalize(vec3(.83,.56-.39*tarde,.52));
+ vec3 sol=normalize(vec3(mix(.83,-.83,tarde),.56-.39*tarde,.52));
  float l=length(d-sol);
  vec2 p=d.xz/(y+.14)*2.5+vec2(.02*tiempo,13.);
  float f=fb(p+n(p*.6));
@@ -99,16 +101,24 @@ export function clima(scene,camera,tex,texture,button,render,movil){
  const bruma=new T.Color(0xc5d6df),ambar=new T.Color(0xfcd1a0),nuboso=new T.Color(0x8795a2)
  return (dt,pos,inside,fps)=>{
   tiempo.value+=dt
+  if(modo!==2){
+   fase=(fase+dt/240)%2
+   const nuevo= fase>=.5&&fase<1.5?1:0
+   if(nuevo!==modo){modo=nuevo;titulo()}
+  }
+  const luz=(1-Math.cos(Math.PI*fase))*.5
+  const min=Math.round(485+555*luz)
+  if(prev!==min){prev=min;reloj.textContent=(Math.floor(min/60)%12||12)+':'+String(min%60).padStart(2,'0')+(min<720?' a. m.':' p. m.')}
   const r=lluvia.value=T.MathUtils.damp(lluvia.value,+(modo===2),2,dt)
-  const a=tarde.value=T.MathUtils.damp(tarde.value,+(modo===1),2,dt)
+  const a=tarde.value=T.MathUtils.damp(tarde.value,luz,2,dt)
   const altura=modo===1?9:24
-  if(dir.position.y!==altura){dir.position.y=altura;render.shadowMap.needsUpdate=true}
-  dir.intensity=2.6-.38*a-2.34*r
+  if(dir.position.y!==altura){dir.position.set(modo===1?-34:34,altura,21);render.shadowMap.needsUpdate=true}
+  dir.intensity=Math.max(.21,2.6-.38*a-2.34*r)
   dir.color.copy(dia).lerp(ocaso,a).lerp(gris,r)
   hemi.intensity=1.55-.26*a-.23*r
   scene.environmentIntensity=.65-.33*r
   scene.fog.color.copy(bruma).lerp(ambar,a).lerp(nuboso,r)
-  scene.fog.density=.016+.009*r
+  scene.fog.density=.014+.004*a+.009*r
   road.material.roughness=.96-.81*r
   scene.userData.anden.roughness=.86-.51*r
   scene.userData.anden.color.setScalar(1-.36*r)

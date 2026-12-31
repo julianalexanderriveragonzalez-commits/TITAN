@@ -8,7 +8,7 @@ export async function modelos(render,recibir){
  const draco=new DRACOLoader().setDecoderPath('./motor15/').setWorkerLimit(1)
  const ktx=new KTX2Loader().setTranscoderPath('./motor15/').setWorkerLimit(2).detectSupport(render)
  const loader=new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx)
- const nombres=['protagonista','mesero','taxi_amarillo','camion_estacas','moto','auto']
+ const nombres=['protagonista','mesero','taxi_amarillo','moto','buseta_jl','camion_estacas','auto']
  try{
   const cola=nombres.slice(),lista={}
   async function cargar(){
@@ -29,6 +29,11 @@ export function filtrar(scene,render,movil=false){
  const max=Math.min(movil?4:16,render.capabilities.getMaxAnisotropy()),vistas=new Set()
  function aplicar(t){
   if(!t?.isTexture||vistas.has(t)||t.isRenderTargetTexture)return
+  if(movil&&!t.isCompressedTexture&&!t.isDataTexture&&!t.isCubeTexture&&t.image&&Math.max(t.image.width,t.image.height)>1024){
+   const c=document.createElement('canvas'),s=1024/Math.max(t.image.width,t.image.height)
+   c.width=Math.round(t.image.width*s);c.height=Math.round(t.image.height*s)
+   c.getContext('2d').drawImage(t.image,0,0,c.width,c.height);t.image=c
+  }
   t.anisotropy=max;t.needsUpdate=true;vistas.add(t)
  }
  scene.traverse(o=>{

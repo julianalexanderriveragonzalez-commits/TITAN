@@ -46,8 +46,8 @@ function compactar(modelo,ruedas){
 }
 import {taller} from './hero.js?v=14'
 const pi=Math.PI
-const archivo={Taxi:'taxi_amarillo',Moto:'moto',Reparto:'camion_estacas',Plata:'auto'}
-function vehiculo(tipo,assets,shadow){
+const archivo={Buseta:'buseta_jl',Taxi:'taxi_amarillo',Moto:'moto',Reparto:'camion_estacas',Plata:'auto'}
+export function vehiculo(tipo,assets,shadow){
  const g=new T.Group(),modelo=assets[archivo[tipo]].scene
  const moto=tipo==='Moto',ruedas=[],frenos=[]
  g.name=tipo;g.add(modelo)
@@ -114,6 +114,15 @@ function vehiculo(tipo,assets,shadow){
   for(const y of [1.49,1.7,1.91])pieza(new T.BoxGeometry(1.72,.155,.043),0x85462b,0,y,-2.48)
   unir()
  }
+ if(tipo==='Buseta'){
+  modelo.traverse(o=>{if(o.material)o.material.side=T.DoubleSide})
+  const c=document.createElement('canvas');c.width=512;c.height=96
+  const t=c.getContext('2d');t.fillStyle='#251c21';t.fillRect(0,0,512,96)
+  t.fillStyle='#ffd16d';t.font='900 50px Arial';t.textAlign='center';t.fillText('BOYACÁ · CENTRO',256,67,490)
+  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
+  const letrero=new T.Mesh(new T.PlaneGeometry(1.77,.32),new T.MeshBasicMaterial({map,toneMapped:false}))
+  letrero.position.set(2.79,2.21,0);letrero.rotation.y=pi/2;g.add(letrero)
+ }
  if(moto)motociclista(g)
  const freno={color:{setHex(v){for(const m of frenos)m.emissive.setHex(v)}}}
  const mancha=new T.Mesh(new T.PlaneGeometry(moto?2.4:4.4,moto?.9:2.9),new T.MeshBasicMaterial({map:shadow.map,color:0xfff4cc,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
@@ -149,7 +158,7 @@ function motociclista(g){
 export function transito(scene,assets,shadow){
  let parqueado
  const coches=[],creados=new Set()
- const rutas=[['Taxi',28,7,-5.3],['Moto',-19,16.2,7],['Reparto',-46,20.3,4.5]]
+ const rutas=[['Buseta',-47,15.9,5.4],['Taxi',28,7,-5.3],['Moto',-19,16.2,7],['Reparto',-46,20.3,4.5]]
  function agregar(n,assets){
    if(creados.has(n))return
    if(n==='auto'){
@@ -171,7 +180,7 @@ export function transito(scene,assets,shadow){
    const {g,ruedas,freno,mancha,giro}=vehiculo(tipo,assets,shadow)
    creados.add(n)
   scene.add(g);g.position.set(x,-.103,z);g.rotation.y=v<0?pi:0
-  coches.push({g,ruedas,freno,mancha,giro,v,vel:v,z,r:tipo==='Moto'?1.1:2.68,w:tipo==='Moto'?.34:.95})
+  coches.push({g,ruedas,freno,mancha,giro,v,vel:v,z,r:tipo==='Moto'?1.1:tipo==='Buseta'?3.12:2.68,w:tipo==='Moto'?.34:tipo==='Buseta'?1.09:.95})
  }
  return {agregar,
   libre(x,z){return !coches.some(({g,r,w})=>Math.abs(g.position.x-x)<r+.26&&Math.abs(g.position.z-z)<w+.26)},
