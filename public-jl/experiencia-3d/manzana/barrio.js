@@ -1,5 +1,34 @@
-import {red} from './red.js'
-const [vias,solares,andennes]=red
+import {construirGIS} from './geometria_gis.js'
+let vias=[],paredes,aceras,suelo,dx,dz,datos,sectores
+export async function cargarMapa(){
+ const respuesta=await fetch('/static/datos/barrio_boyaca_mapa.json?v=18')
+ if(!respuesta.ok)throw Error('Mapa local '+respuesta.status)
+ const m=await respuesta.json()
+ vias=[]
+ ;[dx,dz]=m.offsetJL
+ const puntos=r=>r.map(([x,z])=>[x+dx,z+dz])
+ const anillos=rs=>rs.map((r,i)=>{
+  const v=puntos(r)
+  let area=0
+  for(let k=0;k<v.length;k++){
+   const [x,z]=v[k],[u,w]=v[(k+1)%v.length];area+=x*w-z*u
+  }
+  if((area>0)!==(i===0))v.reverse()
+  return v
+ })
+ const filas=[]
+ for(const [clave,,pisos,original,visible] of m.edificios)
+  for(const r of visible??original)filas.push({id:Number(clave.slice(1)),pisos,anillos:anillos(r)})
+ for(const r of m.vias){r[5]=puntos(r[5]);vias.push([r[1],r[5]])}
+ const andenes=m.andenes.map(anillos),suelos=m.suelos.map(anillos)
+ datos={filas,andenes,suelos,vias:m.vias,verdes:[...m.verdes,...m.parques.flatMap(p=>p[2])].map(anillos)}
+ const caja=(x,y,u,v)=>[[[x,y],[u,y],[u,v],[x,v]]]
+ paredes=indice([...filas.map(f=>f.anillos),caja(-14.2,-10.35,7.25,0),caja(-14.2,-16,-13.8,0),caja(7.2,-5.2,39.4,0),caja(-63.3,-5.2,-26.7,0),caja(-40.7,-10.6,-26.7,0),caja(9,26.45,40,32.1),caja(-59,26.7,-30,32.25)],.28)
+ aceras=indice([...andenes,caja(-14,0,20,2.78)],0);suelo=indice(suelos,0)
+ document.getElementById('radar').title=m.conteos.vias_osm+' tramos · '+m.conteos.huellas+' huellas OSM'
+}
+export function barrio(ctx){sectores=construirGIS(ctx,datos)}
+export function actualizarMapa(pos){sectores(pos)}
 const TAU=Math.PI*2
 // Índice local de polígonos sin mapas de píxeles en memoria.
 function indice(polys,margin){
@@ -31,10 +60,10 @@ function indice(polys,margin){
   return false
  }
 }
-const paredes=indice(solares,.28),aceras=indice(andennes,0)
+
 function salon(x,z){return x> -2.08&&x<6.89&&z> -8.68&&z<.5}
-export const ocupado=(x,z)=>Math.abs(x)>455||Math.abs(z)>435||(!salon(x,z)&&paredes(x,z))
-export const altura=(x,z)=>aceras(x,z)||salon(x,z)?0:-.103
+export const ocupado=(x,z)=>Math.hypot(x-dx,z-dz)>399.6||(!salon(x,z)&&paredes(x,z))
+export const altura=(x,z)=>aceras(x,z)||salon(x,z)?0:suelo(x,z)?-.036:-.103
 export function radar(){
  const el=document.getElementById('radar'),c=el.getContext('2d')
  let last=-1,label=''
@@ -64,67 +93,5 @@ export function radar(){
   c.beginPath();c.moveTo(0,-14);c.lineTo(10,10);c.lineTo(0,6);c.lineTo(-10,10);c.closePath()
   c.fillStyle='#fff';c.strokeStyle='#162b30';c.lineWidth=2;c.stroke();c.fill()
   return label
- }
-}
-export function barrio({T,add,basic,texture,photos,tex,scene}){
- // Volúmenes de contexto sin asignarles fotografías de otros inmuebles.
- const chunks=new Map()
- function quad(a,b,c,d,color){
-  const key=[Math.floor(a[0]/60),Math.floor(a[2]/60)].join()
-  if(!chunks.has(key))chunks.set(key,{pos:[],colors:[],uv:[]})
-  const g=chunks.get(key),rgb=new T.Color(color)
-  const largo=(p,q)=>Math.hypot(...p.map((n,i)=>n-q[i]))/3
-  const w=largo(a,b),h=largo(a,d)
-  g.uv.push(0,h,w,h,w,0,0,h,w,0,0,0)
-  for(const p of [a,b,c,a,c,d]){
-   g.pos.push(...p);g.colors.push(rgb.r,rgb.g,rgb.b)
-  }
- }
- const m=tex.losa.map.clone();m.wrapS=m.wrapT=T.MirroredRepeatWrapping
- const pavement=basic(m,{side:T.DoubleSide,color:0xbdb9b3})
- const pav=[],uv=[]
- for(const poly of andennes){
-  const rings=poly.map(r=>r.map(([x,z])=>new T.Vector2(x,z)))
-  const points=rings.flat()
-  for(const tri of T.ShapeUtils.triangulateShape(rings[0],rings.slice(1)))for(const i of tri){
-   const {x,y}=points[i];pav.push(x,-.009,y);uv.push(x/1.8,y/1.8)
-  }
-  for(const ring of poly)ring.forEach(([x,z],i)=>{
-   const [a,b]=ring[(i+1)%ring.length]
-   quad([x,-.009,z],[a,-.009,b],[a,-.11,b],[x,-.11,z],0x938e83)
-  })
- }
- const ground=new T.BufferGeometry()
- ground.setAttribute('position',new T.Float32BufferAttribute(pav,3));ground.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- add(ground,pavement,0,0,0)
- for(const poly of solares)for(const ring of poly)ring.forEach(([x,z],i)=>{
-   const [u,v]=ring[(i+1)%ring.length],L=Math.hypot(u-x,v-z),dx=(u-x)/L,dz=(v-z)/L
-   if(!L)return
-   let inicio=0,fin=L
-   if(!z&&!v&&x===-14)inicio=53.4
-   if(!z&&!v&&x< -100)fin=L-36.6
-   if(u===-14&&v===0)fin=L-15.9
-   if(x===-26.7&&z===0)inicio=10
-   const pt=(a,y,d=0)=>[x+a*dx-dz*d,y,z+a*dz+dx*d]
-   const rangos=x===98.7&&z===26.5?[[0,(x-40)/-dx],[(x-9)/-dx,L]]:
-     x===-27&&z===26.9?[[0,3/-dx],[32/-dx,L]]:[[inicio,fin]]
-   for(const [l,r] of rangos){
-    if(r<=l)continue
-    const h=6.1
-    quad(pt(l,h),pt(r,h),pt(r,-.11),pt(l,-.11),0xe3d9ce)
-    quad(pt(l,h),pt(r,h),pt(r,h,-4),pt(l,h,-4),0x69615b)
-   }
- })
- const mat=tex.concrete_wall_007.clone()
- mat.vertexColors=true;mat.side=T.DoubleSide
- for(const {pos,colors,uv} of chunks.values()){
-  const g=new T.BufferGeometry()
-  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
-  g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-
-  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
-  g.computeVertexNormals()
-  g.computeBoundingSphere()
-  add(g,mat,0,0,0)
  }
 }

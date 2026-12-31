@@ -4,7 +4,7 @@ import {clima} from "./manzana/clima.js?v=14"
 import {medicion} from './manzana/medicion.js'
 import {agrupar,ambiente,cargarFachadas,construirInterseccionHeroJL} from './manzana/hero.js?v=14'
 import {transito,sonido} from './manzana/transito.js?v=14'
-import {barrio,ocupado,altura,radar} from './manzana/barrio.js?v=14'
+import {barrio,ocupado,altura,radar,cargarMapa,actualizarMapa} from './manzana/barrio.js?v=14'
 import {detalles} from './manzana/detalles.js?v=14'
 import * as T from 'three'
 import {modelos,filtrar} from './manzana/modelos.js?v=14'
@@ -108,12 +108,13 @@ function show(title,n,copy){
  release();$('title').textContent=title;$('copy').innerHTML=copy
  if(!$('info').open)$('info').showModal()
 }
-$('help').onclick=()=>show('Explora el barrio',0,'Empuja el círculo hasta el borde para correr. Muévelo un poco para caminar. Mis ojos cambia a primera persona. En el mapa, JL indica el restaurante. Vistas cambia el punto de partida. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Calles de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>. Fachadas y anchos aproximados. El área tiene límites. Activa Sonido y acércate a los vecinos o al mostrador para escuchar diálogos ficticios.<br>Modelos CC0 de <a href="https://tevy.dev/models" target="_blank">tevy</a>.')
+$('help').onclick=()=>show('Explora el barrio',0,'Empuja el círculo hasta el borde para correr. Muévelo un poco para caminar. Mis ojos cambia a primera persona. En el mapa, JL indica el restaurante. Vistas cambia el punto de partida. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Calles de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>. Radio de 400 m · 205 tramos y 2.977 huellas OSM. Anchos, andenes, marcas y acabados aproximados. Activa Sonido y acércate a los vecinos o al mostrador para escuchar diálogos ficticios.<br>Modelos CC0 de <a href="https://tevy.dev/models" target="_blank">tevy</a>.')
 $('closeInfo').onclick=()=>$('info').close()
 function valid(x,z){
  return trafico.libre(x,z)&&!ocupado(x,z)&&!obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)&&!peatones.some(l=>Math.hypot(l.root.position.x-x,l.root.position.z-z)<.51)
 }
 function frame(dt){
+ actualizarMapa(pos)
  elapsed+=dt
  scene.userData.asador(elapsed,pos)
  const key=(a,b)=>+(keys.has('Key'+a)||keys.has('Arrow'+b))
@@ -196,7 +197,7 @@ async function init(){
  let recibidos=0
  const secundarios=['barra','bebidas','roja']
  for(const n of secundarios)tex[n]=basic(texture(2,2,c=>{c.fillStyle="#615a52";c.fillRect(0,0,2,2)}))
- const listas=[superficies(tex),cargarFachadas(tex),...files.map(async name=>{
+ const listas=[cargarMapa(),superficies(tex),cargarFachadas(tex),...files.map(async name=>{
  const map=await loader.loadAsync('./manzana/'+name+'.webp')
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;tex[name]=basic(map)
  })]
@@ -266,6 +267,7 @@ async function init(){
   eye.set(-8.49,1.31,16.54)
  }
  const vista=new URLSearchParams(location.search).get('vista')
+ if(vista==='barrio'){pos.set(12,-.103,-41);yaw=1.57;pitch=-.08;first=true}
  if(vista==='vecinos'){pos.set(-5.1,-.103,4.7);yaw=0;pitch=.09;first=true}
  if(vista==='esquina'){pos.set(-4.7,-.103,9.12);yaw=-.204;pitch=-.061;player.root.rotation.y=pi+yaw;eye.set(-5.73,1.04,14.08)}
  if(vista==='vitrina'||vista==='asador'){

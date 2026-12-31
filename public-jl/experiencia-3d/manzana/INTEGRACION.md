@@ -71,3 +71,18 @@ Los vehículos de modelos/ se convirtieron de Meshopt a Draco con glTF Transform
 Los mapas JPG a 512 px son Red Brick y Concrete Wall 007 de Poly Haven, CC0. https://polyhaven.com/a/red_brick y https://polyhaven.com/a/concrete_wall_007
 El entorno usa static/modelos/venice_256.hdr. Los avisos y vitrinas mantienen las fotografías locales.
 En static/audios/dialogos/dialogos.json, cambio indica el segundo en que habla el segundo personaje. Las dos voces son sintéticas. Al editar textos hay que sustituir también los MP3 para cambiar lo que se escucha. Mantener id y servir audio mono.
+
+## Versión 18 · GIS
+
+Abrir /experiencia-3d/barrio-jl.html?v=18&vista=barrio para ver Calle 3A o cambiar barrio por esquina para ver JL. El juego usa el archivo /static/datos/barrio_boyaca_mapa.json en vez de red.js. No solicita mapas remotos.
+
+Desde la raíz de TITAN, ejecutar python tools/barrio_boyaca.py con curl, shapely 2 y pyproj 3. También admite como argumento el JSON de la respuesta map de OSM. Los identificadores de las vías de anclaje deben revisarse si se modifica el cruce. El hash SHA-256 corresponde a la descarga. Los conteos pueden variar con futuras ediciones de OSM. Actualizar también la ayuda del recorrido. Instalar three@0.175.0 y esbuild@0.28.2, ejecutar node tools/validar_gis.mjs con Node 24 y compilar con sh public-jl/experiencia-3d/motor15/crear.sh con esbuild en PATH.
+
+La proyección azimutal equidistante sobre WGS84 usa la posición solicitada como centro. X sigue la avenida, Z apunta al otro lado de la calle. Para pasar del archivo a la escena sumar offsetJL en metros. El cruce sur está en (-21.8, 5) en la escena y la puerta sigue en (0,0). Puntos redondeados al centímetro, sin garantía de precisión topográfica. Vías recortadas al círculo, edificios completos cuando lo intersectan, incluidos patios. Un anillo exterior seguido por huecos forma cada polígono.
+
+- vias contiene id OSM, nombre, highway, ancho en metros, indicador de ancho explícito, puntos, oneway y lane_markings. El conteo calles usa nombres únicos de residential, secondary y tertiary. Los 205 tramos incluyen accesos y rutas peatonales. Solamente una escalera tiene width. Asfalto, anchos de calzada y andén, señales, pasos de cebra y demarcación son reconstrucciones. Los suelos son polígonos residuales de la red vial, no límites catastrales. No hay polígonos leisure=park en el radio.
+- edificios contiene id con prefijo w o r, pisos registrados (0 si faltan), pisos representados, polígonos originales y polígonos visibles. null reutiliza el original y [] reserva el espacio para la escena personalizada. Se preservan los números originales de pisos aun al limitar el dibujo a cuatro. Las 1.391 referencias catastrales distintas no equivalen a edificios independientes. Los acabados y vanos son ilustrativos.
+- La capa GIS agrupa por material en sectores de 54 m. Se crean al aproximarse y se liberan al alejarse. Las pruebas sin GPU validan colisiones y geometrías, no velocidad de fotogramas.
+- google_maps_bridge.js se importa únicamente al solicitar una futura integración. conectarGoogle recibe un objeto con activar, GOOGLE_MAPS_API_KEY, mapa (JSON local), modo y visor. Se exige visor.atribucionesVisibles y visor.elemento para satelite o panorama. tiles delega en visor.cargarTiles(url, referencia), que debe implementar el renderizado georreferenciado y mostrar los créditos. No hay clave incluida ni cobertura comprobada.
+
+Datos © OpenStreetMap contributors · ODbL 1.0. Base derivada disponible en /static/datos/barrio_boyaca_mapa.json bajo https://opendatacommons.org/licenses/odbl/1-0/ . Atribución en https://www.openstreetmap.org/copyright .
