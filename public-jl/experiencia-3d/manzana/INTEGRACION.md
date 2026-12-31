@@ -63,3 +63,11 @@ El botón abre barrio-jl.html?v=16&vista=esquina y el módulo local motor15/jueg
 Running_A de Kay Lousberg, KayKit Character Animations 1.1, CC0. Adaptación previa de rotaciones y altura para el esqueleto casual-walker. No es Mixamo. Archivo Rig_Medium_MovementBasic.glb, Git blob 08b16c9239fd020b7f503238a7bccdf10a57ea30 en https://github.com/NoLimitNexus/game-models/tree/d188ebf93ceb3c4b95ba9bc6b1856cd1fd34915d/library/animations y licencia en licenses/kaykit-character-animations.txt. En ejecución AnimationMixer mezcla idle, walk y run. Los peatones utilizan el mismo esqueleto y cambian de geometría a 20 m y 17 m.
 
 El medidor &medir=1 presenta el tiempo hasta calle-lista desde navegación, resolución, llamadas y triángulos del último render y tras 30 s el P95 de intervalos del bucle. No mide latencia del botón de la tienda ni tiempo físico de GPU. Repetir con &clima=lluvia y &calidad=alta.
+
+## Versión 17 · Calle 4
+Abrir /experiencia-3d/barrio-jl.html?v=17&vista=vecinos y pulsar Sonido. Para el mostrador, usar vista=asador. Se conserva medir=1 para pruebas. Compilar con Three 0.175.0 y esbuild 0.28.2 mediante sh motor15/crear.sh con esbuild en PATH. Servir public-jl en la raíz.
+
+Los vehículos de modelos/ se convirtieron de Meshopt a Draco con glTF Transform, método sequential. Conservar los pivotes wheel_FL, wheel_FR, wheel_RL y wheel_RR, o wheel_F y wheel_R en la moto. Los modelos humanos conservan las pistas idle, walk y wave y la malla casual-walker. Hablar se genera a partir de las articulaciones. KTX2 está integrado en los GLB. El decodificador Draco de Three usa WebAssembly local.
+Los mapas JPG a 512 px son Red Brick y Concrete Wall 007 de Poly Haven, CC0. https://polyhaven.com/a/red_brick y https://polyhaven.com/a/concrete_wall_007
+El entorno usa static/modelos/venice_256.hdr. Los avisos y vitrinas mantienen las fotografías locales.
+En static/audios/dialogos/dialogos.json, cambio indica el segundo en que habla el segundo personaje. Las dos voces son sintéticas. Al editar textos hay que sustituir también los MP3 para cambiar lo que se escucha. Mantener id y servir audio mono.

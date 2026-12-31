@@ -64,13 +64,16 @@ export function construirInterseccionHeroJL({scene,plane,box,block,floor,tex,sha
  }
  return g
 }
-export function ambiente(scene,render){
+export function ambiente(scene,render,movil){
  render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=1.1
  render.shadowMap.enabled=true;render.shadowMap.type=T.PCFSoftShadowMap
  const sol=new T.DirectionalLight(0xffe1bd,2.30)
  scene.add(sol,sol.target,new T.HemisphereLight(0xfff6e8,0xbda789,1.68))
- sol.castShadow=true;sol.shadow.mapSize.set(1024,1024)
- Object.assign(sol.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:110})
+ sol.castShadow=true;const lado=movil?512:1024
+ sol.shadow.mapSize.set(lado,lado)
+ sol.shadow.autoUpdate=!movil
+ let refresco=-1
+ Object.assign(sol.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:24,far:65})
  sol.shadow.camera.updateProjectionMatrix()
  sol.shadow.normalBias=.038;sol.shadow.bias=-.00035
  scene.fog=new T.FogExp2(0xd7dce1,.0105)
@@ -89,6 +92,7 @@ export function ambiente(scene,render){
   horizonte.add(new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,fog:false,toneMapped:false,color:[0xa1b6c5,0x809dab,0x698884][j]})))
  }
  return pos=>{
+  if(movil&&performance.now()>refresco){sol.shadow.needsUpdate=true;refresco=performance.now()+100}
   horizonte.position.set(pos.x,0,pos.z)
   const x=Math.round(pos.x/2)*2,z=Math.round(pos.z/2)*2
   sol.position.set(x+34,28,z+21);sol.target.position.set(x,0,z)

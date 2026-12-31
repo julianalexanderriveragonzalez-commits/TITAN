@@ -15,33 +15,8 @@ export function arquitectura({T,scene,texture,tex,box,plane,basic,shadow,floor})
   }
   pieza(g,m,x,y,z)
  }
- function repetir(t){t.wrapS=t.wrapT=T.RepeatWrapping;return t}
- const grano=repetir(texture(256,256,c=>{
-  c.drawImage(tex.via.map.image,0,0,256,256)
-  for(let i=0;i<7800;i++){
-   c.fillStyle=i%2?'#ffffff46':'#1208012f';c.fillRect(Math.random()*256,Math.random()*256,1,1)
-  }
- }))
- const micro=grano.clone();micro.colorSpace=T.NoColorSpace
- const concreto=pbr({map:grano,bumpMap:micro,bumpScale:.019,color:0xb7b3ad})
- const granito=pbr({map:grano,bumpMap:micro,bumpScale:.003,color:0x28252a,roughness:.2,metalness:0})
- const ladrillo=repetir(texture(512,512,c=>{
-  c.fillStyle='#a4988b';c.fillRect(0,0,512,512)
-  for(let j=0;j<8;j++)for(let i=-1;i<4;i++){
-   const x=i*128+64*(j%2),y=j*64
-   c.drawImage(tex.obra.map.image,90,292,64,30,x+2,y+2,124,60)
-   c.fillStyle=['#b4481a55','#a955254c','#b1522966','#e280415a','#b970436b'][(j*7+i+5)%5];c.fillRect(x+2,y+2,124,60)
-   c.fillStyle='#411e1827';for(let k=1;k<16;k++)c.fillRect(x+k*8,y+3,1,57)
-  }
- }))
- const juntas=repetir(texture(256,256,c=>{
-  c.fillStyle='#444';c.fillRect(0,0,256,256)
-  for(let j=0;j<8;j++)for(let i=-1;i<4;i++){
-   c.fillStyle='#cfcfcf';c.fillRect(i*64+32*(j%2)+1,j*32+1,62,30)
-  }
- }))
- juntas.colorSpace=T.NoColorSpace
- const barro=pbr({map:ladrillo,bumpMap:juntas,bumpScale:.023,roughness:.91})
+ const concreto=tex.concrete_wall_007,barro=tex.red_brick
+ const granito=pbr({map:concreto.map,bumpMap:concreto.bumpMap,bumpScale:.003,color:0x28252a,roughness:.2})
  const hierro=pbr({color:0x393534,metalness:.67}),oculto=pbr({color:0x3a3735})
  const verde=pbr({color:0x3e563b,roughness:.61})
  for(const y of [4.23,6.51,10.32,13.75]){
@@ -86,29 +61,35 @@ export function arquitectura({T,scene,texture,tex,box,plane,basic,shadow,floor})
  const t=tex.turquesa.map.clone();t.repeat.y=.235
  plane(-33.7,1.82,.015,14,3.64,basic(t))
  const cristal=pbr({color:0x233447,metalness:.68,roughness:.136,envMapIntensity:1.2})
- const aqua=0x67a5a4,ocre=0xd4ae66,crema=0xd7cebf
- box(-33.7,7.9,-5.36,14,15.8,10,aqua)
+ function estuco(color){
+  const m=concreto.clone()
+  m.color.setHex(color)
+  return m
+ }
+ const aqua=estuco(0x83c7c3),ocre=estuco(0xe1b976),crema=estuco(0xd7cebf)
+ function fachada(x,y,z,w,h,d,m){panel(m,x,y,z,w,h,d,2.2)}
+ fachada(-33.7,7.9,-5.36,14,15.8,10,aqua)
  for(let i=0;i<4;i++){
   const y=3.64+i*3.05
-  box(-33.7,y+.17,-.09,14,.34,.56,crema)
+  fachada(-33.7,y+.17,-.09,14,.34,.56,crema)
   let prev=-40.7
   for(const [x,w,h] of [[-39.56,3.32,1.56],[-35.27,.92,1],[-33.44,1.38,i===3?1.58:.49],[-31.05,1.42,1.52],[-28.29,1.59,1.56]]){
    const cx=x+w/2,base=y+2.86-h
-   box((prev+x)/2,y+1.7,-.18,x-prev,2.71,.36,aqua)
-   box(cx,(base+y+.34)/2,-.18,w,base-y-.34,.36,ocre)
-   box(cx,y+2.955,-.18,w,.19,.36,ocre)
+   fachada((prev+x)/2,y+1.7,-.18,x-prev,2.71,.36,aqua)
+   fachada(cx,(base+y+.34)/2,-.18,w,base-y-.34,.36,ocre)
+   fachada(cx,y+2.955,-.18,w,.19,.36,ocre)
    panel(cristal,cx,base+h/2,-.262,w,h,.024)
-   for(const u of [x+.018,x+.36,x+w-.018])box(u,base+h/2,-.214,.038,h,.06,crema)
-   box(cx,base,-.12,w,.055,.31,crema)
+   for(const u of [x+.018,x+.36,x+w-.018])fachada(u,base+h/2,-.214,.038,h,.06,crema)
+   fachada(cx,base,-.12,w,.055,.31,crema)
    if(x===-33.44){
-    box(cx,base-.12,.15,w,.15,.64,ocre)
-    box(cx,base+.31,.436,w,.04,.04,0x48413d)
-    for(const s of [-1,1])box(cx+s*(w/2-.02),base+.108,.436,.035,.41,.035,0x48413d)
+    fachada(cx,base-.12,.15,w,.15,.64,ocre)
+    fachada(cx,base+.31,.436,w,.04,.04,hierro)
+    for(const s of [-1,1])fachada(cx+s*(w/2-.02),base+.108,.436,.035,.41,.035,hierro)
    }
    prev=x+w
   }
  }
- for(const x of [-39.64,-36.18,-31.18,-29.56])box(x,8.31,.03,.128,9.34,.14,0xb76650)
+ for(const x of [-39.64,-36.18,-31.18,-29.56])fachada(x,8.31,.03,.128,9.34,.14,barro)
  // Sardinel y señal vistos desde el cruce
  for(const s of [-1,1])panel(concreto,4,-.035,10.9+s*.72,38,.18,.16,1.1)
  panel(concreto,-14.93,-.035,10.9,.14,.17,1.4)

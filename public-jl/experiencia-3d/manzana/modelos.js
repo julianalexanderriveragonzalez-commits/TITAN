@@ -5,8 +5,7 @@ import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js'
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 
 export async function modelos(render,recibir){
- const base='https://cdn.jsdelivr.net/npm/three@0.175.0/examples/jsm/libs/'
- const draco=new DRACOLoader().setDecoderPath(base+'draco/gltf/').setWorkerLimit(1)
+ const draco=new DRACOLoader().setDecoderPath('./motor15/').setWorkerLimit(1)
  const ktx=new KTX2Loader().setTranscoderPath('./motor15/').setWorkerLimit(2).detectSupport(render)
  const loader=new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx)
  const nombres=['protagonista','mesero','taxi_amarillo','camion_estacas','moto','auto']
@@ -16,7 +15,7 @@ export async function modelos(render,recibir){
    while(cola.length){
     const n=cola.shift()
     try{
-     lista[n]=await loader.loadAsync('./modelos/'+n+'.glb?v=14')
+     lista[n]=await loader.loadAsync('/static/modelos/'+(['mesero','protagonista'].includes(n)?'personas/':'autos/')+n+'.glb?v=17')
      recibir(n,lista)
     }catch(e){console.warn('No se pudo cargar '+n,e)}
     await new Promise(r=>setTimeout(r,40))

@@ -1,0 +1,25 @@
+import * as T from 'three'
+import {RGBELoader} from 'three/addons/loaders/RGBELoader.js'
+
+export async function superficies(tex){
+ const loader=new T.TextureLoader()
+ await Promise.all(['red_brick','concrete_wall_007'].map(async nombre=>{
+  const [map,roughnessMap,bumpMap]=await Promise.all(['diff','rough','disp'].map(async tipo=>{
+   const t=await loader.loadAsync('/static/texturas/'+nombre+'_'+tipo+'.jpg')
+   t.wrapS=t.wrapT=T.RepeatWrapping
+   if(tipo==='diff')t.colorSpace=T.SRGBColorSpace
+   return t
+  }))
+  tex[nombre]=new T.MeshStandardMaterial({map,roughnessMap,bumpMap,bumpScale:nombre==='red_brick'?.034:.016})
+ }))
+}
+
+export async function entorno(scene,render){
+ const hdr=await new RGBELoader().loadAsync('/static/modelos/venice_256.hdr')
+ const generador=new T.PMREMGenerator(render)
+ try{
+  const rt=generador.fromEquirectangular(hdr)
+  scene.environment=rt.texture
+  window.addEventListener('pagehide',e=>{if(!e.persisted)rt.dispose()},{once:true})
+ }finally{generador.dispose();hdr.dispose()}
+}

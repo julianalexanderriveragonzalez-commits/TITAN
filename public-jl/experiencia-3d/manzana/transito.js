@@ -9,7 +9,7 @@ function compactar(modelo,ruedas){
   let raiz=o
   while(raiz!==modelo&&!ejes.has(raiz))raiz=raiz.parent
   const m=o.material,original=o.geometry
-  const simple=!m.map&&!m.transparent&&!m.alphaMap&&!m.emissiveMap&&!m.normalMap&&!m.vertexColors&&!m.clearcoat&&!/glass|light|lamp|sign|tint/.test(m.name)
+  const simple=!m.emissive?.getHex()&&!m.map&&!m.transparent&&!m.alphaMap&&!m.emissiveMap&&!m.normalMap&&!m.vertexColors&&!m.clearcoat&&!/glass|light|lamp|sign|tint/.test(m.name)
   const id=raiz.id+':'+(simple?'fijo':m.uuid)
   if(!lotes.has(id))lotes.set(id,{raiz,partes:[],mat:simple?new T.MeshStandardMaterial({vertexColors:true,metalness:.24,roughness:.49}):m})
   const g=new T.BufferGeometry(),N=original.attributes.position.count
@@ -63,7 +63,10 @@ function vehiculo(tipo,assets,shadow){
   if(n==='glass'||n==='tint'){
    m.color.setHex(0x233843);m.metalness=.62;m.roughness=.13;m.transparent=false;m.opacity=1
   }
-  if(/^light_rear|^lamp_red/.test(n)&&m.emissive)frenos.push(m)
+  if(/^(light_front|lamp$|lamp_housing|backlight$)/.test(n)&&m.emissive){
+   m.emissive.setHex(0xffebbe);m.emissiveIntensity=1.28
+  }
+  if(/^light_rear|^lamp_red|^red$/.test(n)&&m.emissive)frenos.push(m)
   o.castShadow=true
  })
  compactar(modelo,ruedas)
@@ -115,9 +118,13 @@ export function transito(scene,assets,shadow){
  function agregar(n,assets){
    if(creados.has(n))return
    if(n==='auto'){
-    parqueado=vehiculo('Plata',assets,shadow)
+    // El estacionado comparte las geometrías ya compactadas.
+    const coche=vehiculo('Plata',assets,shadow)
+    coche.g.position.set(56,-.103,7);coche.g.rotation.y=pi;scene.add(coche.g)
+    coches.push({...coche,v:-6.4,vel:-6.4,z:7,r:2.45,w:.93})
+    parqueado={g:coche.g.clone()}
     parqueado.g.position.set(6,-.103,4.1);parqueado.g.rotation.y=pi;scene.add(parqueado.g)
-    parqueado.mancha.visible=false;creados.add(n);return
+    parqueado.g.children[1].visible=false;creados.add(n);return
    }
    const ruta=rutas.find(([tipo])=>archivo[tipo]===n)
    if(!ruta)return
@@ -129,14 +136,26 @@ export function transito(scene,assets,shadow){
  }
  return {agregar,
   libre(x,z){return !coches.some(({g,r,w})=>Math.abs(g.position.x-x)<r+.26&&Math.abs(g.position.z-z)<w+.26)},
-  paso(dt,pos,agua=0){
+  paso(dt,pos,agua=0,personas=[],obstaculos=[]){
    if(parqueado)parqueado.g.visible=pos.distanceTo(parqueado.g.position)<70
    let intensidad=0
    for(const c of coches){
     const p=c.g.position,s=Math.sign(c.v)
-    const frente=(pos.x-p.x)*s
-    const ceder=Math.abs(p.z-pos.z)<c.w+.94&&frente>0
-    const limite=ceder?Math.max(0,(frente-c.r-.8)*1.9):99
+    let hueco=100
+    function detectar(q,r,w){
+     const dx=(q.x-p.x)*s
+     if(dx>0&&Math.abs(p.z-q.z)<c.w+w)hueco=Math.min(hueco,dx-c.r-r)
+    }
+    detectar(pos,.8,.94)
+    for(const a of personas)detectar(a.root.position,.9,.71)
+    for(const otro of coches)if(otro!==c)detectar(otro.g.position,otro.r+1,otro.w+.16)
+    if(parqueado)detectar(parqueado.g.position,2.6,1)
+    for(const [x0,x1,z0,z1] of obstaculos){
+     if(p.z+c.w<z0||p.z-c.w>z1)continue
+     const distancia=s*((s>0?x0:x1)-p.x)
+     if(distancia>0)hueco=Math.min(hueco,distancia-c.r-.45)
+    }
+    const limite=Math.min(Math.sqrt(7*Math.max(0,hueco)),Math.max(0,hueco*1.9))
     c.mancha.material.opacity=.035+.53*agua
     c.freno.color.setHex(limite<Math.abs(c.v)?0xff3830:0xb81521)
     c.vel=s*Math.min(limite,Math.abs(c.v)*(1-.24*agua),Math.abs(c.vel)+dt*3)
@@ -155,7 +174,7 @@ export function transito(scene,assets,shadow){
   }
  }
 }
-export function sonido(boton){
+export function sonido(boton,voces){
  let ctx,master,engine,aguaGain,enabled=false
  boton.onclick=async()=>{
   if(!ctx){
@@ -170,6 +189,7 @@ export function sonido(boton){
    engine=ctx.createOscillator();engine.type='triangle';engine.frequency.value=66;engine.connect(master);engine.start()
   }
   await ctx.resume();enabled=!enabled;boton.setAttribute('aria-pressed',enabled)
+  voces.activar(ctx,enabled)
   boton.textContent=enabled?'Silenciar':'Sonido'
   if(!enabled)for(const g of [master,aguaGain])g.gain.setTargetAtTime(0,ctx.currentTime,.04)
  }

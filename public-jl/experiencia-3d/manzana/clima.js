@@ -41,27 +41,6 @@ export function clima(scene,camera,tex,texture,button,render,movil){
  }`})
  const dir=scene.children.find(a=>a.isDirectionalLight),hemi=scene.children.find(a=>a.isHemisphereLight)
  const road=scene.children.find(o=>o.geometry?.parameters?.width===1220)
- const env=texture(512,256,(c,w,h)=>{
-  const grad=c.createLinearGradient(0,0,0,h)
-  for(const [y,v] of [[0,'#4976a0'],[.37,'#c5e3fa'],[.49,'#fff'],[.5,'#36424a'],[.59,'#343538'],[1,'#aaa59c']])grad.addColorStop(y,v)
-  c.fillStyle=grad;c.fillRect(0,0,w,h)
-  for(let i=0;i<96;i++){
-   const x=(i*31)%512,y=44+28*Math.sin(i*7)
-   const nube=c.createRadialGradient(x,y,1,x,y,22)
-   nube.addColorStop(0,'#ffffffba');nube.addColorStop(1,'#ffffff00');c.fillStyle=nube;c.fillRect(x-22,y-22,44,44)
-  }
-  for(const [i,n] of ['costados','turquesa','costados','frente'].entries()){
-   const img=tex[n].map.image
-   c.drawImage(img,0,0,img.width,n==='costados'?img.height/4:img.height,i*128,98,128,48)
-  }
- })
- env.mapping=T.EquirectangularReflectionMapping
- if(!movil){
- const pmrem=new T.PMREMGenerator(render)
- env.anisotropy=render.capabilities.getMaxAnisotropy()
- scene.environment=pmrem.fromEquirectangular(env).texture
- pmrem.dispose();env.dispose();scene.environmentIntensity=.56
- }else env.dispose()
  const fotos=new Map()
  scene.traverse(o=>{
   const m=o.material

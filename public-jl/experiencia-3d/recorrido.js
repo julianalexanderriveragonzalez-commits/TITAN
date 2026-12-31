@@ -1,3 +1,5 @@
+import {conversaciones} from './manzana/dialogos.js'
+import {superficies,entorno} from './manzana/superficies.js'
 import {clima} from "./manzana/clima.js?v=14"
 import {medicion} from './manzana/medicion.js'
 import {agrupar,ambiente,cargarFachadas,construirInterseccionHeroJL} from './manzana/hero.js?v=14'
@@ -15,7 +17,7 @@ const movil=(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches)
 const render=new T.WebGLRenderer({antialias:!movil&&devicePixelRatio<1.4,powerPreference:'high-performance'})
 render.transmissionResolutionScale=.5
 document.body.prepend(render.domElement)
-const limiteDPR=Math.min(window.devicePixelRatio,1.75)
+const limiteDPR=Math.min(window.devicePixelRatio,1.5)
 let calidad=movil?Math.min(1,limiteDPR):limiteDPR
 const resize=()=>{
  render.setPixelRatio(calidad)
@@ -24,7 +26,8 @@ const resize=()=>{
 }
 resize();addEventListener('resize',resize)
 scene.background=new T.Color(0xc7def4);scene.fog=new T.Fog(0xd6e4ed,46,134)
-const luz=ambiente(scene,render),audio=sonido($('audio'))
+const voces=conversaciones(scene,camera)
+const luz=ambiente(scene,render,movil),audio=sonido($('audio'),voces)
 let cristales=[],mesero,trafico,actualizarClima,cadencia=60
 function add(geo,m,x,y,z,parent=scene){
  const o=new T.Mesh(geo,m.isMaterial?m:new T.MeshLambertMaterial({color:m}))
@@ -60,7 +63,7 @@ function surface(color,n,tiles=false){
  }
  });t.wrapS=t.wrapT=T.RepeatWrapping;return t
 }
-const obstacles=[]
+const obstacles=[],peatones=[]
 function block(x,z,w,d){obstacles.push([x-w/2-.29,x+w/2+.29,z-d/2-.29,z+d/2+.29])}
 const doors=[]
 const tex={}
@@ -105,10 +108,10 @@ function show(title,n,copy){
  release();$('title').textContent=title;$('copy').innerHTML=copy
  if(!$('info').open)$('info').showModal()
 }
-$('help').onclick=()=>show('Explora el barrio',0,'Empuja el círculo hasta el borde para correr. Muévelo un poco para caminar. Mis ojos cambia a primera persona. En el mapa, JL indica el restaurante. Vistas cambia el punto de partida. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Calles de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>. Fachadas y anchos aproximados. El área tiene límites. Personajes de prueba y diálogos ficticios.<br>Modelos CC0 de <a href="https://tevy.dev/models" target="_blank">tevy</a>.')
+$('help').onclick=()=>show('Explora el barrio',0,'Empuja el círculo hasta el borde para correr. Muévelo un poco para caminar. Mis ojos cambia a primera persona. En el mapa, JL indica el restaurante. Vistas cambia el punto de partida. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Calles de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>. Fachadas y anchos aproximados. El área tiene límites. Activa Sonido y acércate a los vecinos o al mostrador para escuchar diálogos ficticios.<br>Modelos CC0 de <a href="https://tevy.dev/models" target="_blank">tevy</a>.')
 $('closeInfo').onclick=()=>$('info').close()
 function valid(x,z){
- return trafico.libre(x,z)&&!ocupado(x,z)&&!obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)&&!locals.some(l=>Math.hypot(l.root.position.x-x,l.root.position.z-z)<.51)
+ return trafico.libre(x,z)&&!ocupado(x,z)&&!obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)&&!peatones.some(l=>Math.hypot(l.root.position.x-x,l.root.position.z-z)<.51)
 }
 function frame(dt){
  elapsed+=dt
@@ -153,7 +156,7 @@ function frame(dt){
  const inside=pos.z<0&&pos.z>-9&&pos.x>-2.18&&pos.x<7,entry=Math.abs(pos.x)<4.6&&pos.z>=0&&pos.z<4.6
  const cercaVidrio=!movil&&Math.hypot(pos.x-2.4,pos.z)<(cadencia<52?7:12)
  for(const panel of cristales)panel.o.material=cercaVidrio?panel.fisico:panel.ligero
- luz(pos);const agua=actualizarClima(dt,pos,inside,cadencia);audio(trafico.paso(dt,pos,agua),inside,agua)
+ luz(pos);const agua=actualizarClima(dt,pos,inside,cadencia);audio(trafico.paso(dt,pos,agua,peatones,obstacles),inside,agua)
  const street=map(pos.x,pos.z,yaw,elapsed)
  const label=inside?'Salón de JL':entry?'Surtidora de Aves JL':street
  if($('place').textContent!==label)$('place').textContent=label
@@ -193,7 +196,7 @@ async function init(){
  let recibidos=0
  const secundarios=['barra','bebidas','roja']
  for(const n of secundarios)tex[n]=basic(texture(2,2,c=>{c.fillStyle="#615a52";c.fillRect(0,0,2,2)}))
- const listas=[cargarFachadas(tex),...files.map(async name=>{
+ const listas=[superficies(tex),cargarFachadas(tex),...files.map(async name=>{
  const map=await loader.loadAsync('./manzana/'+name+'.webp')
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;tex[name]=basic(map)
  })]
@@ -225,6 +228,10 @@ async function init(){
  locals=[avatar(asset.protagonista,1.63,0xf2bd3c),avatar(asset.protagonista,1.79,0x214963)]
  locals.forEach((l,i)=>{l.root.position.set(i?6:-6,0,i?2.59:2.16);l.dir=i?-1:1})
 
+   const vecino=(x,z,giro,color)=>voces.invitar(avatar(asset.protagonista,1.7,color),x,z,giro)
+   voces.registrar('barrio',vecino(-5.8,1.08,pi/2,0x9a4126),vecino(-4.5,1.08,-pi/2,0x335466))
+   vecino(4.43,-6.09,pi,0x547337)
+   peatones.push(...locals,...voces.visitantes)
    player.root.position.copy(pos);player.root.rotation.copy(anterior.rotation)
    player.root.visible=!first
    $('camera').disabled=false;$('camera').textContent=first?'Avatar':'Mis ojos'
@@ -242,8 +249,9 @@ async function init(){
 
   }
   if(asset.protagonista&&asset.mesero&&['protagonista','mesero'].includes(n)){
+   voces.registrar("tienda",voces.visitantes[2],mesero)
    const base=asset.mesero.scene.getObjectByName('casual-walker')
-   if(base?.isSkinnedMesh)for(const l of locals)l.lod(base)
+   if(base?.isSkinnedMesh)for(const l of peatones)l.lod(base)
   }
   trafico.agregar(n,asset)
   performance.mark('listo-'+n)
@@ -258,6 +266,7 @@ async function init(){
   eye.set(-8.49,1.31,16.54)
  }
  const vista=new URLSearchParams(location.search).get('vista')
+ if(vista==='vecinos'){pos.set(-5.1,-.103,4.7);yaw=0;pitch=.09;first=true}
  if(vista==='esquina'){pos.set(-4.7,-.103,9.12);yaw=-.204;pitch=-.061;player.root.rotation.y=pi+yaw;eye.set(-5.73,1.04,14.08)}
  if(vista==='vitrina'||vista==='asador'){
    const fuera=vista==='vitrina'
@@ -266,11 +275,21 @@ async function init(){
    player.root.rotation.y=pi+yaw
    if(!first)$('camera').click()
  }
- if(movil){
-  render.shadowMap.enabled=false
-  scene.traverse(o=>{if(o.isDirectionalLight)o.castShadow=false})
- }
- $('camera').disabled=true;$('camera').textContent='Mis ojos'
+ entorno(scene,render).catch(console.warn)
+ window.addEventListener('pagehide',e=>{
+  if(e.persisted)return
+  voces.parar();render.setAnimationLoop(null)
+  const usados=new Set()
+  scene.traverse(o=>{
+   for(const m of [o.material].flat())if(m){
+    for(const t of Object.values(m))if(t?.isTexture)usados.add(t)
+    usados.add(m)
+   }
+   if(o.geometry)usados.add(o.geometry)
+  })
+  usados.forEach(r=>r.dispose());render.dispose()
+ })
+ $('camera').disabled=true;$('camera').textContent=first?'Avatar':'Mis ojos'
  estado('Abriendo el recorrido…')
  await pausa()
  frame(0)
@@ -302,6 +321,7 @@ async function init(){
   }
   if(!$("info").open&&!document.hidden){
    frame(dt)
+   voces.paso(dt,pos)
    render.render(scene,camera)
   }
  })

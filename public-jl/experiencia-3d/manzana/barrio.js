@@ -71,8 +71,11 @@ export function barrio({T,add,basic,texture,photos,tex,scene}){
  const chunks=new Map()
  function quad(a,b,c,d,color){
   const key=[Math.floor(a[0]/60),Math.floor(a[2]/60)].join()
-  if(!chunks.has(key))chunks.set(key,{pos:[],colors:[]})
+  if(!chunks.has(key))chunks.set(key,{pos:[],colors:[],uv:[]})
   const g=chunks.get(key),rgb=new T.Color(color)
+  const largo=(p,q)=>Math.hypot(...p.map((n,i)=>n-q[i]))/3
+  const w=largo(a,b),h=largo(a,d)
+  g.uv.push(0,h,w,h,w,0,0,h,w,0,0,0)
   for(const p of [a,b,c,a,c,d]){
    g.pos.push(...p);g.colors.push(rgb.r,rgb.g,rgb.b)
   }
@@ -108,16 +111,19 @@ export function barrio({T,add,basic,texture,photos,tex,scene}){
    for(const [l,r] of rangos){
     if(r<=l)continue
     const h=6.1
-    quad(pt(l,h),pt(r,h),pt(r,-.11),pt(l,-.11),0x958f87)
+    quad(pt(l,h),pt(r,h),pt(r,-.11),pt(l,-.11),0xe3d9ce)
     quad(pt(l,h),pt(r,h),pt(r,h,-4),pt(l,h,-4),0x69615b)
    }
  })
- const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
- for(const {pos,colors} of chunks.values()){
+ const mat=tex.concrete_wall_007.clone()
+ mat.vertexColors=true;mat.side=T.DoubleSide
+ for(const {pos,colors,uv} of chunks.values()){
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
 
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.computeVertexNormals()
   g.computeBoundingSphere()
   add(g,mat,0,0,0)
  }

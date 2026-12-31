@@ -63,8 +63,11 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
  const amarillo=trazo(0xd4a435)
  for(let x=-14;x<23;x+=1.25)floor(x,-.098,9.81,.75,.066,amarillo)
  const dark=0x36302b,stone=0xb9b4a8
+ const postes=new T.InstancedMesh(new T.CylinderGeometry(.081,.151,1,12),new T.MeshStandardMaterial({color:stone}),5)
+ postes.castShadow=postes.receiveShadow=true;scene.add(postes)
+ let indicePoste=0
  function poste(x,z,h){
-   add(new T.CylinderGeometry(.081,.151,h,15),stone,x,h/2,z)
+   postes.setMatrixAt(indicePoste++,new T.Matrix4().makeScale(1,h,1).setPosition(x,h/2,z))
    block(x,z,.25,.25);floor(x,z===10.9?.058:.01,z,.98,.8,shadow)
  }
  poste(7.55,1.91,8.9);poste(-12.38,2.18,8.9)
@@ -84,7 +87,7 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
  for(let i=0;i<3;i++){
    const x=-8.31+i*2.36
    const reflejo=tex.vidrio.map.clone();reflejo.repeat.x=.33334;reflejo.offset.x=i/3
-   plane(x,1.54,0,2.36,3.08,basic(reflejo))
+   plane(x,1.54,0,2.36,3.08,new T.MeshStandardMaterial({map:reflejo,metalness:.42,roughness:.19}))
    const banda=ctx.texture(512,68,c=>{c.fillStyle="#e1e4dc";c.fillRect(0,0,512,68);c.fillStyle="#425645";c.font="italic 900 40px sans-serif";c.fillText("KIKE’S  ·  BOYACÁ",62,49)})
    plane(x,1.2,.02,2.32,.26,basic(banda,{transparent:true,opacity:.83}))
    box(x-1.15,1.51,.04,.078,3.02,.1,dark)

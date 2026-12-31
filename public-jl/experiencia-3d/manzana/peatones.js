@@ -18,6 +18,15 @@ export function avatar(asset,height,color,{scene,floor,shadow,damp}){
  let ritmo=0,lejos=false,alterno
  const piel=model.getObjectByName('casual-walker'),alta=piel.geometry,original=piel.material
  const saludo=clip('wave'),servicio=asset.animations.some(a=>a.name==='servir')?clip('servir'):null
+ // Pistas relativas a la pose de reposo, sin desplazar la raíz.
+ const pistas=[]
+ for(const [nombre,angulo] of [['head',.105],['forearm_R',.32],['jaw',.075]]){
+  const hueso=model.getObjectByName(nombre)
+  if(!hueso)continue
+  const valores=[0,1,.15,.82,0].flatMap(f=>hueso.quaternion.clone().multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),f*angulo)).toArray())
+  pistas.push(new T.QuaternionKeyframeTrack(nombre+'.quaternion',[0,.32,.56,.84,1.18],valores))
+ }
+ const hablar=mixer.clipAction(new T.AnimationClip('hablar',1.18,pistas))
  let weight=0,accion=null
  walk.setEffectiveWeight(0)
  const shade=floor(0,0,0,1.05,.78,shadow)
@@ -36,7 +45,7 @@ export function avatar(asset,height,color,{scene,floor,shadow,damp}){
   if(!alterno||bajo===lejos)return
   lejos=bajo;piel.geometry=bajo?alterno.geo:alta;piel.material=bajo?alterno.material:original
  },
- saludar:()=>gesto(saludo),servir:()=>gesto(servicio),step(dt,dist){
+ hablar:()=>gesto(hablar),saludar:()=>gesto(saludo),servir:()=>gesto(servicio),step(dt,dist){
   weight=damp(weight,Math.min(1,dist/Math.max(.001,dt)/.65),13,dt)
   let mix=0
   if(accion){
