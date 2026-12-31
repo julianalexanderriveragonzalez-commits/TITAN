@@ -24,7 +24,7 @@ export function iniciar(key,msg,fuentes){
  Object.assign(tiles.lruCache,{minSize:90,maxSize:170,minBytesSize:56*1024**2,maxBytesSize:96*1024**2})
  tiles.setCamera(camera);scene.add(tiles.group)
  const resize=()=>{
-  render.setDrawingBufferSize(innerWidth,innerHeight,.85*devicePixelRatio+1/Math.min(innerWidth,innerHeight))
+  render.setDrawingBufferSize(innerWidth,innerHeight,Math.min(1.2,devicePixelRatio))
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
   tiles.setResolutionFromRenderer(camera,render)
  }

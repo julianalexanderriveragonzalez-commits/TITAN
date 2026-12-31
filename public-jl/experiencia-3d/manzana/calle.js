@@ -47,6 +47,11 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
    postes.setMatrixAt(indicePoste++,new T.Matrix4().makeScale(1,h,1).setPosition(x,h/2,z))
    block(x,z,.25,.25);floor(x,z===10.9?.058:.01,z,.98,.8,shadow)
  }
+ // Transformador de distribución y aisladores
+ box(7.55,6.71,1.91,1.38,.085,.17,dark)
+ add(new T.CylinderGeometry(.29,.29,.77,12),0x859297,7.98,7.11,1.91)
+ for(const y of [6.76,7.43,7.51])add(new T.CylinderGeometry(.32,.32,.045,12),dark,7.98,y,1.91)
+ for(const x of [7.82,8.12])add(new T.CylinderGeometry(.038,.067,.21,8),0x543b30,x,7.61,1.91)
  poste(7.55,1.91,8.9);poste(-12.38,2.18,8.9)
  for(const y of [6.17,6.28,6.43,7.99]){
    const pts=[[-29,y+.5,2],[-12.38,y,2.18],[-2,y-.72,2.05],[7.55,y,1.91],[25,y+.22,1.8]]

@@ -34,11 +34,76 @@ function aristas(rings,fn){
   if(l>.001)fn(x,z,u,v,l)
  }
 }
-function fachadas(lotes,filas,sector,tex){
+// Cumbrera paralela al muro más largo. Cada triángulo se corta por el
+// caballete, conservando patios y perímetros no convexos.
+function cubierta(lotes,anillos,h,inclinada,tanque){
+ const r=anillos[0],metal=lotes[6],teja=lotes[2]
+ let max=0,dx=1,dz=0
+ aristas([r],(x,z,u,v,l)=>{if(l>max){dx=(u-x)/l;dz=(v-z)/l;max=l}})
+ const proy=([x,z])=>x*dz-z*dx
+ const dist=r.map(proy),lo=Math.min(...dist),hi=Math.max(...dist),medio=(lo+hi)/2
+ const altura=p=>h+Math.min(.32,3.2/(hi-lo||1))*Math.max(0,(hi-lo)/2-Math.abs(proy(p)-medio))
+ const punto=([x,z],y)=>[x,y,z]
+ const vs=anillos.map(a=>a.map(([x,z])=>new T.Vector2(x,z)))
+ const caras=T.ShapeUtils.triangulateShape(vs[0],vs.slice(1)),plano=vs.flat().map(v=>[v.x,v.y])
+ if(!inclinada){
+  lotes[3].piso(anillos,h,2.6)
+  if(tanque){
+   for(const cara of caras){
+    const [a,b,c]=cara.map(i=>plano[i])
+    const x=(a[0]+b[0]+c[0])/3,z=(a[1]+b[1]+c[1])/3
+    if([a,b,c].some(([u,v],i,arr)=>{
+     const [q,w]=arr[(i+1)%3]
+     return Math.abs((x-u)*(w-v)-(z-v)*(q-u))<.62*Math.hypot(q-u,w-v)
+    }))continue
+    const p=(i,y,r=.54)=>[x+r*Math.cos(i*Math.PI/6),h+y,z+r*Math.sin(i*Math.PI/6)]
+    for(let i=0;i<12;i++){
+     metal.quad(p(i,0),p(i+1,0),p(i+1,1.1),p(i,1.1),1,1)
+     metal.quad(p(i,1.1),p(i+1,1.1),p(i+1,1.23,0),p(i,1.23,0),1,1)
+    }
+    break
+   }
+  }
+  return
+ }
+ function corte(a,b){
+  const t=(medio-proy(a))/(proy(b)-proy(a))
+  return a.map((x,i)=>x+(b[i]-x)*t)
+ }
+ for(const cara of caras)for(const lado of [1,-1]){
+  const pol=[]
+  cara.forEach((n,i)=>{
+   const a=plano[n],b=plano[cara[(i+1)%3]],s=proy(a)-medio,t=proy(b)-medio
+   if(s*lado>=0)pol.push(a)
+   if(s*t<0)pol.push(corte(a,b))
+  })
+  const n=teja.p.length/3
+  for(const p of pol){
+   teja.p.push(...punto(p,altura(p)))
+   teja.uv.push((dx*p[0]+dz*p[1])/1.7,proy(p)/1.7)
+  }
+  for(let k=2;k<pol.length;k++)teja.i.push(n,n+k,n+k-1)
+ }
+ aristas(anillos,(x,z,u,v,l)=>{
+  const a=[x,z],b=[u,v],borde=[a,b]
+  if((proy(a)-medio)*(proy(b)-medio)<0)borde.splice(1,0,corte(a,b))
+  for(let i=1;i<borde.length;i++){
+   const A=borde[i-1],B=borde[i],p=punto(A,altura(A)),q=punto(B,altura(B))
+   if(Math.max(p[1],q[1])>h+.001)lotes[1].quad(punto(A,h),punto(B,h),q,p,l/3,.5)
+   const alero=([a,y,b],d)=>[a+.32*(v-z)/l,y-d,b-.32*(u-x)/l]
+   teja.quad(p,q,alero(q,.07),alero(p,.07),l/1.7,.18)
+   metal.quad(alero(p,.07),alero(q,.07),alero(q,.16),alero(p,.16),1,1)
+  }
+ })
+}
+function fachadas(lotes,filas,sector,tex,pos){
  for(const {anillos,pisos,id,clave} of filas){
   const h=pisos*2.94+.27
   const pared=lotes[id%3===0?0:1]
-  lotes[pisos<=2&&id%2?2:3].piso(anillos,h,2.6)
+  const [cx,cz]=anillos[0][0],d=Math.hypot(cx-pos.x,cz-pos.z)
+  const inclinada=pisos<=2&&id%3!==0
+  if(d<59) cubierta(lotes,anillos,h,inclinada,id%2)
+  else lotes[inclinada?2:3].piso(anillos,h,2.6)
   const foto=tex.frentes?.get(clave)
   // Un frente OSM puede estar dividido por nodos intermedios colineales.
   const caras=foto?anillos.map(r=>r.filter(([x,z],i)=>{
@@ -58,20 +123,25 @@ function fachadas(lotes,filas,sector,tex){
     banda(lotes[2],0,l,h-.14,h+.03,.34,-.04)
     return
    }
-   const cerca=Math.hypot((x+u)/2,(z+v)/2)<74&&l>2.45&&l<32
+   const cerca=d<36&&l>2.45&&l<32
    if(!cerca)banda(pared,0,l,-.11,h)
    if(l<2.15)return
    banda(lotes[3],0,l,-.04,.29,.012)
    banda(lotes[3],0,l,h-.15,h,.012)
-   if(cerca){
-    banda(lotes[2],-.06,l+.06,h-.18,h+.04,.42,-.08)
-    banda(lotes[2],-.06,l+.06,h-.24,h-.18,.42)
+   if(!inclinada&&d<59){
+    banda(lotes[0],0,l,h,h+.58)
+    lotes[3].quad(p(0,h+.58,.02),p(l,h+.58,.02),p(l,h+.58,-.16),p(0,h+.58,-.16),l,.1)
    }
+   if(d>61)return
    const n=Math.max(1,Math.floor(l/2.8))
    for(let k=0;k<n;k++)for(let j=0;j<pisos;j++){
     const a=(k+.5)*l/n,b=2.94*j+.94,puerta=j===0&&k===0&&l>3.3
-    const y=puerta?.02:b,t=b+1.31,A=a-.64,B=a+.64,D=cerca?-.13:.024
-    lotes[puerta?5:4].quad(p(A,y,D),p(B,y,D),p(B,t,D),p(A,t,D),1,1)
+    const garaje=cerca&&puerta&&l>=5.4&&id%2,ancho=garaje?1.2:.64
+    const y=puerta?.02:b,t=b+1.31,A=a-ancho,B=a+ancho,D=cerca?-.13:.024
+    if(garaje){
+     banda(lotes[3],A,B,y,t,D)
+     for(let q=y+.09;q<t;q+=.14)banda(lotes[6],A,B,q,q+.023,D+.018)
+    }else lotes[puerta?5:4].quad(p(A,y,D),p(B,y,D),p(B,t,D),p(A,t,D),1,1)
     if(!cerca)continue
     const iz=k*l/n,de=(k+1)*l/n,base=j?j*2.94:-.11,alto=j===pisos-1?h:(j+1)*2.94
     banda(pared,iz,A,base,alto);banda(pared,B,de,base,alto)
@@ -80,6 +150,11 @@ function fachadas(lotes,filas,sector,tex){
     for(const s of [A,B])marco.quad(p(s,y,D),p(s,y,.035),p(s,t,.035),p(s,t,D),.1,.6)
     for(const q of [y,t])marco.quad(p(A,q,D),p(B,q,D),p(B,q,.08),p(A,q,.08),.5,.1)
     banda(marco,A-.05,B+.05,y-.07,y,.08)
+    if(puerta){
+     banda(lotes[6],B+.02,B+.23,1.09,1.42,.09)
+     banda(lotes[4],B+.045,B+.205,1.21,1.38,.097)
+     banda(lotes[6],B+.1,B+.13,0,1.1,.045)
+    }
     if(!j&&!puerta)for(let s=A+.09;s<B;s+=.19)banda(lotes[6],s,s+.024,y,t,.044)
     if(j===1&&k===0&&id%3!==0&&l>3.6){
      marco.quad(p(A-.25,b-.7),p(B+.25,b-.7),p(B+.25,b-.7,.66),p(A-.25,b-.7,.66),1,.28)
@@ -91,7 +166,13 @@ function fachadas(lotes,filas,sector,tex){
   })
  }
 }
-export function construirGIS({T,scene,tex,texture},data){
+export function preparar(filas,pos,frentes){
+ const lotes=Array.from({length:7},()=>new Lote()),fotos=[]
+ const cerca=filas.filter(f=>f.anillos[0].some(([x,z])=>(x-pos.x)**2+(z-pos.z)**2<99**2))
+ fachadas(lotes,cerca,{add:m=>fotos.push({clave:m.material,p:m.geometry.attributes.position.array})},{frentes},pos)
+ return {lotes:lotes.map(b=>({p:new Float32Array(b.p),uv:new Float32Array(b.uv),i:new Uint32Array(b.i)})),fotos}
+}
+export function construirGIS({T,scene,tex,texture,movil},data){
  const grupo=new T.Group()
  grupo.name='OSM · Barrio Boyacá';scene.add(grupo)
  const clonar=(m,color)=>{const v=m.clone();v.side=T.DoubleSide;v.color.setHex(color);return v}
@@ -130,33 +211,44 @@ export function construirGIS({T,scene,tex,texture},data){
   new T.MeshStandardMaterial({map:ventana,metalness:.34,roughness:.2,envMapIntensity:1.42,color:0xe4f2fc,side:T.DoubleSide}),
   new T.MeshStandardMaterial({map:acceso,roughness:.62,side:T.DoubleSide}),new T.MeshStandardMaterial({color:0x353332,metalness:.56,side:T.DoubleSide})]
  for(const m of materiales)for(const t of Object.values(m))if(t?.isTexture)t.anisotropy=tex.maxAniso||1
- const lotes=new Map(),paso=54
- for(const fila of data.filas){
-  const [x,z]=fila.anillos[0][0],i=Math.floor(x/paso),j=Math.floor(z/paso),key=i+','+j
-  if(!lotes.has(key))lotes.set(key,{x:(i+.5)*paso,z:(j+.5)*paso,filas:[]})
-  lotes.get(key).filas.push(fila)
+ // Se reutilizan los lotes al caminar dentro del mismo radio de precarga.
+ if(movil)for(const m of materiales){m.bumpMap=null;m.roughnessMap=null}
+ const activos=new T.Group();grupo.add(activos)
+ let centro=null,worker,pendiente=false
+ const frentes=new Map(Array.from(tex.frentes||[],([clave,f])=>[clave,{centro:f.centro,material:clave}]))
+ function instalar({lotes,fotos}){
+  for(const m of activos.children)m.geometry.dispose()
+  activos.clear()
+  lotes.forEach(({p,uv,i},k)=>{
+   if(!i.length)return
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('uv',new T.BufferAttribute(uv,2))
+   g.setIndex(new T.BufferAttribute(i,1));g.computeVertexNormals();g.computeBoundingSphere()
+   const m=new T.Mesh(g,materiales[k])
+   m.castShadow=k<4;m.receiveShadow=!movil;activos.add(m)
+  })
+  for(const {clave,p} of fotos){
+   const b=new Lote()
+   b.quad(...[0,3,6,9].map(i=>p.slice(i,i+3)),1,1)
+   b.sumar(activos,tex.frentes.get(clave).material,true)
+  }
+  pendiente=false
  }
- // Cada sector se construye al acercarse. Máximo de 32 sectores residentes.
- const vivos=new Set()
- let anteriorX=-1e5,anteriorZ=-1e5
  function actualizar(pos){
-  if(Math.hypot(pos.x-anteriorX,pos.z-anteriorZ)<5)return
-  anteriorX=pos.x;anteriorZ=pos.z
-  for(const sector of lotes.values()){
-   const d=Math.hypot(pos.x-sector.x,pos.z-sector.z)+(scene.userData.lento?24:0)
-   if(d<132&&!sector.obj){
-    const buffers=materiales.map(()=>new Lote())
-    sector.obj=new T.Group()
-    fachadas(buffers,sector.filas,sector.obj,tex)
-    grupo.add(sector.obj);vivos.add(sector)
-    buffers.forEach((b,i)=>b.sumar(sector.obj,materiales[i],i<4))
-   }
-   if(!sector.obj)continue
-   sector.obj.visible=d<132
-   if(d>161||d>=132&&vivos.size>32){
-    sector.obj.children.forEach(m=>m.geometry.dispose())
-    grupo.remove(sector.obj);sector.obj=null;vivos.delete(sector)
-   }
+  if(pendiente||centro&&Math.hypot(pos.x-centro.x,pos.z-centro.z)<13)return
+  centro={x:pos.x,z:pos.z}
+  if(worker){
+   pendiente=true;worker.postMessage({pos:centro});return
+  }
+  instalar(preparar(data.filas,centro,frentes))
+  if(typeof Worker!=='undefined'&&worker===undefined){
+   try{
+    worker=new Worker('./motor15/barrios20.js')
+    worker.onmessage=e=>instalar(e.data)
+    worker.onerror=()=>{worker.terminate();worker=null;pendiente=false;centro=null}
+    worker.postMessage({filas:data.filas,frentes})
+    window.addEventListener('pagehide',e=>{if(!e.persisted)worker?.terminate()})
+   }catch{worker=null}
   }
  }
  const suelo=new Lote(),bordes=new Lote(),anden=new Lote(),verde=new Lote()
