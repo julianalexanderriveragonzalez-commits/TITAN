@@ -31,7 +31,7 @@ export async function catalogo(tex,render){
  try{
   const resp=await fetch('/static/datos/fachadas_trianguladas.json',{cache:'no-cache'})
   if(resp.ok){
-   const {fotos}=await resp.json()
+   tex.catalogoJL=await resp.json();const {fotos}=tex.catalogoJL
    for(const f of fotos.filter(f=>f.activa).sort((a,b)=>b.incidencia-a.incidencia)){
     const key=f.osm+'@'+f.centro.join(',')
     if(!tex.frentes.has(key))tex.frentes.set(key,f)
@@ -57,7 +57,7 @@ export function proyectar(grupo,lista,pos,aniso){
  const cerca=lista.filter(a=>distancia(a)<60).sort((a,b)=>distancia(a)-distancia(b)).slice(0,16)
  if(!cerca.length)return
  const control=new AbortController(),canvas=document.createElement('canvas')
- const n=Math.ceil(Math.sqrt(cerca.length)),lado=n*512
+ const n=Math.ceil(Math.sqrt(cerca.length)),lado=Math.min(1024,n*512),celda=lado/n
  canvas.width=canvas.height=lado
  const ctx=canvas.getContext('2d'),map=new T.CanvasTexture(canvas)
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=Math.min(4,aniso||1)
@@ -84,7 +84,7 @@ export function proyectar(grupo,lista,pos,aniso){
     const img=await createImageBitmap(await r.blob(),{resizeWidth:512,resizeHeight:512,imageOrientation:'from-image'})
     try{
      if(control.signal.aborted)return
-     ctx.drawImage(img,i%n*512,Math.floor(i/n)*512,512,512)
+     ctx.drawImage(img,i%n*celda,Math.floor(i/n)*celda,celda,celda)
      map.needsUpdate=true;lote.visible=true
     }finally{img.close()}
    }catch{if(!control.signal.aborted)console.warn('Foto omitida',f.archivo)}
