@@ -37,6 +37,25 @@ export function interfaz({pos,moto,camera,show,ir,tomas}){
   return {nombre,x,z,pin,i}
  })
  function decir(m){clearTimeout(timer);aviso.textContent=m;timer=setTimeout(()=>aviso.textContent='',3000)}
+ const micro=$('vozJL')
+ let cine=false
+ micro.addEventListener('click',()=>{moto.limpiar();cine=false;pan=null})
+ addEventListener('ordenJL',({detail})=>{
+  pan=null;cine=false
+  if(detail==='iglesia'){
+   if(moto.activa)return decir('Bájate de la moto para visitar la iglesia.')
+   const t=tomas.find(t=>t.id==='sv01')
+   if(!t)return decir('Vista de la iglesia no disponible')
+   aerea=false;sincronizar();ir(t);decir('Iglesia · Carrera 9')
+  }
+  if(detail==='moto'){
+   if(moto.activa)return decir('Ya estás en la moto.')
+   modo.selectedIndex=1;modo.onchange()
+  }
+  if(detail==='cine'){
+   activo=lugares[0];pan=activo;cine=true;local.hidden=false;local.textContent='Salir del modo cine'
+  }
+ })
  const sincronizar=()=>{modo.selectedIndex=aerea?2:moto.activa?1:0}
  modo.onchange=()=>{
   const n=modo.selectedIndex
@@ -74,7 +93,7 @@ export function interfaz({pos,moto,camera,show,ir,tomas}){
   a.textContent='Compartir por WhatsApp';a.target='_blank';a.rel='noopener';$('copy').append(a)
  }
  local.onclick=()=>{
-  if(pan){pan=null;local.textContent='Ver '+activo.nombre;return}
+  if(pan){pan=null;cine=false;local.textContent='Ver '+activo.nombre;return}
   if(!activo)return
   const sitio=activo
   show(sitio.nombre,0,sitio.i?'Esquina de la Calle 4 y la Carrera 9.':'<a href="https://surtidora-de-aves-jl.onrender.com/#cartaJL" target="_blank" rel="noopener">Ver productos y precios</a><a class="pedir" target="_blank" rel="noopener" href="https://wa.me/573215611353?text=Hola%20JL%2C%20vengo%20del%20barrio%203D%20y%20quiero%20hacer%20un%20pedido.">Pedir por WhatsApp</a>')
@@ -82,9 +101,10 @@ export function interfaz({pos,moto,camera,show,ir,tomas}){
  }
  function paso(t){
   if(prev!==moto.activa){prev=moto.activa;aerea=false;sincronizar()}
+  micro.hidden=!!pan||Math.hypot(pos.x-1,pos.z-1.5)>12||pos.z< -1
   if(pan){
    for(const l of lugares)l.pin.hidden=true
-   camera.position.set(pan.x+Math.sin(t*.5)*3,2.25,7)
+   camera.position.set(pan.x+Math.sin(t*.5)*(cine?6:3),cine?3.6+Math.cos(t*.5):2.25,cine?10:7)
    camera.lookAt(pan.x,2.15,0);return
   }
   if(aerea){

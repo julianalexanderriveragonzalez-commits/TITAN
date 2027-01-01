@@ -1,0 +1,24 @@
+#vozJL,#vozPanel button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#86142a;color:white;border:none;border-radius:22px;min-height:45px;font:700 14px system-ui;padding:10px 15px;touch-action:manipulation;cursor:pointer}
+#vozJL{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));right:max(14px,calc(50% - 300px));z-index:4;box-shadow:0 4px 16px #0003;border:1px solid #ffdc90}
+body:has(#review:enabled) #vozJL{bottom:calc(96px + env(safe-area-inset-bottom));right:54px}
+body:has(#statsConsent:not([hidden])) #vozJL{left:14px;right:auto}
+#vozJL.juego{right:12px;bottom:auto;top:66px;background:#102930ee;border-color:#ffcb62;font-size:13px}
+body.conduce #vozJL.juego{top:106px}
+#vozJL[hidden],#vozPanel [hidden],body:has(#loading) #vozJL{display:none!important}
+#vozPanel{box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:21px;width:min(92vw,410px);max-height:90dvh;border:0;border-radius:23px;color:#351821;background:#fffaf1;font:500 15px/1.4 system-ui;overflow:auto;touch-action:pan-y;box-shadow:0 20px 70px #0005}
+#vozPanel::backdrop{background:#120d19a8}
+#vozPanel h2{font:bold 22px system-ui;margin:4px 0 15px;color:#81172a;text-align:left}
+#vozPanel #vozCerrar{float:right;background:#f4e6d9;color:#671326;font-size:22px;margin:-7px -7px 0 0}
+#vozPanel textarea{box-sizing:border-box;display:block;font:500 17px/1.4 system-ui;user-select:text;touch-action:auto;width:100%;min-height:96px;border-radius:14px;padding:12px;border:1px solid #c3aa93;color:#2e2024;background:white;margin:9px 0}
+#vozPanel small{font:500 12px/1.4 system-ui;color:#615051;display:block;margin:10px 0}
+#vozPanel #vozEstado{display:block;margin:10px 0;font:650 14px/1.45 system-ui;color:#752036}
+#vozPanel #vozAplicar{background:#ffcc62;color:#492423}
+#vozPanel #vozConfirmar{background:#145344;margin-top:10px;width:100%}
+#vozPanel .ondas{display:inline-flex;gap:3px;height:20px;align-items:center;margin-left:5px}
+.ondas i{background:#a62432;width:3px;height:6px;border-radius:2px}
+.oyendo .ondas i{animation:vozOndas .6s alternate infinite}
+.oyendo .ondas i:nth-child(2n){animation-delay:-.35s}
+.oyendo .ondas i:nth-child(3){animation-delay:-.15s}
+@keyframes vozOndas{to{height:20px}}
+@media(prefers-reduced-motion:reduce){.oyendo .ondas i{animation:none;height:15px}}
+@media(max-height:480px){body.conduce #vozJL.juego{left:12px;right:auto;top:94px}}

@@ -62,4 +62,18 @@ footer{padding-bottom:max(22px,env(safe-area-inset-bottom))}#pad{flex-shrink:0;p
 window.reintentarJL=()=>{const b=document.getElementById('entrar');if(!b||!b.disabled)return;document.getElementById('estado25').textContent='La carga tarda más de lo esperado';b.textContent='Reintentar';b.disabled=false;b.onclick=()=>location.reload()}
 setTimeout(window.reintentarJL,45000)
 </script>
-<script type="module" src="motor15/juego25.js" onerror="reintentarJL()"></script></html>
+<link rel="stylesheet" href="/voz/voz.css">
+<button id="vozJL" class="juego" hidden type="button" aria-haspopup="dialog" title="El reconocimiento del navegador puede usar servicios externos"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3M8 22h8"/></svg>Pedir por Voz</button>
+<dialog id="vozPanel" aria-labelledby="vozTitulo">
+<button id="vozCerrar" aria-label="Cerrar" type="button">×</button>
+<h2 id="vozTitulo">Pedir por voz <span class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h2>
+<label for="vozTexto">Tu pedido</label>
+<textarea id="vozTexto" rows="3" maxlength="240" placeholder="Dos pollos asados y una gaseosa litro y medio"></textarea>
+<output id="vozEstado" role="status"></output>
+<button id="vozHablar" type="button">Hablar</button> <button id="vozAplicar" type="button">Aplicar texto</button>
+<button id="vozConfirmar" type="button" hidden>Confirmar pedido</button>
+<small>Di «ir a la iglesia», «subir a la moto» o «modo cine». Los pedidos se completan en la carta JL. Revisa el pedido antes de enviarlo por WhatsApp.</small>
+<small>La primera vez se descargan unos 34 MB. Mientras tanto, el navegador puede procesar tu voz en línea.</small>
+</dialog>
+<script type="module" src="/voz/voz.js"></script>
+<script type="module" src="motor15/juego26.js" onerror="reintentarJL()"></script></html>

@@ -385,17 +385,17 @@ async function init(){
  render.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.16)
   const ahora=performance.now();cuadros++
-  medir(ahora,$("info").open)
+  medir(ahora,$("info").open||$("vozPanel").open)
   if(ahora-inicio>2000){
    const fps=Math.round(cuadros*1000/(ahora-inicio));inicio=ahora;cuadros=0
-   if(!document.hidden&&!$('info').open){
+   if(!document.hidden&&!$('info').open&&!$('vozPanel').open){
     cadencia=fps;scene.userData.lento=fps<50;$('fps').textContent=fps+' FPS'
     const nueva=clamp(calidad+(fps<40?-.28:fps<55?-.13:fps>=59?.05:0),1,1.2)
     if(nueva!==calidad){calidad=nueva;resize()}
    }
   }
-  if(!$("info").open&&!document.hidden){
-   if(!ui.pausa)frame(dt)
+  if(!$("info").open&&!document.hidden&&!$("vozPanel").open){
+   if(!ui.pausa&&!$('vozPanel').open)frame(dt)
    ui.paso(clock.elapsedTime)
    voces.paso(dt,pos)
    sombrasActores()
