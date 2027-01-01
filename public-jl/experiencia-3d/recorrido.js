@@ -1,3 +1,4 @@
+import {cargarModelosTripo} from './manzana/cargarModelosTripo.js'
 import {domicilios} from './manzana/domicilios.js'
 import {senales} from './manzana/senales.js'
 import {editor} from './manzana/editor.js'
@@ -246,18 +247,27 @@ async function init(){
  await pausa()
  // Agrupar la carpintería estática para reducir las llamadas de dibujo.
  const boxes=scene.children.filter(o=>!o.isInstancedMesh&&o.material?.isMeshLambertMaterial&&!o.material.map&&o.geometry?.type==='BoxGeometry')
- const batch=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),boxes.length)
- boxes.forEach((o,i)=>{
+ for(const frente of [false,true]){
+ const piezas=boxes.filter(o=>!!o.userData.frenteJL===frente)
+ if(!piezas.length)continue
+ const batch=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),piezas.length)
+ batch.userData.frenteJL=frente
+ piezas.forEach((o,i)=>{
    o.updateMatrix()
    const {width,height,depth}=o.geometry.parameters
    batch.setMatrixAt(i,o.matrix.scale(new V(width,height,depth)))
    batch.setColorAt(i,o.material.color);scene.remove(o);o.geometry.dispose();o.material.dispose()
  })
  batch.castShadow=batch.receiveShadow=true;scene.add(batch)
+ }
  if(movil){
   compactarBarrio(scene,tex)
   scene.userData.interior=scene.children.filter(o=>['Mesas','Sillas','Pollos al asador'].includes(o.name)||o.material?.map===tex.mesa.map||[tex.barra,tex.roja,tex.bebidas].includes(o.material))
  }
+ const frenteJL=new T.Group()
+ frenteJL.name='Fachada JL original'
+ for(const o of [...scene.children])if(o.userData.frenteJL)frenteJL.add(o)
+ scene.add(frenteJL)
  trafico=transito(scene,{},shadow)
  player={root:new T.Group(),step(){}}
  block(4.43,-7.12,1.21,1.56)
@@ -348,6 +358,7 @@ async function init(){
   const m=tex[n];m.map.dispose();m.map=t
  })
  requestAnimationFrame(()=>modelos(render,recibir).then(()=>{if(!player.root.parent){first=true;$('camera').textContent='Mis ojos'}}).catch(console.warn))
+ cargarModelosTripo({scene,camera,render,pos,shadow,frenteJL,release}).catch(console.warn)
  const clock=new T.Clock()
  const medir=medicion(render)
  let inicio=performance.now(),cuadros=0

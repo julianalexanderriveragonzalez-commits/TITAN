@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "modelos": [
+    {"id":"restaurante","archivo":"surtidora_jl_hero.glb","activo":false,"tipo":"estatico","posicion":[2.4,0,0.2],"escala":1,"rotacion":0,"reemplaza":"JL"},
+    {"id":"puesto","archivo":"puesto_esquina.glb","activo":false,"tipo":"estatico","posicion":[-11,0,1.5],"escala":1,"rotacion":0,"reemplaza":false},
+    {"id":"buseta","archivo":"buseta_duitama.glb","activo":false,"tipo":"vehiculo","ancla":"buseta","posicion":[0,0,0],"escala":1,"rotacion":90},
+    {"id":"moto","archivo":"moto_reparto.glb","activo":false,"tipo":"vehiculo","ancla":"moto","posicion":[0,0,0],"escala":1,"rotacion":90}
+  ]
+}

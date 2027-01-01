@@ -32,7 +32,7 @@ export function compactarBarrio(scene,tex){
   if(m.map===tex.aviso.map||!m.color||[tex.barra,tex.bebidas,tex.roja].includes(m)||m.map?.isCompressedTexture)return
   const r=colocar(m.map)
   if(!r)return
-  const key=m.transparent?'alfa':m.map&&m.isMeshBasicMaterial?'foto':'sol'
+  const key=(o.userData.frenteJL?'frente:':'')+(m.transparent?'alfa':m.map&&m.isMeshBasicMaterial?'foto':'sol')
   if(!grupos.has(key))grupos.set(key,[])
   const g=o.geometry.clone().applyMatrix4(o.matrixWorld),n=g.attributes.position.count
   if(!g.index)g.setIndex(Array.from({length:n},(_,i)=>i))
@@ -62,7 +62,8 @@ export function compactarBarrio(scene,tex){
  for(const o of scene.children)if(o.name!=='OSM · Barrio Boyacá')incluir(o)
  const map=new T.CanvasTexture(atlas)
  map.colorSpace=T.SRGBColorSpace
- for(const [key,partes] of grupos){
+ for(const [nombre,partes] of grupos){
+  const key=nombre.split(':').pop()
   const options={vertexColors:true,map,side:T.DoubleSide}
   const mat=key==='sol'?new T.MeshLambertMaterial(options):new T.MeshBasicMaterial({...options,transparent:key==='alfa',depthWrite:key!=='alfa',toneMapped:false,forceSinglePass:true})
   mat.onBeforeCompile=s=>{
@@ -73,7 +74,7 @@ export function compactarBarrio(scene,tex){
     diffuseColor*=textureGrad(map,p,dFdx(vMapUv)*span,dFdy(vMapUv)*span);`)
   }
   const lote=new T.Mesh(mergeGeometries(partes),mat)
-  lote.name='JL '+key;lote.castShadow=lote.receiveShadow=key==='sol'
+  lote.userData.frenteJL=nombre.startsWith('frente:');lote.name='JL '+nombre;lote.castShadow=lote.receiveShadow=key==='sol'
   scene.add(lote);scene.userData.local.push(lote)
   partes.forEach(g=>g.dispose())
  }

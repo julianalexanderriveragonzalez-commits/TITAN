@@ -213,7 +213,15 @@ export function construirGIS({T,scene,tex,texture,movil},data){
  // Se reutilizan los lotes al caminar dentro del mismo radio de precarga.
  if(movil)for(const m of materiales){m.bumpMap=null;m.roughnessMap=null}
  const activos=new T.Group();grupo.add(activos)
- let centro=null,worker,pendiente=false
+ let centro=null,worker,pendiente=false,filas=data.filas
+ // Invalidar una petición en curso sin perder las colisiones del plano original.
+ let alInstalar
+ scene.userData.excluirOSM=(ids,mostrar)=>{
+  alInstalar=mostrar
+  filas=ids.size?data.filas.filter(f=>!ids.has(f.clave)):data.filas
+  centro=null
+  worker?.postMessage({filas,frentes})
+ }
  const frentes=new Map()
  for(const [clave,f] of tex.frentes||[]){
   const id=f.osm||clave
@@ -243,6 +251,7 @@ export function construirGIS({T,scene,tex,texture,movil},data){
   }
   anterior=proyectar(activos,nuevas,centro,tex.maxAniso)
   pendiente=false
+  alInstalar?.();alInstalar=null
  }
  function actualizar(pos){
   if(pendiente||centro&&Math.hypot(pos.x-centro.x,pos.z-centro.z)<13)return
@@ -250,13 +259,13 @@ export function construirGIS({T,scene,tex,texture,movil},data){
   if(worker){
    pendiente=true;worker.postMessage({pos:centro});return
   }
-  instalar(preparar(data.filas,centro,frentes))
+  instalar(preparar(filas,centro,frentes))
   if(typeof Worker!=='undefined'&&worker===undefined){
    try{
     worker=new Worker('./motor15/barrios21.js')
-    worker.onmessage=e=>instalar(e.data)
+    worker.onmessage=e=>{if(centro)instalar(e.data);else pendiente=false}
     worker.onerror=()=>{worker.terminate();worker=null;pendiente=false;centro=null}
-    worker.postMessage({filas:data.filas,frentes})
+    worker.postMessage({filas,frentes})
     window.addEventListener('pagehide',e=>{if(!e.persisted)worker?.terminate()})
    }catch{worker=null}
   }

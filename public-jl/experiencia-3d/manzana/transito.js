@@ -50,7 +50,7 @@ const archivo={Buseta:'buseta_jl',Taxi:'taxi_amarillo',Moto:'moto',Reparto:'cami
 export function vehiculo(tipo,assets,shadow){
  const g=new T.Group(),modelo=assets[archivo[tipo]].scene
  const moto=tipo==='Moto',ruedas=[],frenos=[]
- g.name=tipo;g.add(modelo)
+ g.name=tipo;g.add(modelo);modelo.userData.carroceria=true
  modelo.rotation.y=pi/2;modelo.updateMatrixWorld(true)
  const punto=new T.Vector3()
  modelo.traverse(o=>{
@@ -121,7 +121,7 @@ export function vehiculo(tipo,assets,shadow){
   t.fillStyle='#ffd16d';t.font='900 50px Arial';t.textAlign='center';t.fillText('BOYACÁ · CENTRO',256,67,490)
   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
   const letrero=new T.Mesh(new T.PlaneGeometry(1.77,.32),new T.MeshBasicMaterial({map,toneMapped:false}))
-  letrero.position.set(2.79,2.21,0);letrero.rotation.y=pi/2;g.add(letrero)
+  letrero.position.set(2.79,2.21,0);letrero.rotation.y=pi/2;letrero.userData.carroceria=true;g.add(letrero)
  }
  if(moto)motociclista(g)
  const freno={color:{setHex(v){for(const m of frenos)m.emissive.setHex(v)}}}

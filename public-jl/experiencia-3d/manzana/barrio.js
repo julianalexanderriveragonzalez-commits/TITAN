@@ -21,12 +21,13 @@ export async function cargarMapa(){
   for(const r of visible??original)filas.push({clave,id:Number(clave.slice(1)),pisos,anillos:anillos(r)})
  for(const r of m.vias){r[5]=puntos(r[5]);vias.push([r[1],r[5]])}
  const andenes=m.andenes.map(anillos),suelos=m.suelos.map(anillos)
- datos={filas,andenes,suelos,vias:m.vias,verdes:[...m.verdes,...m.parques.flatMap(p=>p[2])].map(anillos)}
+ datos={centro:m.centro,ejeX:m.ejeX,offsetJL:m.offsetJL,filas,andenes,suelos,vias:m.vias,verdes:[...m.verdes,...m.parques.flatMap(p=>p[2])].map(anillos)}
  const caja=(x,y,u,v)=>[[[x,y],[u,y],[u,v],[x,v]]]
  paredes=indice([...filas.map(f=>f.anillos),caja(-14.2,-10.35,7.25,0),caja(-14.2,-16,-13.8,0),caja(7.2,-5.2,39.4,0),caja(-63.3,-5.2,-26.7,0),caja(-40.7,-10.6,-26.7,0),caja(9,26.45,40,32.1),caja(-59,26.7,-30,32.25)],.28)
  aceras=indice([...andenes,caja(-14,0,20,2.78)],0);suelo=indice(suelos,0)
  document.getElementById('radar').title=m.conteos.vias_osm+' tramos · '+m.conteos.huellas+' huellas OSM'
 }
+export const mapaJL=()=>datos
 export function barrio(ctx){sectores=construirGIS(ctx,datos)}
 export function actualizarMapa(pos){sectores(pos)}
 const TAU=Math.PI*2

@@ -81,6 +81,7 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
  plane(-14,2.06,-5.15,10.4,4.12,fotoPBR(costado),-pi/2)
  laterales(ctx)
  arquitectura(ctx)
+ const inicioJL=scene.children.length
  // Fachada JL. Las divisiones siguen las juntas del vidrio original
  tramo(tex.frente,0,.075,0,2.92,.015)
  tramo(tex.frente,.43,1,0,2.92,.015)
@@ -98,6 +99,7 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
  add(new T.CylinderGeometry(.475,.475,.122,36),dark,-3.14,3.57,.45).rotation.z=pi/2
  for(const s of [-1,1])add(new T.CircleGeometry(.46,36),logo,-3.14+.066*s,3.57,.45).rotation.y=s*pi/2
  plane(6.99,1.81,.212,.63,2.06,cut(21,310,82,22,86),-.37)
+ for(const o of scene.children.slice(inicioJL))o.userData.frenteJL=true
  // Sombra del alero y de la estructura sobre el andén
  floor(2.9,.012,.37,34,3.24,basic(shadow.map,{transparent:true,opacity:.5,depthWrite:false}))
 }

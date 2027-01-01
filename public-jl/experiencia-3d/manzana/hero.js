@@ -84,7 +84,7 @@ export function ambiente(scene,render,movil){
 export function agrupar(scene,local){
  const grupos=new Map()
  for(const o of local){
-  if(!o.isMesh||o.isInstancedMesh||o.children.length||o.material.transparent||o.material.map||o.material.vertexColors||o.geometry.type==='BoxGeometry')continue
+  if(o.userData.frenteJL||!o.isMesh||o.isInstancedMesh||o.children.length||o.material.transparent||o.material.map||o.material.vertexColors||o.geometry.type==='BoxGeometry')continue
   const mat=o.material
   const key=[mat.type,mat.color.getHexString(),mat.metalness,mat.roughness,mat.emissive?.getHex(),mat.side,mat.aoMap?.uuid,mat.bumpMap?.uuid].join(':')
   if(!grupos.has(key))grupos.set(key,[])

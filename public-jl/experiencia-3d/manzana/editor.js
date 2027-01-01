@@ -17,14 +17,16 @@ export async function editor(scene,camera,render,tex,release){
  scene.add(grupo)
  const loader=new T.TextureLoader()
  function actualizar(){
+  const ocultos=scene.userData.ocultosTripo
   for(const o of [...grupo.children]){
+   o.visible=!ocultos?.has(manual.get(o.name)?.id_edificio)
    const f=manual.get(o.name)
    if(!f||o.userData.ruta!==f.ruta_foto||camera.position.distanceTo(o.position)>65){
     grupo.remove(o);o.geometry.dispose();o.material.map.dispose();o.material.dispose();materiales.delete(o.name)
    }
   }
   for(const [id,f] of manual){
-   if(materiales.has(id)||materiales.size>=12||!rutaValida(f.ruta_foto))continue
+   if(ocultos?.has(f.id_edificio)||materiales.has(id)||materiales.size>=12||!rutaValida(f.ruta_foto))continue
    const [x,z,u,v,h,y=0]=f.plano
    const pos=new T.Vector3((x+u)/2,(h+y)/2,(z+v)/2)
    if(camera.position.distanceTo(pos)>55)continue
@@ -80,7 +82,7 @@ export async function editor(scene,camera,render,tex,release){
  const canvas=render.domElement
  canvas.addEventListener('pointerdown',e=>inicio=[e.clientX,e.clientY])
  canvas.addEventListener('pointerup',e=>{
-  if(!inicio||Math.hypot(inicio[0]-e.clientX,inicio[1]-e.clientY)>6||document.body.classList.contains('conduce'))return
+  if(scene.userData.editandoTripo||!inicio||Math.hypot(inicio[0]-e.clientX,inicio[1]-e.clientY)>6||document.body.classList.contains('conduce'))return
   const r=canvas.getBoundingClientRect()
   ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera)
   const hit=ray.intersectObject(paredes,false)[0]

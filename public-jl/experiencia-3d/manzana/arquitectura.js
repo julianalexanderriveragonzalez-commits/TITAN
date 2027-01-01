@@ -54,7 +54,7 @@ export function arquitectura({T,scene,texture,tex,box,plane,basic,shadow,floor})
  panel(verde,-13.91,3.61,-4.55,.72,1.09,9.3)
  for(const [x,w] of [[-13.83,.36],[-9.48,.26],[-2.11,.63],[7.01,.42]])panel(granito,x,1.52,.011,w,3.04,.29)
  const aviso=fotoPBR(tex.aviso.map,{emissiveMap:tex.aviso.map,emissive:0xffffff,emissiveIntensity:.36,roughness:.51})
- plane(2.4,3.58,.426,9.66,1.4,aviso)
+ plane(2.4,3.58,.426,9.66,1.4,aviso).userData.frenteJL=true
  const marca=tex.kikes.map.clone();marca.offset.y=.7;marca.repeat.y=.3
  const letrero=fotoPBR(marca)
  plane(-11.76,3.62,.419,4.45,1.12,letrero)
