@@ -1567,7 +1567,7 @@ clearPoint()
   frame.title='Recorrido 3D de Surtidora de Aves JL'
   frame.style.cssText='position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;border:0;border-radius:0'
   exit.style.display=""
-  frame.allow="fullscreen"
+  frame.allow="fullscreen; microphone https://jl-realismo-2.onrender.com"
   frame.src=link.href
   modal.append(frame);modal.showModal()
  })
@@ -1575,9 +1575,27 @@ clearPoint()
  modal.addEventListener('close',()=>{frame?.remove();frame=null})
  window.addEventListener('message',e=>{
    if(!frame||e.origin!==new URL(link.href).origin||e.source!==frame.contentWindow)return
+   if(e.data?.jlVisita==='voz'&&typeof e.data.texto==='string'&&e.data.texto.length<=240){
+    modal.close();carta(false);window.recibirVozJL?.(e.data.texto);return
+   }
    if(!['volver','domicilio'].includes(e.data?.jlVisita))return
    modal.close();carta(e.data.jlVisita==='domicilio')
  })
 })()
 </script>
+<script src="/voz/cart.js"></script>
+<link rel="stylesheet" href="/voz/voz.css">
+<button id="vozJL" type="button" aria-haspopup="dialog" title="El reconocimiento del navegador puede usar servicios externos"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3M8 22h8"/></svg>Pedir por Voz</button>
+<dialog id="vozPanel" aria-labelledby="vozTitulo">
+<button id="vozCerrar" aria-label="Cerrar" type="button">×</button>
+<h2 id="vozTitulo">Pedir por voz <span class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h2>
+<label for="vozTexto">Tu pedido</label>
+<textarea id="vozTexto" rows="3" maxlength="240" placeholder="Dos pollos asados y una gaseosa litro y medio"></textarea>
+<output id="vozEstado" role="status"></output>
+<button id="vozHablar" type="button">Hablar</button> <button id="vozAplicar" type="button">Aplicar texto</button>
+<button id="vozConfirmar" type="button" hidden>Confirmar pedido</button>
+<small>Las frases terminadas actualizan tu carrito. Revisa el pedido antes de enviarlo por WhatsApp.</small>
+<small>La primera vez se descargan unos 34 MB. Mientras tanto, el navegador puede procesar tu voz en línea.</small>
+</dialog>
+<script type="module" src="/voz/voz.js"></script>
 </body></html>
