@@ -5,5 +5,174 @@
   ],
   "radio": 400,
   "fotos": [],
+  "fuenteVistas": "Google Street View · capturas aportadas · posición aproximada en ejes JL, azimut estimado por flecha del minimapa, norte supuesto arriba",
+  "atlas": "/static/fotos_barrio/reales_streetview/atlas24.webp",
+  "vistas": [
+    {
+      "id": "sv01",
+      "direccion": "31 Cra. 9",
+      "descripcion": "Gradas y campanario",
+      "fecha": "2023-12",
+      "ruta": "/static/fotos_barrio/reales_streetview/1001005874.webp",
+      "x": -20,
+      "z": -77,
+      "lat": 5.8255542,
+      "lon": -73.045475,
+      "azimut": 274,
+      "precision": "estimada",
+      "paneles": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "sv02",
+      "direccion": "3a1 Cra. 9",
+      "descripcion": "Esquina blanca de Calle 3A",
+      "fecha": "2023-12",
+      "ruta": "/static/fotos_barrio/reales_streetview/1001005873.webp",
+      "x": -20.6,
+      "z": -40,
+      "lat": 5.825851,
+      "lon": -73.0453207,
+      "azimut": 206,
+      "precision": "estimada",
+      "paneles": [
+        3
+      ]
+    },
+    {
+      "id": "sv03",
+      "direccion": "3a53 Cra. 9",
+      "descripcion": "Kike’s y casas de ladrillo",
+      "fecha": "2023-12",
+      "ruta": "/static/fotos_barrio/reales_streetview/1001005872.webp",
+      "x": -21.3,
+      "z": -5,
+      "lat": 5.8261312,
+      "lon": -73.0451737,
+      "azimut": 202,
+      "precision": "estimada",
+      "paneles": [
+        4
+      ]
+    },
+    {
+      "id": "sv04",
+      "direccion": "92 Cl. 4",
+      "descripcion": "Vista hacia el cruce",
+      "fecha": "2024-01",
+      "ruta": "/static/fotos_barrio/reales_streetview/1001005871.webp",
+      "x": -36,
+      "z": 14,
+      "lat": 5.8262255,
+      "lon": -73.0449783,
+      "azimut": 306,
+      "precision": "estimada",
+      "paneles": [
+        5
+      ]
+    },
+    {
+      "id": "sv05",
+      "direccion": "92 Cl. 4",
+      "descripcion": "Mural longitudinal",
+      "fecha": "2024-01",
+      "ruta": "/static/fotos_barrio/reales_streetview/1001005870.webp",
+      "x": -36,
+      "z": 14,
+      "lat": 5.8262255,
+      "lon": -73.0449783,
+      "azimut": 116,
+      "precision": "estimada",
+      "paneles": [
+        6
+      ]
+    },
+    {
+      "id": "sv06",
+      "direccion": "8138 Cl. 4",
+      "descripcion": "Sombrillas de la esquina",
+      "fecha": "2024-01",
+      "ruta": "/static/fotos_barrio/reales_streetview/1001005869.webp",
+      "x": -14,
+      "z": 14,
+      "lat": 5.8263144,
+      "lon": -73.045156,
+      "azimut": 63,
+      "precision": "estimada",
+      "paneles": [
+        7
+      ]
+    },
+    {
+      "id": "sv07",
+      "direccion": "8138 Cl. 4",
+      "descripcion": "Esquina amarilla y azul",
+      "fecha": "2024-01",
+      "ruta": "/static/fotos_barrio/reales_streetview/1001005868.webp",
+      "x": -14,
+      "z": 14,
+      "lat": 5.8263144,
+      "lon": -73.045156,
+      "azimut": 116,
+      "precision": "estimada",
+      "paneles": [
+        8
+      ]
+    },
+    {
+      "id": "sv08",
+      "direccion": "8139 Cl. 4",
+      "descripcion": "Locales frente a JL",
+      "fecha": "2023-12",
+      "ruta": "/static/fotos_barrio/reales_streetview/1001005867.webp",
+      "x": -5,
+      "z": 6,
+      "lat": 5.8262861,
+      "lon": -73.0452609,
+      "azimut": 54,
+      "precision": "estimada",
+      "paneles": [
+        9,
+        10
+      ]
+    },
+    {
+      "id": "sv09",
+      "direccion": "8139 Cl. 4",
+      "descripcion": "Separador y antena",
+      "fecha": "2023-12",
+      "ruta": "/static/fotos_barrio/reales_streetview/1001005866.webp",
+      "x": -5,
+      "z": 6,
+      "lat": 5.8262861,
+      "lon": -73.0452609,
+      "azimut": 342,
+      "precision": "estimada",
+      "paneles": [
+        11
+      ]
+    },
+    {
+      "id": "sv10",
+      "direccion": "8139 Cl. 4",
+      "descripcion": "Casas vecinas a Calle 4 # 8-139",
+      "fecha": "2023-12",
+      "ruta": "/static/fotos_barrio/reales_streetview/1001005864.webp",
+      "x": -5,
+      "z": 6,
+      "lat": 5.8262861,
+      "lon": -73.0452609,
+      "azimut": 253,
+      "precision": "estimada",
+      "paneles": [
+        12,
+        13,
+        14
+      ]
+    }
+  ],
   "anclajes": []
 }

@@ -111,6 +111,8 @@ if __name__=='__main__':
     if p.parse_args().abiertas:descargar()
     fotos=catalogar()
     out=DATOS/'fachadas_trianguladas.json'
-    manual=json.loads(out.read_text()).get('anclajes',[]) if out.exists() else []
-    out.write_text(json.dumps(dict(centro=MAPA['centro'],radio=400,fotos=fotos,anclajes=manual),indent=2,ensure_ascii=False)+'\n')
+    catalogo=json.loads(out.read_text()) if out.exists() else {}
+    catalogo.update(centro=MAPA['centro'], radio=400, fotos=fotos)
+    catalogo.setdefault('anclajes',[])
+    out.write_text(json.dumps(catalogo,indent=2,ensure_ascii=False)+'\n')
     print(len(fotos),'fotos,',sum(f['activa'] for f in fotos),'activas')
