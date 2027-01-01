@@ -426,7 +426,10 @@ export function consulta(text){
  const subject=(right||left).replace(/^(?:y |me dices |dime )/,'').replace(/^((?:trucha|pechuga|hamburguesa|tabla mixta|bandeja))s$/,'$1')
  const menu=typeof groups==='undefined'?respaldo:groups
  const entries=menu.flatMap(([group,info,items])=>items.map(([name,,desc])=>[name,group,info,desc]))
- const direct=entries.find(([name])=>clean(name)===subject)
+ // Para preguntar por la tabla basta el tamaño. Solo al comprar se eligen las carnes.
+ const lookup=subject.replace(/^tablas?(?: mixtas?)? (?:de |con )?(dos|tres|2|3) carnes?$/,(_,n)=>
+  'tabla mixta '+(['dos','2'].includes(n)?2:3)+' carnes')
+ const direct=entries.find(([name])=>clean(name)===lookup)
  const intent=parse(subject)
  const names=direct?[direct[0]]:topics.has(subject)?[topics.get(subject)]:intent.ops?.map(o=>o.name==='colombiana'?'Gaseosa Postobón 1,5 L':o.name)
  if(names?.includes('combo'))return '¿Te interesa el combo asado o el combo broaster? Pregunta qué incluye cada uno.'
