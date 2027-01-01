@@ -7,6 +7,7 @@ import {conversaciones} from './manzana/dialogos.js'
 import {superficies,entorno} from './manzana/superficies.js'
 import {clima} from "./manzana/clima.js?v=14"
 import {medicion} from './manzana/medicion.js'
+import {registrarVistas,hitos} from './manzana/vistas24.js'
 import {compactarBarrio} from './manzana/lotes.js'
 import {paisaje} from './manzana/paisaje.js'
 import {agrupar,ambiente,cargarFachadas,construirInterseccionHeroJL} from './manzana/hero.js?v=14'
@@ -232,7 +233,7 @@ async function init(){
  let recibidos=0
  const secundarios=['barra','bebidas','roja']
  for(const n of secundarios)tex[n]=basic(texture(2,2,c=>{c.fillStyle="#615a52";c.fillRect(0,0,2,2)}))
- const listas=[catalogo(tex,render),vegetacion(tex),cargarMapa(),superficies(tex),cargarFachadas(tex),...files.map(async name=>{
+ const listas=[catalogo(tex,render).then(()=>registrarVistas(tex,render)),vegetacion(tex),cargarMapa(),superficies(tex),cargarFachadas(tex),...files.map(async name=>{
  const map=await loader.loadAsync('./manzana/'+name+'.webp')
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;tex[name]=basic(map)
  })]
@@ -264,6 +265,7 @@ async function init(){
   compactarBarrio(scene,tex)
   scene.userData.interior=scene.children.filter(o=>['Mesas','Sillas','Pollos al asador'].includes(o.name)||o.material?.map===tex.mesa.map||[tex.barra,tex.roja,tex.bebidas].includes(o.material))
  }
+ hitos({scene,tex,block})
  const frenteJL=new T.Group()
  frenteJL.name='Fachada JL original'
  for(const o of [...scene.children])if(o.userData.frenteJL)frenteJL.add(o)
@@ -318,6 +320,23 @@ async function init(){
   eye.set(-8.49,1.31,16.54)
  }
  const vista=new URLSearchParams(location.search).get('vista')
+ const tomas=tex.catalogoJL?.vistas||[]
+ const ir=t=>{
+  if(!t||motoJL.activa)return
+  release();v.set(0,0,0);pos.set(t.x,altura(t.x,t.z),t.z)
+  // La cámara de Three mira hacia -Z y gira en sentido opuesto al azimut.
+  yaw=(206.565051-t.azimut)*pi/180;pitch=-.11;first=true;$('camera').textContent='Avatar'
+  player.root.rotation.y=pi+yaw
+ }
+ const toma=tomas.find(t=>t.id===vista)
+ if(toma){
+  const selector=document.createElement('select')
+  selector.style.cssText='position:fixed;top:clamp(162px,24%,205px);left:8px;z-index:5;max-width:55vw;font:600 12px system-ui;background:#14292ce6;color:white;border-radius:10px;border:1px solid #ffffff50;padding:9px'
+  selector.setAttribute('aria-label','Vistas del barrio')
+  for(const t of tomas)selector.add(new Option(t.id.slice(2)+' · '+t.descripcion,t.id))
+  selector.value=vista;selector.onchange=()=>ir(tomas[selector.selectedIndex])
+  document.body.append(selector);ir(toma)
+ }
  if(vista==='barrio'){pos.set(12,-.103,-41);yaw=1.57;pitch=-.08;first=true}
  if(vista==='vecinos'){pos.set(-5.1,-.103,4.7);yaw=0;pitch=.09;first=true}
  if(vista==='esquina'){pos.set(-3.1,-.103,9.18);yaw=.34;pitch=.045;player.root.rotation.y=pi+yaw;eye.set(-1.45,1.65,13.91)}

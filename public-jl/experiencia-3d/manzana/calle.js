@@ -22,7 +22,7 @@ export function calle(ctx){const {T,box,plane,add,block,floor,basic,cut,shadow,s
  via.receiveShadow=true
  const baldosa=tex.losa.map.clone();baldosa.wrapS=baldosa.wrapT=T.MirroredRepeatWrapping
  baldosa.repeat.set(26,2)
- const anden=scene.userData.anden=new T.MeshStandardMaterial({map:baldosa,roughness:.86})
+ const anden=scene.userData.anden=new T.MeshStandardMaterial({color:0xdd8a65,map:baldosa,roughness:.86})
  floor(3,0,1.35,34,2.7,anden).receiveShadow=true
  box(3,-.066,2.73,34,.132,.12,0xaaa79e)
  for(let x=-13.5;x<20;x+=1.31)floor(x,.004,1.35,.074,2.69,0xa3624b)

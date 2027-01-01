@@ -1,3 +1,4 @@
+import {recuadro} from './vistas24.js'
 import * as T from 'three'
 import {simplificar} from './triangulacion_fachadas.js'
 import {proyectar} from './fotografias.js'
@@ -121,6 +122,7 @@ function fachadas(lotes,filas,sector,tex,pos){
     const f=new Lote()
     f.quad(p(0,0,.018),p(l,0,.018),p(l,h,.018),p(0,h,.018),1,1)
     f.sumar(sector,foto.material,false)
+    if(foto.atlas){banda(pared,0,l,-.11,h);return}
    }
    const cerca=d<36&&l>2.45&&l<32
    if(!cerca)banda(pared,0,l,-.11,h)
@@ -226,7 +228,7 @@ export function construirGIS({T,scene,tex,texture,movil},data){
  for(const [clave,f] of tex.frentes||[]){
   const id=f.osm||clave
   if(!frentes.has(id))frentes.set(id,[])
-  frentes.get(id).push({centro:f.centro,material:clave})
+  frentes.get(id).push({centro:f.centro,material:clave,atlas:f.panel!=null})
  }
  let anterior=null
  function instalar({lotes,fotos}){
@@ -241,14 +243,21 @@ export function construirGIS({T,scene,tex,texture,movil},data){
    m.castShadow=k<4;m.receiveShadow=!movil;activos.add(m)
   })
   anterior?.()
-  const nuevas=[]
+  const nuevas=[],atlas=new Lote()
   for(const {clave,p} of fotos){
    const f=tex.frentes.get(clave)
+   if(f.panel!=null){
+    atlas.quad(...[0,3,6,9].map(i=>p.slice(i,i+3)),1,1)
+    const [u,v,U,,,V]=recuadro(f.panel)
+    atlas.uv.splice(-8,8,U,v,u,v,u,V,U,V)
+    continue
+   }
    if(!f.material){nuevas.push({f,p});continue}
    const b=new Lote()
    b.quad(...[0,3,6,9].map(i=>p.slice(i,i+3)),1,1)
    b.sumar(activos,f.material,false)
   }
+  atlas.sumar(activos,tex.vistas,false)
   anterior=proyectar(activos,nuevas,centro,tex.maxAniso)
   pendiente=false
   alInstalar?.();alInstalar=null
@@ -262,7 +271,7 @@ export function construirGIS({T,scene,tex,texture,movil},data){
   instalar(preparar(filas,centro,frentes))
   if(typeof Worker!=='undefined'&&worker===undefined){
    try{
-    worker=new Worker('./motor15/barrios21.js')
+    worker=new Worker('./motor15/barrios24.js')
     worker.onmessage=e=>{if(centro)instalar(e.data);else pendiente=false}
     worker.onerror=()=>{worker.terminate();worker=null;pendiente=false;centro=null}
     worker.postMessage({filas,frentes})

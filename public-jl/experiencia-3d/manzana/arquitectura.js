@@ -20,36 +20,6 @@ export function arquitectura({T,scene,texture,tex,box,plane,basic,shadow,floor})
  const granito=pbr({map:concreto.map,bumpMap:concreto.bumpMap,bumpScale:.003,color:0x28252a,roughness:.2})
  const hierro=pbr({color:0x393534,metalness:.67}),oculto=pbr({color:0x3a3735})
  const verde=pbr({color:0x3e563b,roughness:.61})
- for(const y of [4.23,6.51,10.32,13.75]){
-  panel(oculto,-3.385,y-.13,-4.65,21.12,.03,8.93)
-  panel(concreto,-3.385,y,-4.42,21.35,.24,9.55,2)
-  for(const x of [-12,-9,-6,-3,0,3,6])panel(oculto,x,y-.17,-4.6,.12,.12,9.21)
- }
- panel(oculto,-3.4,9,-9.06,21.2,9.55,.23)
- panel(oculto,7.12,9,-4.6,.21,9.51,9.02)
- for(const x of [-13.79,-8.8,-1.23,5.03,7.04]){
-  for(const z of [-.36,-4.63,-8.78]){
-   panel(concreto,x,9.41,z,.38,10.2,.44,2)
-   for(const dx of [-.12,.12])for(const dz of [-.14,.14])pieza(new T.CylinderGeometry(.014,.014,1.25,6),hierro,x+dx,14.91,z+dz)
-  }
-  panel(concreto,x,8.3,-4.6,.15,3.7,8.44,2)
- }
- function vano(a,b,vuelta=false){
-  function muro(inicio,fin,y,h){
-   const centro=(inicio+fin)/2,l=fin-inicio
-   panel(barro,vuelta?-13.91:centro,y,vuelta?centro:.035,vuelta?.24:l,h,vuelta?l:.24,1.59)
-  }
-  muro(a,b,7.23,1.2);muro(a,b,9.97,.46);muro(a,b,10.74,.6)
-  const ancho=Math.min(.34,(b-a)*.16)
-  muro(a,a+ancho,8.785,1.91);muro(b-ancho,b,8.785,1.91)
-  // Huecos en los cantos de los bloques en los vanos.
-  if(!vuelta)for(const x of [a+ancho+.001,b-ancho-.001])for(let j=0;j<9;j++)for(const z of [-.02,.08])
-   panel(oculto,x,7.95+j*.2,z,.004,.1,.058)
- }
- const cortes=[-14,-9.43,-3.25,.5,3.86,7.23]
- for(let i=1;i<cortes.length;i++)vano(cortes[i-1],cortes[i])
- for(let i=0;i<3;i++)vano(-9+i*3,-6+i*3,true)
- for(let i=0;i<15;i++)pieza(new T.CylinderGeometry(.026,.027,2.65,7),hierro,-13.52+1.44*i,12.35,-.05)
  panel(verde,-3.39,3.61,.05,21.24,1.09,.7)
  panel(verde,-13.91,3.61,-4.55,.72,1.09,9.3)
  for(const [x,w] of [[-13.83,.36],[-9.48,.26],[-2.11,.63],[7.01,.42]])panel(granito,x,1.52,.011,w,3.04,.29)
@@ -68,7 +38,7 @@ export function arquitectura({T,scene,texture,tex,box,plane,basic,shadow,floor})
   m.color.setHex(color)
   return m
  }
- const aqua=estuco(0x83c7c3),ocre=estuco(0xe1b976),crema=estuco(0xd7cebf)
+ const aqua=estuco(0x42749f),ocre=estuco(0xf3c860),crema=estuco(0xd7cebf)
  function fachada(x,y,z,w,h,d,m){panel(m,x,y,z,w,h,d,2.2)}
  fachada(-33.7,7.9,-5.36,14,15.8,10,aqua)
  for(let i=0;i<4;i++){

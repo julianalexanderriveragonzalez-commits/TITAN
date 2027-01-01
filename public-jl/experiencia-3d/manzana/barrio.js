@@ -18,7 +18,7 @@ export async function cargarMapa(){
  })
  const filas=[]
  for(const [clave,,pisos,original,visible] of m.edificios)
-  for(const r of visible??original)filas.push({clave,id:Number(clave.slice(1)),pisos,anillos:anillos(r)})
+  for(const r of visible??original)filas.push({clave,id:Number(clave.slice(1)),pisos:({w960921355:2,w960921357:2,w962121664:2,w962121661:2,w960921322:1,w960922021:2,w962121591:2,w962121589:2})[clave]??pisos,anillos:anillos(r)})
  for(const r of m.vias){r[5]=puntos(r[5]);vias.push([r[1],r[5]])}
  const andenes=m.andenes.map(anillos),suelos=m.suelos.map(anillos)
  datos={centro:m.centro,ejeX:m.ejeX,offsetJL:m.offsetJL,filas,andenes,suelos,vias:m.vias,verdes:[...m.verdes,...m.parques.flatMap(p=>p[2])].map(anillos)}
