@@ -26,11 +26,12 @@ const render=new T.WebGLRenderer({antialias:true,powerPreference:'high-performan
 render.transmissionResolutionScale=.5
 render.domElement.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh'
 document.body.prepend(render.domElement)
+const recorridoSV=/^sv(0[1-9]|10)$/.test(new URLSearchParams(location.search).get('vista'))
 let calidad=1.2
 const resize=()=>{
  const w=document.documentElement.clientWidth,h=document.documentElement.clientHeight
  render.setDrawingBufferSize(w,h,clamp(window.devicePixelRatio,1,calidad))
- camera.aspect=w/h;camera.fov=camera.aspect<.9?77:55;camera.updateProjectionMatrix()
+ camera.aspect=w/h;camera.fov=recorridoSV?(camera.aspect<.9?100:73):(camera.aspect<.9?77:55);camera.updateProjectionMatrix()
 }
 resize();addEventListener('resize',resize)
 scene.background=new T.Color(0xc7def4);scene.fog=new T.Fog(0xd6e4ed,46,134)
@@ -325,7 +326,7 @@ async function init(){
   if(!t||motoJL.activa)return
   release();v.set(0,0,0);pos.set(t.x,altura(t.x,t.z),t.z)
   // La cámara de Three mira hacia -Z y gira en sentido opuesto al azimut.
-  yaw=(206.565051-t.azimut)*pi/180;pitch=-.11;first=true;$('camera').textContent='Avatar'
+  yaw=(206.565051-t.azimut)*pi/180;pitch=t.id==='sv01'?-.23:-.11;first=true;$('camera').textContent='Avatar'
   player.root.rotation.y=pi+yaw
  }
  const toma=tomas.find(t=>t.id===vista)
