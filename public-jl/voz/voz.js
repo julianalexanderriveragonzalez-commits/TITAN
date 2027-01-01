@@ -1,5 +1,5 @@
 import {consulta} from './consulta.js?v=28'
-import {parse} from './voiceCartParser.js'
+import {parse} from './voiceCartParser.js?v=29'
 const $=id=>document.getElementById(id)
 const trigger=$('vozJL'),box=$('vozPanel'),field=$('vozTexto'),status=$('vozEstado'),talk=$('vozHablar'),confirm=$('vozConfirmar')
 const game=!!$('barra')&&!!$('local')
@@ -44,7 +44,7 @@ function cancel(){
  if(!s)return
  current=null;stopTracks(s);s.rec?.abort()
  if(s.local&&ready)free()
- box.classList.remove('oyendo');talk.textContent='Hablar';expire()
+ box.classList.remove('oyendo');talk.textContent=!game&&window.carritoVozJL().total?'Agregar por voz':'Hablar';expire()
 }
 function warn(msg){cancel();caption(msg)}
 function finish(s,text){
@@ -142,7 +142,20 @@ async function listen(){
  }catch(e){console.warn(e.name,e.message);if(s===current)warn(e.name==='NotAllowedError'?'Permite el micrófono para hablar. También puedes escribir.':'Micrófono no disponible. Revisa los permisos o escribe.')}
 }
 const shop='https://surtidora-de-aves-jl.onrender.com'
-function apply(){
+// Resumen persistente de todos los dictados, incluidos los productos agregados a mano.
+const basket=document.createElement('div')
+basket.id='vozCuenta'
+basket.style.cssText='white-space:pre-line;background:#fff1d8;padding:10px;border-radius:12px;margin:10px 0;font-size:14px;line-height:1.5;max-height:24dvh;overflow:auto'
+basket.hidden=true
+confirm.before(basket)
+confirm.textContent='Continuar a WhatsApp'
+function refresh(){
+ if(game)return
+ const order=window.carritoVozJL()
+ basket.hidden=confirm.hidden=!order.total
+ basket.textContent=[...(order.lines||[]),order.message].join('\n')
+}
+function apply(proceed=false){
  cancel()
  const t=field.value.trim()
  const answer=consulta(t)
@@ -167,8 +180,11 @@ function apply(){
  }
  const result=window.carritoVozJL(intent)
  caption(result.applied?'«'+t+'» · '+result.message:result.message)
- if(result.applied){field.value='';confirm.hidden=!window.carritoVozJL().total}
- if(result.confirm)checkout()
+ if(result.applied){
+  field.value='';refresh();talk.textContent=confirm.hidden?'Hablar':'Agregar por voz'
+  if(result.message.includes('Subtotal '))caption(result.message.split('Subtotal ')[0].replace(/ · $/,'')||'Pedido actualizado.')
+ }
+ if(result.confirm||(proceed===true&&result.applied&&window.carritoVozJL().total))checkout()
 }
 function checkout(){
  if(game){if(field.value.trim())apply();return}
@@ -178,16 +194,16 @@ function checkout(){
 function open(text){
  if(!box.open)box.showModal()
  field.value=text||''
- confirm.hidden=game||!window.carritoVozJL().total
+ refresh()
  if(text)caption('Revisa la orden del barrio y toca Aplicar.')
  else listen()
 }
 box.addEventListener('keydown',e=>e.stopPropagation())
 trigger.onclick=()=>open()
 talk.onclick=()=>current?end():listen()
-$('vozAplicar').onclick=apply
+$('vozAplicar').onclick=()=>apply()
 $('vozCerrar').onclick=()=>box.close()
-confirm.onclick=()=>{if(current)end();else if(field.value.trim())apply();else checkout()}
+confirm.onclick=()=>{if(current)end();else if(field.value.trim()&&!consulta(field.value))apply(true);else checkout()}
 field.oninput=()=>{cancel();caption('Toca Aplicar para usar el texto editado.')}
 box.onclose=()=>{silence();cancel();field.value=''}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){silence();cancel()}})

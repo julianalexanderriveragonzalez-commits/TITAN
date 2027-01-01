@@ -1,7 +1,17 @@
 // Los nombres y valores se resuelven en la carta activa, nunca desde el iframe.
 window.carritoVozJL=intent=>{
  const summary=()=>({total:total(),message:'Subtotal '+money(total())+(fee()?' · Domicilio '+money(fee()):'')+' · Total '+money(payable())})
- if(!intent)return summary()
+ if(!intent){
+  const lines=[]
+  products.forEach((p,i)=>{
+   if(!qty[i])return
+   const add=(n,name)=>lines.push(n+' × '+name+' · '+money(n*unit(p)))
+   const m=variants[i]
+   if(m)m.counts.forEach((n,j)=>{if(n)add(n,p.name+' — '+m.choices[j])})
+   else add(qty[i],p.name)
+  })
+  return {...summary(),lines}
+ }
  if(intent.clear){
   if(!total())return {message:'Tu carrito ya está vacío.'}
   if(!window.confirm('¿Vaciar el carrito y borrar los datos del pedido?'))return {message:'Conservamos tu pedido.'}

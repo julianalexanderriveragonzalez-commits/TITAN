@@ -101,7 +101,7 @@ const aliases={
  'Costillitas de cerdo (500 g)':['costillitas','costilla de cerdo','costillitas de cerdo','costilla'],
  'Mojarra frita':['mojarra'],'Consomé':['consome de pollo'],'Menudencias':['sopa de menudencias','sopa de menudencia'],
  'Mondongo':['sopa de mondongo'],'Ajiaco con pollo':['ajiaco'],'Chori perro':['choriperro','choriperros'],
- 'Súper perro':['superperro'],'Papa a la francesa':['papa francesa'],'Maduro con queso':['platano con queso'],
+ 'Súper perro':['superperro'],'Papa a la francesa':['papa francesa','francesa','a la francesa','papa frita'],'Maduro con queso':['platano con queso'],
  'Maduro':['platano asado'],'Limonada natural':['limonada'],'½ jarra de limonada':['media jarra de limonada','medio jarra limonada'],
  'Jugo natural en agua':['jugo en agua'],'Jugo natural en leche':['jugo en leche'],
  'Gaseosa 250 cc':['gaseosa de 250 cc','gaseosa de 250'],'Gaseosa 350 cc':['gaseosa de 350 cc','gaseosa de 350'],
@@ -129,13 +129,13 @@ function variante(s){
  return {name:'Tabla mixta ('+selected.size+' carnes)',choice:sabores.filter(x=>selected.has(x)).join(' + '),rest}
 }
 export function parse(text){
- let s=normalizar(text)
+ let s=normalizar(text).replace(/\b(?:whats app|wasap|watsapp|whatsap)\b/g,'whatsapp')
  s=s.replace(/\bde grande\b/g,'grande').replace(/^(por favor |quiero |me regala |regaleme |me da |dame |quisiera )+/,'').replace(/ por favor$/,'')
  if(/^(?:ir|vamos|llevame) a la iglesia$/.test(s))return {nav:'iglesia'}
  if(/^(?:subir|subirme|subete|montar|montarme) (?:a |en )?la moto$/.test(s))return {nav:'moto'}
  if(/^(?:activar )?modo cine$/.test(s))return {nav:'cine'}
  if(/^(vaciar|vacia|borrar|borra) (el )?(carrito|pedido)$/.test(s))return {clear:true}
- const finish=/(?:^| )(?:enviar|envia|confirmar|confirma) (?:el |mi )?pedido$/
+ const finish=/(?:^| )(?:(?:enviar|envia|confirmar|confirma|mandar|manda|pasar|pasa) (?:el |mi )?pedido(?: (?:a|por) whatsapp)?|(?:enviar|envia|mandar|manda|pasar|pasa|ir) (?:a|por) whatsapp)$/
  const confirm=finish.test(s)
  s=s.replace(finish,'').replace(/ y$/,'').trim()
  const ops=[]
@@ -145,7 +145,7 @@ export function parse(text){
   s=s.replace(/^(quitar|quita|eliminar|elimina|sacar|saca) (la |el |los |las )?/,'')
   const q=s.split(' ')[0],n=Object.hasOwn(counts,q)?counts[q]:/^\d+$/.test(q)?Number(q):null
   if(n!==null)s=s.slice(q.length).trim()
-  s=s.replace(/^porcion de /,'')
+  s=s.replace(/^por[cs]ion(?:es)? (?:de )?/,'')
   const special=variante(s)
   if(special?.error)return special
   const literal=exactas.find(([key])=>s===key||s.startsWith(key+' '))
