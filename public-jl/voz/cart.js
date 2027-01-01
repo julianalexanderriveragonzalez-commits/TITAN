@@ -8,7 +8,7 @@ window.carritoVozJL=intent=>{
   $('reset').click()
   return {message:'Carrito vacío',applied:true}
  }
- const next=qty.slice(),changes=[],soda='Gaseosa Postobón 1,5 L'
+ const next=qty.slice(),mix=variants.map(m=>m?.counts.slice()),changes=[],soda='Gaseosa Postobón 1,5 L'
  let brand=false
  for(const op of intent.ops){
   let name=op.name
@@ -20,13 +20,20 @@ window.carritoVozJL=intent=>{
   }
   if(name==='colombiana'){name=soda;brand=!op.remove}
   const i=catalogIndex.get(name)
-  if(i===undefined||variants[i])return {message:'Revisa la disponibilidad en la carta.'}
+  if(i===undefined)return {message:'Revisa la disponibilidad en la carta.'}
   const delta=op.remove?-op.n:op.n
+  const j=variants[i]?.choices.indexOf(op.choice)
+  if(variants[i]){
+   if(j<0||mix[i][j]+delta<0)return {message:'Revisa la combinación y la cantidad de '+name+'. El carrito sigue igual.'}
+   mix[i][j]+=delta
+   name+=' ('+op.choice+')'
+  }
+  if(products[i].desc?.includes('Solo mayores')||['Mondongo','Ajiaco con pollo'].includes(name))name+=' · '+products[i].desc
   next[i]+=delta
   if(next[i]<0||next[i]>99)return {message:'Revisa la cantidad de '+name+'. El carrito sigue igual.'}
-  changes.push({i,delta,name})
+  changes.push({i,delta,name,j})
  }
- for(const {i,delta} of changes)change(i,delta)
+ for(const {i,delta,j} of changes){if(variants[i])variants[i].selected=j;change(i,delta,j)}
  if(brand&&next[catalogIndex.get(soda)]&&!/colombiana/i.test($('notes').value)){
   $('notes').value+=($('notes').value?' · ':'')+'Postobón: Colombiana si hay disponibilidad'
  }
