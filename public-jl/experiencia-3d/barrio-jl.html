@@ -67,13 +67,14 @@ setTimeout(window.reintentarJL,45000)
 <dialog id="vozPanel" aria-labelledby="vozTitulo">
 <button id="vozCerrar" aria-label="Cerrar" type="button">×</button>
 <h2 id="vozTitulo">Pedir por voz <span class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h2>
-<label for="vozTexto">Tu pedido</label>
-<textarea id="vozTexto" rows="3" maxlength="240" placeholder="Dos pollos asados y una gaseosa litro y medio"></textarea>
+<label for="vozTexto">Tu pedido o pregunta</label>
+<textarea id="vozTexto" rows="3" maxlength="240" placeholder="¿Con qué viene el pollo asado?"></textarea>
 <output id="vozEstado" role="status"></output>
 <button id="vozHablar" type="button">Hablar</button> <button id="vozAplicar" type="button">Aplicar texto</button>
+<button id="vozRepetir" type="button" hidden>Escuchar respuesta</button>
 <button id="vozConfirmar" type="button" hidden>Confirmar pedido</button>
 <small>Di «ir a la iglesia», «subir a la moto» o «modo cine». Los pedidos se completan en la carta JL. Revisa el pedido antes de enviarlo por WhatsApp.</small>
 <small>La primera vez se descargan unos 34 MB. Mientras tanto, el navegador puede procesar tu voz en línea.</small>
 </dialog>
-<script type="module" src="/voz/voz.js"></script>
+<script type="module" src="/voz/voz.js?v=28"></script>
 <script type="module" src="motor15/juego26.js" onerror="reintentarJL()"></script></html>
