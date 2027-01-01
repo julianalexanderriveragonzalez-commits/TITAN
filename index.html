@@ -742,7 +742,7 @@ main .promo{align-items:end;min-height:clamp(425px,114vw,550px);background:linea
 <button class="send" id="send" type="button" hidden>Validar y abrir WhatsApp ↗</button></div></div></dialog>
 <script>
 const groups=[
-['Pollo asado','Incluye papa y arepa.',[
+['Pollo asado','Incluye papa salada, plátano y arepa.',[
 ['Pollo asado entero',38000],['½ pollo asado',20000],['¼ pollo asado',11000]]],
 ['Pollo broaster','Incluye papa francesa y yuca.',[
 ['Pollo broaster entero',40000],['½ pollo broaster',21500],['¼ pollo broaster',12000]]],
@@ -1589,13 +1589,14 @@ clearPoint()
 <dialog id="vozPanel" aria-labelledby="vozTitulo">
 <button id="vozCerrar" aria-label="Cerrar" type="button">×</button>
 <h2 id="vozTitulo">Pedir por voz <span class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h2>
-<label for="vozTexto">Tu pedido</label>
-<textarea id="vozTexto" rows="3" maxlength="240" placeholder="Dos pollos asados y una gaseosa litro y medio"></textarea>
+<label for="vozTexto">Tu pedido o pregunta</label>
+<textarea id="vozTexto" rows="3" maxlength="240" placeholder="¿Con qué viene el pollo asado?"></textarea>
 <output id="vozEstado" role="status"></output>
 <button id="vozHablar" type="button">Hablar</button> <button id="vozAplicar" type="button">Aplicar texto</button>
+<button id="vozRepetir" type="button" hidden>Escuchar respuesta</button>
 <button id="vozConfirmar" type="button" hidden>Confirmar pedido</button>
-<small>Las frases terminadas actualizan tu carrito. Revisa el pedido antes de enviarlo por WhatsApp.</small>
+<small>Pregunta qué incluye un plato o dicta tu pedido. Solo los pedidos cambian el carrito. Revisa el pedido antes de enviarlo por WhatsApp.</small>
 <small>La primera vez se descargan unos 34 MB. Mientras tanto, el navegador puede procesar tu voz en línea.</small>
 </dialog>
-<script type="module" src="/voz/voz.js"></script>
+<script type="module" src="/voz/voz.js?v=28"></script>
 </body></html>

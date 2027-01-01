@@ -1,3 +1,4 @@
+import {consulta} from './consulta.js?v=28'
 import {parse} from './voiceCartParser.js'
 const $=id=>document.getElementById(id)
 const trigger=$('vozJL'),box=$('vozPanel'),field=$('vozTexto'),status=$('vozEstado'),talk=$('vozHablar'),confirm=$('vozConfirmar')
@@ -11,7 +12,28 @@ function expire(){
  clearTimeout(retire)
  if(!current&&ready)retire=setTimeout(free,45000)
 }
-function caption(msg){status.textContent=msg}
+const replay=$('vozRepetir')
+let reading=null
+function silence(){
+ if(reading){reading=null;window.speechSynthesis?.cancel()}
+ replay.hidden=true
+}
+function speak(){
+ silence()
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return
+ replay.hidden=false
+ const u=new SpeechSynthesisUtterance(status.textContent)
+ const voices=speechSynthesis.getVoices()
+ const voice=voices.find(v=>/^es[-_]CO/i.test(v.lang))||voices.find(v=>/^es/i.test(v.lang))
+ if(voice)u.voice=voice
+ u.lang=voice?.lang||'es-CO'
+ u.rate=.98
+ reading=u
+ u.onend=u.onerror=()=>{if(reading===u)reading=null}
+ speechSynthesis.speak(u)
+}
+replay.onclick=speak
+function caption(msg){silence();status.textContent=msg}
 function stopTracks(s){
  clearTimeout(s.timer)
  s.stream?.getTracks().forEach(t=>t.stop())
@@ -73,7 +95,7 @@ function end(){
  s.timer=setTimeout(()=>{if(s===current)warn('No llegó una respuesta. Revisa el texto.')},12000)
 }
 async function listen(){
- cancel();clearTimeout(retire);field.value='';load()
+ silence();cancel();clearTimeout(retire);field.value='';load()
  const s=current={}
  try{
   if(!ready){
@@ -122,7 +144,13 @@ async function listen(){
 const shop='https://surtidora-de-aves-jl.onrender.com'
 function apply(){
  cancel()
- const t=field.value.trim(),intent=parse(t)
+ const t=field.value.trim()
+ const answer=consulta(t)
+ if(answer){
+  caption(answer);speak()
+  return
+ }
+ const intent=parse(t)
  if(intent.error)return caption(intent.error)
  if(intent.nav){
   if(!game)return caption('Usa esa orden dentro del barrio 3D.')
@@ -161,9 +189,9 @@ $('vozAplicar').onclick=apply
 $('vozCerrar').onclick=()=>box.close()
 confirm.onclick=()=>{if(current)end();else if(field.value.trim())apply();else checkout()}
 field.oninput=()=>{cancel();caption('Toca Aplicar para usar el texto editado.')}
-box.onclose=()=>{cancel();field.value=''}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()})
-addEventListener('pagehide',()=>{cancel();free()})
+box.onclose=()=>{silence();cancel();field.value=''}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){silence();cancel()}})
+addEventListener('pagehide',()=>{silence();cancel();free()})
 if(!game){
  window.recibirVozJL=text=>{open(text);apply()}
  if(location.hash.startsWith('#vozJL=')){
