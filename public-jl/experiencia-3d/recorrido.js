@@ -1,3 +1,5 @@
+import {cargar,entrada,interfaz} from './manzana/interfaz25.js'
+let ui
 import {cargarModelosTripo} from './manzana/cargarModelosTripo.js'
 import {domicilios} from './manzana/domicilios.js'
 import {senales} from './manzana/senales.js'
@@ -98,7 +100,7 @@ function build(){
  if(!movil)agrupar(scene,scene.userData.local)
 }
 const avatar=(...args)=>persona(...args,{scene,floor,shadow,damp})
-const joy=new T.Vector2(),keys=new Set(),pad=$('pad'),knob=$('knob')
+const rayo=new V(),movimiento=new V(),joy=new T.Vector2(),keys=new Set(),pad=$('pad'),knob=$('knob')
 let padId,viewId,ox,oy,yaw=0,pitch=.15,player,locals=[],opened=0,elapsed=0
 const ejeY=new V(0,1,0),v=new V(),focus=new V(),eye=new V(),pos=new V()
 const motoJL=domicilios(scene,pos,keys,joy,valid,release)
@@ -136,7 +138,7 @@ function show(title,n,copy){
  release();$('title').textContent=title;$('copy').innerHTML=copy
  if(!$('info').open)$('info').showModal()
 }
-$('help').onclick=()=>show('Explora el barrio',0,'Pulsa Subirse junto a la moto JL. Gira con el círculo, acelera y frena dentro del aro amarillo para entregar. Vuelve a JL por otro pedido. El saldo es ficticio. En teclado usa E, WASD y H para el pito. El reloj alterna mañana y tarde. Empuja el círculo hasta el borde para correr. Muévelo un poco para caminar. Mis ojos cambia a primera persona. En el mapa, JL indica el restaurante. Vistas cambia el punto de partida. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Calles de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>. Radio de 400 m · 205 tramos y 2.977 huellas OSM. Anchos, andenes, marcas y acabados aproximados. <a href="./fotogrametria.html">Vista aérea de Google Maps 3D</a><br>Contains modified Copernicus Sentinel data 2025. Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Alturas aproximadas.<br>Activa Sonido y acércate a los vecinos o al mostrador para escuchar diálogos ficticios.<br>Modelos CC0 de <a href="https://tevy.dev/models" target="_blank">tevy</a>.')
+$('help').onclick=()=>show('Explora el barrio',0,'Elige En vehículo junto a la moto JL. Gira con el círculo, acelera y frena dentro del aro amarillo para entregar. Vuelve a JL por otro pedido. El saldo es ficticio. En teclado usa E, WASD y H para el pito. El reloj alterna mañana y tarde. Toca Correr y mueve el círculo para correr. Muévelo un poco para caminar. Mis ojos cambia a primera persona. En el mapa, JL indica el restaurante. Vistas cambia el punto de partida. Arrastra el círculo para caminar y desliza otro dedo por la escena para mirar. En computador usa WASD y arrastra con el ratón. Acércate a la gente y al restaurante para interactuar. Usa ↺ para volver.<br><br>Calles de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>. Radio de 400 m · 205 tramos y 2.977 huellas OSM. Anchos, andenes, marcas y acabados aproximados. <a href="./fotogrametria.html">Vista aérea de Google Maps 3D</a><br>Contains modified Copernicus Sentinel data 2025. Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Alturas aproximadas.<br>Activa Sonido y acércate a los vecinos o al mostrador para escuchar diálogos ficticios.<br>Modelos CC0 de <a href="https://tevy.dev/models" target="_blank">tevy</a>.')
 $('closeInfo').onclick=()=>$('info').close()
 function valid(x,z){
  return trafico.libre(x,z)&&!ocupado(x,z)&&!obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)&&!peatones.some(l=>Math.hypot(l.root.position.x-x,l.root.position.z-z)<.51)
@@ -152,10 +154,10 @@ function frame(dt){
  if(motoJL.activa){if(player.shade)player.shade.visible=false;yaw=motoJL.yaw;first=false;v.set(0,0,0);player.root.visible=false}
  else{
  const key=(a,b)=>+(keys.has('Key'+a)||keys.has('Arrow'+b))
- const input=new V(joy.x+key('D','Right')-key('A','Left'),0,joy.y+key('S','Down')-key('W','Up')).clampLength(0,1)
+ const input=movimiento.set(joy.x+key('D','Right')-key('A','Left'),0,joy.y+key('S','Down')-key('W','Up')).clampLength(0,1)
  const intensidad=input.length()
  const correr=T.MathUtils.smoothstep(intensidad,.53,.93)
- const rapidez=keys.has('ShiftLeft')||keys.has('ShiftRight')?2.1:3.15+2.45*correr
+ const rapidez=ui?.rapido ? 5.6:keys.has('ShiftLeft')||keys.has('ShiftRight')?2.1:3.15+1.15*correr
  input.applyAxisAngle(ejeY,yaw).multiplyScalar(rapidez)
  v.lerp(input,1-Math.exp(-(intensidad?19:28)*dt))
  const x=pos.x,z=pos.z
@@ -216,7 +218,7 @@ function frame(dt){
  }
  // Acortar la cámara antes de atravesar las paredes.
  focus.set(pos.x,pos.y+1.34,pos.z)
- const ray=new V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))
+ const ray=rayo.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))
  let length=inside?2.7:3.6+1.47*T.MathUtils.smoothstep(pos.z,3,8)
  for(let r=.12;r<length;r+=.06){
   const X=pos.x+r*ray.x,Z=pos.z+r*ray.z,Y=focus.y+r*ray.y
@@ -230,18 +232,18 @@ function frame(dt){
 async function init(){
  const files='costados esquina horno losa mesa vidrio atlas16'.split(' ')
  const loader=new T.TextureLoader()
- const progreso=$('loading')
- let recibidos=0
+ const progreso=$('estado25')
+
  const secundarios=['barra','bebidas','roja']
  for(const n of secundarios)tex[n]=basic(texture(2,2,c=>{c.fillStyle="#615a52";c.fillRect(0,0,2,2)}))
- const listas=[catalogo(tex,render).then(()=>registrarVistas(tex,render)),vegetacion(tex),cargarMapa(),superficies(tex),cargarFachadas(tex),...files.map(async name=>{
+ const listas=[catalogo(tex,render).then(()=>registrarVistas(tex,render)),vegetacion(tex),cargarMapa(),superficies(tex,movil),cargarFachadas(tex),...files.map(async name=>{
  const map=await loader.loadAsync('./manzana/'+name+'.webp')
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;tex[name]=basic(map)
  })]
  const pausa=()=>new Promise(r=>requestAnimationFrame(r))
  const estado=t=>{progreso.textContent=t;performance.mark(t)}
  estado('Cargando la Calle 4…')
- await Promise.all(listas.map(p=>p.then(()=>estado('Calle 4 · '+(++recibidos)+' / '+listas.length))))
+ const avance=await cargar(listas)
  estado('Preparando la calle y el restaurante…')
  await pausa()
  tex.maxAniso=Math.min(movil?4:16,render.capabilities.getMaxAnisotropy())
@@ -329,18 +331,12 @@ async function init(){
   yaw=(206.565051-t.azimut)*pi/180;pitch=t.id==='sv01'?-.23:-.11;first=true;$('camera').textContent='Avatar'
   player.root.rotation.y=pi+yaw
  }
+ ui=interfaz({pos,moto:motoJL,camera,show,ir,tomas})
  const toma=tomas.find(t=>t.id===vista)
- if(toma){
-  const selector=document.createElement('select')
-  selector.style.cssText='position:fixed;top:clamp(162px,24%,205px);left:8px;z-index:5;max-width:55vw;font:600 12px system-ui;background:#14292ce6;color:white;border-radius:10px;border:1px solid #ffffff50;padding:9px'
-  selector.setAttribute('aria-label','Vistas del barrio')
-  for(const t of tomas)selector.add(new Option(t.id.slice(2)+' · '+t.descripcion,t.id))
-  selector.value=vista;selector.onchange=()=>ir(tomas[selector.selectedIndex])
-  document.body.append(selector);ir(toma)
- }
+ if(toma)ir(toma)
  if(vista==='barrio'){pos.set(12,-.103,-41);yaw=1.57;pitch=-.08;first=true}
  if(vista==='vecinos'){pos.set(-5.1,-.103,4.7);yaw=0;pitch=.09;first=true}
- if(vista==='esquina'){pos.set(-3.1,-.103,9.18);yaw=.34;pitch=.045;player.root.rotation.y=pi+yaw;eye.set(-1.45,1.65,13.91)}
+ if(!vista||vista==='esquina'){pos.set(-2.3,-.103,8.62);yaw=-.41;pitch=.045;player.root.rotation.y=pi+yaw;eye.set(-4.32,1.65,13.25)}
  senales(scene).catch(console.warn)
  editor(scene,camera,render,tex,release).catch(console.warn)
  if(vista==='vitrina'||vista==='asador'){
@@ -366,12 +362,12 @@ async function init(){
   usados.forEach(r=>r.dispose());render.dispose()
  })
  $('camera').disabled=true;$('camera').textContent=first?'Avatar':'Mis ojos'
- estado('Abriendo el recorrido…')
+ avance(95);estado('Abriendo el recorrido…')
  await pausa()
  frame(0)
  render.render(scene,camera)
  await pausa()
- progreso.replaceChildren();elapsed=0
+ const listo=entrada(avance);elapsed=0
  performance.mark('calle-lista')
  for(const n of secundarios)loader.load('./manzana/'+n+'.webp',t=>{
   t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(movil?4:16,render.capabilities.getMaxAnisotropy())
@@ -379,6 +375,8 @@ async function init(){
  })
  requestAnimationFrame(()=>modelos(render,recibir).then(()=>{if(!player.root.parent){first=true;$('camera').textContent='Mis ojos'}}).catch(console.warn))
  cargarModelosTripo({scene,camera,render,pos,shadow,frenteJL,release}).catch(console.warn)
+ await listo
+ release()
  const clock=new T.Clock()
  const medir=medicion(render)
  let inicio=performance.now(),cuadros=0
@@ -397,7 +395,8 @@ async function init(){
    }
   }
   if(!$("info").open&&!document.hidden){
-   frame(dt)
+   if(!ui.pausa)frame(dt)
+   ui.paso(clock.elapsedTime)
    voces.paso(dt,pos)
    sombrasActores()
    render.render(scene,camera)

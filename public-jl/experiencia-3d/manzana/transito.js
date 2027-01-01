@@ -226,6 +226,7 @@ export function transito(scene,assets,shadow){
 export function sonido(boton,voces){
  let ctx,master,engine,aguaGain,enabled=false
  boton.onclick=async()=>{
+  try{
   if(!ctx){
    ctx=new AudioContext();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination)
    const noise=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate),d=noise.getChannelData(0)
@@ -241,6 +242,7 @@ export function sonido(boton,voces){
   voces.activar(ctx,enabled)
   boton.textContent=enabled?'Silenciar':'Sonido'
   if(!enabled)for(const g of [master,aguaGain])g.gain.setTargetAtTime(0,ctx.currentTime,.04)
+  }catch{enabled=false;boton.setAttribute('aria-pressed','false');boton.title='Toca para reintentar el sonido'}
  }
  document.addEventListener('visibilitychange',()=>{if(ctx)document.hidden?ctx.suspend():ctx.resume()})
  return (fuerza,interior,agua=0)=>{

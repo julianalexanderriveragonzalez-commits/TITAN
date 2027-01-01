@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <link crossorigin="anonymous" rel="preload" as="image" href="./manzana/costados.webp"><link crossorigin="anonymous" rel="preload" as="image" href="./manzana/atlas16.webp">
-<title>Barrio Boyacá · Duitama 3D JL</title>
+<title>Barrio Boyacá 3D – Duitama</title><meta name="description" content="Recorre la Calle 4 y la Carrera 9 a pie o en la moto de domicilios JL. Entra desde el celular, sin instalar nada."><meta property="og:title" content="Barrio Boyacá 3D – Duitama"><meta property="og:image" content="https://jl-realismo-2.onrender.com/static/modelos/fachada_surtidora.jpg"><meta property="og:description" content="Explora nuestro barrio y visita Surtidora de Aves JL. Juega gratis en tu navegador."><link rel="icon" href="/jl-192.png">
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#23312f;color:white;font:600 14px system-ui;touch-action:none;overflow:hidden}canvas{display:block}header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;pointer-events:none;padding:18px;padding-top:max(18px,env(safe-area-inset-top))}
 header{top:0;background:linear-gradient(#0c141ab0,transparent);padding-bottom:45px;text-shadow:0 1px 5px #0008}small{display:block;font-size:10px;letter-spacing:2px;margin-bottom:3px;color:#ffdb94}strong{font-size:19px}footer{bottom:0;align-items:end;padding-bottom:max(24px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#15111078)}
@@ -15,14 +15,51 @@ footer{padding-bottom:max(22px,env(safe-area-inset-bottom))}#pad{flex-shrink:0;p
 @media(max-height:470px){#clima{top:60px}#pad{width:94px;height:94px}footer{padding-bottom:12px}}
 </style>
 <link rel="stylesheet" href="moto22.css">
+<link rel="stylesheet" href="inicio25.css">
 <section id="turno"><span id="reloj">5:20 p. m.</span><b id="saldo">$0</b></section>
 <div id="ruta"><span id="objetivo">Domicilios JL</span><strong><span id="km">0</span> km/h</strong></div>
 <div id="mandosMoto"><div><button id="pito">Pito</button><button id="montar" hidden>Subirse</button></div>
 <div id="pedales"><button id="freno">Frenar</button><button id="gas">Acelerar</button></div></div>
 <header><div><small>DUITAMA · BOYACÁ</small><strong id="place">Barrio Boyacá</strong></div><div><button id="home" aria-label="Volver al inicio">↺</button> <button id="camera">Mis ojos</button> <button id="vistas">Vistas</button> <button id="help" aria-label="Ayuda">?</button></div></header>
 <div id="note">Empuja hasta el borde para correr</div>
-<canvas id="radar" width="228" height="228"></canvas><a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a><button id="audio" aria-pressed="false">Sonido</button><button id="clima">☀ Sol</button><output id="fps"></output><footer><div id="pad"><div id="knob"></div></div><button hidden id="action">Explorar</button></footer>
+<canvas id="radar" width="228" height="228"></canvas><a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a><button id="clima">☀ Sol</button><output id="fps"></output><footer><div id="pad"><div id="knob"></div></div><button hidden id="action">Explorar</button></footer>
 <dialog id="info"><small>BARRIO BOYACÁ</small><h2 id="title"></h2><p id="copy"></p><button id="closeInfo">Seguir caminando</button></dialog>
-<div id="loading">Abriendo la Calle 4…</div>
-<script>setTimeout(()=>{if(document.querySelector('#loading').textContent==='Abriendo la Calle 4…')document.querySelector('#loading').innerHTML='La carga está tardando. Comprueba tu conexión y que el navegador permita WebGL.<br><button onclick="location.reload()">Reintentar</button>'},22000)</script>
-<script type="module" src="motor15/juego24.js"></script></html>
+<nav inert id="barra" aria-label="Controles">
+ <button id="audio" aria-label="Sonido" aria-pressed="false">Sonido</button>
+ <select id="modo" aria-label="Modo de vista"><option>A pie</option><option>En vehículo</option><option>Vista aérea</option></select>
+ <button id="mas" aria-label="Más opciones">•••</button>
+</nav>
+<button id="correr" aria-pressed="false">Correr</button>
+<button id="local" hidden></button><div id="aviso25" role="status"></div>
+<section id="loading"><article>
+<small>BOYACÁ · COLOMBIA</small>
+<h1>Barrio Boyacá 3D <span>– Duitama</span></h1>
+<svg viewBox="0 0 400 215" aria-hidden="true">
+<defs><linearGradient id="atardecer" x2="0" y2="1"><stop stop-color="#244b57"/><stop offset=".8" stop-color="#fbb36c"/></linearGradient>
+<clipPath id="valle"><path d="M0 215A200 200 0 0 1 400 215Z"/></clipPath>
+<pattern id="vent" width="16" height="15" patternUnits="userSpaceOnUse"><path fill="#fcd491" d="M2 2h8v9H2z"/></pattern></defs>
+<g clip-path="url(#valle)"><path fill="url(#atardecer)" d="M0 0h400v215H0z"/>
+<circle cx="238" cy="97" r="44" fill="#ffe298"/>
+<path fill="#927068" d="M0 120l95-57 48 34 37-23 68 51 42-32 58-22 52 21v124H0"/>
+<path fill="#375961" d="M0 85l84 21 62 37 47-26 36 18 86-34 85 25v100H0"/>
+<path fill="#173c43" d="M0 117l61 3 103 49 115-37 121-25v111H0"/>
+<path fill="#efca96" d="M90 184v-59h16V93h23v32h23v59z"/><path fill="#993f2c" d="M101 94l16-22 17 22zm-21 35 17-16 11 16z"/>
+<path fill="#173c43" d="M111 117v-12a6 6 0 0 1 12 0v12z"/>
+<path fill="#cb6951" d="M46 145h47v49H46zm235-26h48v68h-48z"/>
+<path fill="url(#vent)" d="M48 152h46v42H48zm238-30h40v65h-40z"/>
+<path fill="#f6e0b8" d="M146 124h132v76H146z"/><path fill="#2d555c" d="M152 129h120v19H152zm0 35h120v36H152z"/>
+<path fill="#b64930" d="M140 146h144v19H140z"/><text x="212" y="159.5" text-anchor="middle" font-size="11" font-weight="900" fill="white">SURTIDORA DE AVES JL</text>
+<path stroke="#ffe7ad" stroke-width="3" d="M175 130v16m24-16v16m24-16v16m24-16v16m-59 20v33m41-33v33"/>
+<path fill="#0e272e" d="M0 181l400 18v18H0z"/>
+<g fill="#102e32"><circle cx="355" cy="146" r="27"/><circle cx="329" cy="160" r="19"/><path d="M346 162h9v47h-9z"/></g>
+<path stroke="#153038" stroke-width="2" fill="none" d="M10 65q150 85 380-25M55 63v132"/></g></svg>
+<progress id="avance" aria-label="Carga del barrio" max="100" value="0"></progress>
+<p><span id="estado25" role="status">Preparando el recorrido…</span><b id="pct">0 %</b></p>
+<button id="entrar" disabled>Entrar al Barrio</button>
+<aside>Con sonido · Puedes silenciarlo en cualquier momento</aside>
+</article></section>
+<script>
+window.reintentarJL=()=>{const b=document.getElementById('entrar');if(!b||!b.disabled)return;document.getElementById('estado25').textContent='La carga tarda más de lo esperado';b.textContent='Reintentar';b.disabled=false;b.onclick=()=>location.reload()}
+setTimeout(window.reintentarJL,45000)
+</script>
+<script type="module" src="motor15/juego25.js" onerror="reintentarJL()"></script></html>

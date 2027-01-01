@@ -49,6 +49,11 @@ export function hitos({scene,tex,block}){
   for(const d of [-.72,0,.72])caja(x+d,5.73,.21,.05,1.48,.06,blanco)
   caja(x,4.98,.23,1.58,.09,.28,blanco)
  }
+ // Escalón y nariz de baldosa al borde del andén. Mantener el paso central libre.
+ for(const x of [-1.54,4.53]){
+  caja(x,-.059,2.92,1.72,.088,.27,0x9c513d)
+  caja(x,.012,2.67,1.72,.028,.25,0xd59067)
+ }
  const superior=unir();superior.userData.frenteJL=true;superior.castShadow=false
  for(const [x,w,c] of [[-5.9,6.9,0x93bc85],[-11.7,4.5,0xab6146]]){
   caja(x,6.68,-4.54,w,5.2,9.15,c)

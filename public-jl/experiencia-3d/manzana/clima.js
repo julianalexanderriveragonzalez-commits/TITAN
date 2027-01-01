@@ -112,7 +112,11 @@ export function clima(scene,camera,tex,texture,button,render,movil){
   const r=lluvia.value=T.MathUtils.damp(lluvia.value,+(modo===2),2,dt)
   const a=tarde.value=T.MathUtils.damp(tarde.value,luz,2,dt)
   const altura=modo===1?9:24
-  if(dir.position.y!==altura){dir.position.set(modo===1?-34:34,altura,21);render.shadowMap.needsUpdate=true}
+  if(dir.position.y!==altura||Math.hypot(pos.x-dir.target.position.x,pos.z-dir.target.position.z)>9){
+   dir.target.position.set(pos.x,0,pos.z)
+   dir.position.set(pos.x+(modo===1?-34:34),altura,pos.z+21)
+   render.shadowMap.needsUpdate=true
+  }
   dir.intensity=Math.max(.21,2.6-.38*a-2.34*r)
   dir.color.copy(dia).lerp(ocaso,a).lerp(gris,r)
   hemi.intensity=1.55-.26*a-.23*r
@@ -121,7 +125,7 @@ export function clima(scene,camera,tex,texture,button,render,movil){
   scene.fog.density=.014+.004*a+.009*r
   road.material.roughness=.96-.81*r
   scene.userData.anden.roughness=.86-.51*r
-  scene.userData.anden.color.setScalar(1-.36*r)
+  scene.userData.anden.color.setHex(0xdd8a65).multiplyScalar(1-.36*r)
   road.material.color.setRGB(.55-.39*r,.53-.34*r,.52-.29*r)
   for(const [m,c] of fotos)m.color.copy(c).multiplyScalar(1-.48*r).multiplyScalar(1-.08*a)
   intervalo=movil?.22:fps<48?.14:.064
