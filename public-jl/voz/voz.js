@@ -1,5 +1,5 @@
-import {consulta} from './consulta.js?v=28'
-import {parse} from './voiceCartParser.js?v=29'
+import {consulta} from './consulta.js?v=31'
+import {parse} from './voiceCartParser.js?v=31'
 const $=id=>document.getElementById(id)
 const trigger=$('vozJL'),box=$('vozPanel'),field=$('vozTexto'),status=$('vozEstado'),talk=$('vozHablar'),confirm=$('vozConfirmar')
 const game=!!$('barra')&&!!$('local')

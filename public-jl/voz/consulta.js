@@ -1,4 +1,4 @@
-import {parse} from './voiceCartParser.js'
+import {parse} from './voiceCartParser.js?v=31'
 // Copia de las descripciones para el barrio independiente, sin precios ni red.
 const respaldo=[
  [
