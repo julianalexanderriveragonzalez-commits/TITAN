@@ -12,7 +12,7 @@ export async function cargar(lista){
  }))
  return avance
 }
-export function entrada(avance){
+export function entrada(avance,iniciar){
  avance(100)
  $('estado25').textContent='Barrio listo para explorar'
  const b=$('entrar')
@@ -22,11 +22,11 @@ export function entrada(avance){
    $('audio').click()
    $('loading').remove()
    $('barra').inert=false
-   resolve()
+   iniciar();resolve()
   }
  })
 }
-export function interfaz({pos,moto,camera,show,ir,tomas}){
+export function interfaz({pos,moto,camera,show,ir,tomas,repetir}){
  const modo=$('modo'),correr=$('correr'),local=$('local'),aviso=$('aviso25')
  let aerea=false,rapido=false,prev=false,timer,pan=null,activo=null,ultimo=-1
  const punto=new Vector3()
@@ -78,6 +78,7 @@ export function interfaz({pos,moto,camera,show,ir,tomas}){
   if(pan){local.textContent='Ver '+pan.nombre;pan=null}
   show('Explora Duitama',0,'')
   if(!moto.activa){
+   boton("Modo Cine · Intro aérea",()=>{aerea=false;cine=false;pan=null;sincronizar();repetir()})
    boton('Cambiar cámara',()=>$('camera').click())
    boton('Recorrido de la Calle 4',()=>$('vistas').click())
    if(tomas.length)boton('Las 10 vistas del barrio',()=>{

@@ -1,3 +1,4 @@
+import {apertura} from './manzana/intro32.js'
 import {cargar,entrada,interfaz} from './manzana/interfaz25.js'
 let ui
 import {cargarModelosTripo} from './manzana/cargarModelosTripo.js'
@@ -109,6 +110,12 @@ function reset(){
  pos.set(-.91,-.103,9.24);v.set(0,0,0);yaw=-.092;pitch=.012
  player.root.rotation.y=pi;elapsed=0;eye.set(-1.33,1.31,13.68)
 }
+const intro=apertura(camera,scene,audio,voces,()=>{
+ release();reset();first=!player.root.parent
+ pos.set(-2.3,-.103,8.62);yaw=-.41;pitch=.045;player.root.rotation.y=pi+yaw
+ eye.set(-4.32,1.65,13.25)
+ $('camera').textContent=first?'Avatar':'Mis ojos'
+})
 function movePad(e){
  if(e.pointerId!==padId)return
  const r=pad.getBoundingClientRect()
@@ -194,7 +201,7 @@ function frame(dt){
  const inside=pos.z<0&&pos.z>-9&&pos.x>-2.18&&pos.x<7,entry=Math.abs(pos.x)<4.6&&pos.z>=0&&pos.z<4.6
  const cercaVidrio=!movil&&Math.hypot(pos.x-2.4,pos.z)<(cadencia<52?7:12)
  for(const panel of cristales)panel.o.material=cercaVidrio?panel.fisico:panel.ligero
- const agua=actualizarClima(dt,pos,inside,cadencia);audio(trafico.paso(dt,pos,agua,peatones,obstacles),inside,agua)
+ const agua=actualizarClima(dt,pos,inside,cadencia);audio(trafico.paso(dt,pos,agua,peatones,obstacles),inside,agua,intro.mezcla)
  const street=map(pos.x,pos.z,yaw,elapsed,motoJL.objetivo)
  const label=inside?'Salón de JL':entry?'Surtidora de Aves JL':street
  if($('place').textContent!==label)$('place').textContent=label
@@ -331,7 +338,7 @@ async function init(){
   yaw=(206.565051-t.azimut)*pi/180;pitch=t.id==='sv01'?-.23:-.11;first=true;$('camera').textContent='Avatar'
   player.root.rotation.y=pi+yaw
  }
- ui=interfaz({pos,moto:motoJL,camera,show,ir,tomas})
+ ui=interfaz({pos,moto:motoJL,camera,show,ir,tomas,repetir:intro.empezar})
  const toma=tomas.find(t=>t.id===vista)
  if(toma)ir(toma)
  if(vista==='barrio'){pos.set(12,-.103,-41);yaw=1.57;pitch=-.08;first=true}
@@ -367,7 +374,9 @@ async function init(){
  frame(0)
  render.render(scene,camera)
  await pausa()
- const listo=entrada(avance);elapsed=0
+ const listo=entrada(avance,()=>{
+  if((!vista||vista==='esquina')&&!new URLSearchParams(location.search).has('editor')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)intro.empezar()
+ });elapsed=0
  performance.mark('calle-lista')
  for(const n of secundarios)loader.load('./manzana/'+n+'.webp',t=>{
   t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(movil?4:16,render.capabilities.getMaxAnisotropy())
@@ -385,10 +394,10 @@ async function init(){
  render.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.16)
   const ahora=performance.now();cuadros++
-  medir(ahora,$("info").open||$("vozPanel").open)
+  medir(ahora,intro.activa||$("info").open||$("vozPanel").open)
   if(ahora-inicio>2000){
    const fps=Math.round(cuadros*1000/(ahora-inicio));inicio=ahora;cuadros=0
-   if(!document.hidden&&!$('info').open&&!$('vozPanel').open){
+   if(!intro.activa&&!document.hidden&&!$('info').open&&!$('vozPanel').open){
     cadencia=fps;scene.userData.lento=fps<50;$('fps').textContent=fps+' FPS'
     const nueva=clamp(calidad+(fps<40?-.28:fps<55?-.13:fps>=59?.05:0),1,1.2)
     if(nueva!==calidad){calidad=nueva;resize()}
@@ -396,8 +405,11 @@ async function init(){
   }
   if(!$("info").open&&!document.hidden&&!$("vozPanel").open){
    if(!ui.pausa&&!$('vozPanel').open)frame(dt)
-   ui.paso(clock.elapsedTime)
-   voces.paso(dt,pos)
+   if(intro.activa)intro.paso(ahora)
+   else{
+    ui.paso(clock.elapsedTime)
+    voces.paso(dt,pos)
+   }
    sombrasActores()
    render.render(scene,camera)
   }

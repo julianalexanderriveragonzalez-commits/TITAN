@@ -238,17 +238,18 @@ export function sonido(boton,voces){
    fuente.connect(filtro).connect(aguaGain).connect(ctx.destination)
    engine=ctx.createOscillator();engine.type='triangle';engine.frequency.value=66;engine.connect(master);engine.start()
   }
-  await ctx.resume();enabled=!enabled;boton.setAttribute('aria-pressed',enabled)
+   enabled=!enabled;await ctx.resume();boton.setAttribute('aria-pressed',enabled)
   voces.activar(ctx,enabled)
   boton.textContent=enabled?'Silenciar':'Sonido'
   if(!enabled)for(const g of [master,aguaGain])g.gain.setTargetAtTime(0,ctx.currentTime,.04)
   }catch{enabled=false;boton.setAttribute('aria-pressed','false');boton.title='Toca para reintentar el sonido'}
  }
  document.addEventListener('visibilitychange',()=>{if(ctx)document.hidden?ctx.suspend():ctx.resume()})
- return (fuerza,interior,agua=0)=>{
+ const mezcla=(fuerza,interior,agua=0,nivel=1)=>{
   if(!enabled)return
-  aguaGain.gain.setTargetAtTime(agua*(interior?.016:.089),ctx.currentTime,.25)
-  master.gain.setTargetAtTime((.015+.081*fuerza)*(interior?.21:1),ctx.currentTime,.18)
+  aguaGain.gain.setTargetAtTime(nivel*agua*(interior?.016:.089),ctx.currentTime,.25)
+  master.gain.setTargetAtTime(nivel*(.015+.081*fuerza)*(interior?.21:1),ctx.currentTime,.18)
   engine.frequency.setTargetAtTime(53+36*fuerza,ctx.currentTime,.18)
  }
+ mezcla.contexto=()=>ctx;mezcla.activo=()=>enabled;return mezcla
 }

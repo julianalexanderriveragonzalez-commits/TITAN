@@ -17,7 +17,9 @@ export function conversaciones(scene,camera){
   visitantes.push(actor)
   return actor
  }
+ let vozIntro
  function parar(){
+  vozIntro?.stop();vozIntro=null
   if(activo?.sonido.isPlaying)activo.sonido.stop()
   if(activo)activo.proxima=listener.context.currentTime+6
   activo=null
@@ -69,5 +71,17 @@ export function conversaciones(scene,camera){
   }
   if(activo)activo.actores[+(t>=fin-d.buffer.duration+d.cambio)].hablar()
  }
- return {registrar,invitar,visitantes,activar,paso,parar}
+ function bienvenida(){
+  if(!habilitado||!listener||document.hidden)return
+  const ctx=listener.context
+  const d=datos?.find(x=>x.id==='tienda')
+  if(!d?.buffer)return
+  const saludo=ctx.createBufferSource(),g=ctx.createGain()
+  saludo.buffer=d.buffer;saludo.connect(g).connect(listener.getInput())
+  g.gain.value=0;g.gain.linearRampToValueAtTime(.72,ctx.currentTime+.28)
+  saludo.start()
+  for(const par of pares)par.proxima=ctx.currentTime+d.buffer.duration+1
+  vozIntro=saludo
+ }
+ return {bienvenida,registrar,invitar,visitantes,activar,paso,parar}
 }
