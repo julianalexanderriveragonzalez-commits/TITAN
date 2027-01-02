@@ -32,8 +32,47 @@ export function taller(parent){
 }
 export function construirInterseccionHeroJL({scene,plane,box,block,floor,tex,shadow,texture,basic}){
  const g=new T.Group();g.name='Interseccion_Hero_Barrio_Boyaca';scene.add(g)
- // ALTACAVA queda a la izquierda del edificio de cinco pisos en la toma frontal.
- // Placas con profundidad y columnas entre los dos negocios
+ // Carpintería de la planta superior. Se retira junto con la fachada si se activa el GLB.
+ const {pieza,unir}=taller(scene)
+ const perfil=(x,y,z,w,h,d,color)=>pieza(new T.BoxGeometry(w,h,d),color,x,y,z)
+ const hierro=0x322d2d,azul=0x1b4887,marfil=0xfff6df
+ for(let i=0;i<5;i++){
+  const x=-1.25+i*1.83
+  for(const s of [-1,1]){
+   perfil(x+s*.776,5.73,.194,.069,1.59,.176,marfil)
+   perfil(x,5.73+s*.68,.311,1.49,.033,.032,hierro)
+  }
+  perfil(x,6.52,.222,1.63,.082,.221,marfil)
+  for(let k=-4;k<=4;k++)perfil(x+.164*k,5.73,.301,.022,1.435,.026,hierro)
+ }
+ perfil(2.4,6.975,.055,9.78,.1,.64,marfil)
+ perfil(2.4,4.4,1.695,9.86,.118,.04,azul)
+ for(const x of [-2.1,7.02]){
+  perfil(x,.38,.177,.47,.76,.034,azul)
+  perfil(x,.797,.177,.47,.074,.034,marfil)
+ }
+ // Baldosas con junta individual y canto claro, sobre el desnivel real de 10 cm.
+ // Los peldaños laterales existentes dejan libre el acceso central.
+ for(let i=0;i<6;i++){
+  const x=-.642+(i+.5)*.364
+  perfil(x,.012,2.615,.357,.024,.284,i%2?0xc57350:0xb96248)
+  perfil(x,-.027,2.867,.357,.062,.227,i%2?0xb35941:0xb96248)
+  perfil(x,-.079,3.084,.357,.048,.207,0x914739)
+ }
+ perfil(.45,.019,2.759,2.18,.014,.023,0xe9ad81)
+ perfil(.45,.001,2.982,2.18,.014,.023,0xe9ad81)
+ const frente=unir()
+ frente.userData.frenteJL=true
+ frente.castShadow=false
+ const placa=texture(256,168,(c,w,h)=>{
+  c.fillStyle='#fff9da';c.fillRect(0,0,w,h)
+  c.fillStyle='#12396a';c.fillRect(5,5,w-10,h-10)
+  c.fillStyle='#fff9da';c.textAlign='center'
+  c.font='bold 58px sans-serif';c.fillText('Calle 4',128,67)
+  c.fillRect(20,82,216,3)
+  c.font='bold 61px sans-serif';c.fillText('8-139',128,147)
+ })
+ plane(7,2.626,.35,.55,.36,basic(placa)).userData.frenteJL=true
  // Terraza de ratán. Eje libre delante de la puerta automática
  const terraza=[[3.09,.92,.48,.74],[2.25,.91,.239,.44],[3.94,.91,.239,.44],[3.1,1.7,.239,.44]]
  const madera=0x94512a,aro=0x58321e

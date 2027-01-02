@@ -26,17 +26,18 @@ export function clima(scene,camera,tex,texture,button,render,movil){
  void main(){
  vec3 d=normalize(r);
  float y=max(d.y,.001);
- vec3 sol=normalize(vec3(mix(.83,-.83,tarde),.56-.39*tarde,.52));
+ float sx=mix(34.,-34.,tarde);
+ vec3 sol=normalize(vec3(sx,24.-15.*tarde,sqrt(1597.-sx*sx)));
  float l=length(d-sol);
  vec2 p=d.xz/(y+.14)*2.5+vec2(.02*tiempo,13.);
  float f=fb(p+n(p*.6));
  float c=smoothstep(.48-.27*lluvia,.65-.28*lluvia,f);
- vec3 cenit=mix(vec3(.063,.244,.52),vec3(.19,.28,.46),tarde);
- vec3 fondo=mix(vec3(.89,.91,.94),vec3(1.,.52,.21),tarde);
+ vec3 cenit=mix(vec3(.063,.244,.52),vec3(.09,.235,.475),tarde);
+ vec3 fondo=mix(vec3(.89,.91,.94),vec3(.98,.733,.518),tarde);
  vec3 cielo=mix(fondo,cenit,smoothstep(.01,.72,pow(y,.65)));
  vec3 nube=mix(vec3(1.,.98,.94),vec3(.56,.64,.75),smoothstep(.57,.77,f));
- cielo=mix(cielo,nube*mix(vec3(1.),vec3(1.,.68,.41),tarde),c);
- cielo+=vec3(1.,.78,.43)*(.025/(.009+l*l)+2.*(1.-smoothstep(.017,.024,l)))*(1.-c*.82);
+ cielo=mix(cielo,nube*mix(vec3(1.),vec3(1.,.865,.72),tarde),c);
+ cielo+=vec3(1.,.78,.43)*(.014/(.012+l*l)+2.*(1.-smoothstep(.017,.024,l)))*(1.-c*.82);
  cielo=mix(cielo,mix(vec3(.45,.53,.61),vec3(.095,.14,.20),clamp(f*1.3+y*.34,0.,1.)),lluvia);
  gl_FragColor=vec4(cielo,1.);
  #include <colorspace_fragment>
@@ -97,8 +98,9 @@ export function clima(scene,camera,tex,texture,button,render,movil){
   }`,fragmentShader:`varying float alpha;uniform float lluvia;
    void main(){gl_FragColor=vec4(.8,.9,1.,alpha*.49*lluvia);}`}))
  gotas.frustumCulled=false;gotas.renderOrder=5;scene.add(gotas)
- const dia=new T.Color(0xffedcf),ocaso=new T.Color(0xffaf65),gris=new T.Color(0xbad1e9)
- const bruma=new T.Color(0xc5d6df),ambar=new T.Color(0xfcd1a0),nuboso=new T.Color(0x8795a2)
+ const dia=new T.Color(0xffedcf),ocaso=new T.Color(0xffc387),gris=new T.Color(0xbad1e9)
+ const calidez=new T.Color(0xffeedc),tinte=new T.Color()
+ const bruma=new T.Color(0xc5d6df),ambar=new T.Color(0xf0dcca),nuboso=new T.Color(0x8795a2)
  return (dt,pos,inside,fps)=>{
   tiempo.value+=dt
   if(modo!==2){
@@ -111,10 +113,12 @@ export function clima(scene,camera,tex,texture,button,render,movil){
   if(prev!==min){prev=min;reloj.textContent=(Math.floor(min/60)%12||12)+':'+String(min%60).padStart(2,'0')+(min<720?' a. m.':' p. m.')}
   const r=lluvia.value=T.MathUtils.damp(lluvia.value,+(modo===2),2,dt)
   const a=tarde.value=T.MathUtils.damp(tarde.value,luz,2,dt)
-  const altura=modo===1?9:24
+  // El sol avanza por pasos para no recalcular sombras en cada fotograma.
+  const arco=Math.round(a*12)/12
+  const altura=24-15*arco
   if(dir.position.y!==altura||Math.hypot(pos.x-dir.target.position.x,pos.z-dir.target.position.z)>9){
    dir.target.position.set(pos.x,0,pos.z)
-   dir.position.set(pos.x+(modo===1?-34:34),altura,pos.z+21)
+   dir.position.set(pos.x+34-68*arco,altura,pos.z+Math.hypot(21,68*Math.sqrt(arco*(1-arco))))
    render.shadowMap.needsUpdate=true
   }
   dir.intensity=Math.max(.21,2.6-.38*a-2.34*r)
@@ -122,12 +126,13 @@ export function clima(scene,camera,tex,texture,button,render,movil){
   hemi.intensity=1.55-.26*a-.23*r
   scene.environmentIntensity=.65-.33*r
   scene.fog.color.copy(bruma).lerp(ambar,a).lerp(nuboso,r)
-  scene.fog.density=.014+.004*a+.009*r
+  scene.fog.density=.011+.001*a+.012*r
   road.material.roughness=.96-.81*r
   scene.userData.anden.roughness=.86-.51*r
   scene.userData.anden.color.setHex(0xdd8a65).multiplyScalar(1-.36*r)
   road.material.color.setRGB(.55-.39*r,.53-.34*r,.52-.29*r)
-  for(const [m,c] of fotos)m.color.copy(c).multiplyScalar(1-.48*r).multiplyScalar(1-.08*a)
+  tinte.setRGB(1,1,1).lerp(calidez,a).multiplyScalar(1-.48*r)
+  for(const [m,c] of fotos)m.color.copy(c).multiply(tinte)
   intervalo=movil?.22:fps<48?.14:.064
   geo.setDrawRange(0,fps<48?2200:3700)
   charco.visible=r>.025&&!inside&&!movil

@@ -26,8 +26,29 @@ export async function paisaje(scene,camera,render){
   v.setXYZ(i,-e,(h[258*Math.floor(i/65)+2*(i%65)]-h[8320])*T.MathUtils.smoothstep(d,535,810)-.105,n)
  }
  geo.computeBoundingSphere()
- const m=new T.MeshBasicMaterial({map,fog:false,side:T.DoubleSide,toneMapped:false})
- m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=mix(outgoingLight,vec3(.48,.62,.73),.54);\n#include <opaque_fragment>')}
+ // Relieve sombreado una sola vez en CPU. Orientar normales hacia arriba
+ // porque el eje este de esta cuadrícula apunta a -X en el espacio local.
+ geo.computeVertexNormals()
+ const colores=[],luz=new T.Vector3(-34,18,21).normalize().applyAxisAngle(new T.Vector3(0,1,0),-giro)
+ const normal=new T.Vector3()
+ for(let i=0;i<v.count;i++){
+  normal.fromBufferAttribute(geo.attributes.normal,i)
+  if(normal.y<0)normal.negate()
+  const valor=.71+.58*Math.max(0,normal.dot(luz))
+  colores.push(valor,valor*1.06,valor*.96)
+ }
+ geo.setAttribute('color',new T.Float32BufferAttribute(colores,3))
+ geo.deleteAttribute('normal')
+ const m=new T.MeshBasicMaterial({map,vertexColors:true,fog:false,side:T.DoubleSide,toneMapped:false})
+ // Una única malla para las laderas. Bruma gradual según la distancia a la cámara.
+ m.onBeforeCompile=s=>{
+  s.uniforms.brumaJL={value:scene.fog.color}
+  s.vertexShader='varying float distanciaJL;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\ndistanciaJL=length(mvPosition.xyz);')
+  s.fragmentShader='uniform vec3 brumaJL;varying float distanciaJL;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   vec3 aire=mix(vec3(.39,.53,.68),brumaJL,.35);
+   outgoingLight=mix(outgoingLight,aire,.12+.48*smoothstep(600.,5300.,distanciaJL));
+   #include <opaque_fragment>`)
+ }
  recorte(m,true)
  const local=new T.Mesh(geo,m)
  local.rotation.y=giro;local.position.copy(centro);scene.add(local)

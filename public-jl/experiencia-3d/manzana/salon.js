@@ -105,6 +105,11 @@ export function salon({T,scene,box,plane,add,block,floor,basic,cut,shadow,tex,ph
  // Horno. El frente mira hacia -X. La chapa se conserva de la foto.
  box(6.72,1.42,-2.05,1,2.84,2.52,0x68615d)
  block(6.57,-2.05,1.27,2.52)
+ // Visor lateral hacia la vitrina. Reutiliza la foto del asador, sin otra descarga.
+ const visor=tex.horno.map.clone()
+ visor.offset.set(.318,.24);visor.repeat.set(.648,.29)
+ plane(6.63,1.485,-.776,.85,.73,basic(visor))
+ for(const y of [1.1,1.87])box(6.63,y,-.766,.9,.04,.05,0xd6d1c7)
  const acero=new T.MeshStandardMaterial({color:0xd7d7d4,metalness:.68,roughness:.33})
  function chapa(u,v,w,h){
   const t=tex.horno.map.clone();t.offset.set(u,v);t.repeat.set(w,h)

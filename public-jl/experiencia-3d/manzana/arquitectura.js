@@ -62,6 +62,25 @@ export function arquitectura({T,scene,texture,tex,box,plane,basic,shadow,floor})
   }
  }
  for(const x of [-39.64,-36.18,-31.18,-29.56])fachada(x,8.31,.03,.128,9.34,.14,barro)
+ // Carpinterías de los pisos altos de Kike’s y el vecino verde.
+ // Las medidas conservan la modulación de los huecos de vistas24.
+ for(const [x,w] of [[-5.9,6.9],[-11.7,4.5]]){
+  for(const y of [5.48,8.07])for(const lado of [-1,1]){
+   const cx=x+lado*w*.23,ancho=w*.36
+   for(const t of [-.5,0,.5])panel(crema,cx+ancho*t,y,.154,.056,1.49,.085)
+   for(const dy of [-.73,.28,.73])panel(crema,cx,y+dy,.154,ancho,.048,.085)
+   if(y<6){
+    panel(hierro,cx,y-.13,.36,ancho,.044,.05)
+    for(let i=0;i<=8;i++)panel(hierro,cx+ancho*(i/8-.5),y-.44,.36,.024,.62,.024)
+    panel(crema,cx,y-.78,.29,ancho+.12,.09,.39)
+   }
+  }
+  panel(barro,x,9.45,-.035,w,.34,.22,1.6)
+  panel(crema,x,9.67,-.035,w,.09,.36)
+  const tx=x+.21*w
+  pieza(new T.CylinderGeometry(.53,.51,1.1,12),oculto,tx,9.84,-1.95)
+  pieza(new T.CylinderGeometry(.38,.55,.14,12),hierro,tx,10.46,-1.95)
+ }
  // Sardinel y señal vistos desde el cruce
  for(const s of [-1,1])panel(concreto,4,-.035,10.9+s*.72,38,.18,.16,1.1)
  panel(concreto,-14.93,-.035,10.9,.14,.17,1.4)
