@@ -1,0 +1,28 @@
+<!doctype html><html lang="es-CO"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Duitama 3D JL · Circuito Boyacá</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none}
+body{margin:0;background:linear-gradient(#75a7c3,#ffe1a7);color:white;font:600 14px system-ui;overflow:hidden}
+canvas{position:fixed;inset:0;z-index:-1}header,footer,nav,aside{position:fixed;display:flex;gap:6px;align-items:center}header,footer{justify-content:space-between;left:12px;right:12px}
+header{top:max(12px,env(safe-area-inset-top))}footer{bottom:max(56px,env(safe-area-inset-bottom))}
+button,a,output,summary,small,#status{border:1px solid #ffffff38;background:#10282feb;border-radius:16px;color:white;font:inherit;padding:11px 13px;text-decoration:none;cursor:pointer}
+output{display:grid;gap:3px;font-size:12px;padding:9px 13px}strong{color:#ffce73;letter-spacing:1.4px;font-size:11px}
+nav{top:80px;left:12px}nav button{font-size:13px;padding:9px 12px}button.active,button:active,button.on,#go{background:#ffcb68;color:#17282c}
+#go.on{background:#fff3ce}footer button{height:62px;min-width:52px;padding:7px;font-size:13px}footer div:first-child button{font-size:30px;line-height:1}footer div{display:flex;gap:5px}
+aside{bottom:128px;left:12px}small{font-size:12px}#status{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);width:min(320px,86%);text-align:center;line-height:1.7;padding:25px}#status a{display:block;margin-top:12px;background:#ffcb68;color:#142b30}
+#metrics{position:absolute;right:12px;top:137px;white-space:pre-line;max-width:90vw;line-height:1.6}
+@media(max-height:510px){footer{bottom:42px}aside{bottom:108px}nav{top:70px}header{top:6px}footer button{height:48px}}
+@media(max-width:379px){footer button{min-width:40px;font-size:12px}header a{font-size:11px;padding:8px}nav button{padding:8px}}
+</style>
+<header><output><strong>DUITAMA · JL 34</strong><span id="fps">Circuito experimental</span></output><a href="barrio-jl.html?v=33&vista=esquina">Barrio y restaurante</a></header>
+<nav><button class="active">Carro</button><button>Bici</button><button>A pie</button><button id="paint">Color</button><button id="stats" aria-label="Mediciones">FPS</button></nav>
+<small hidden id="metrics"></small>
+<aside><small id="speed">0 km/h</small><small id="lap">Vuelta 1</small></aside>
+<footer><div><button id="left" aria-label="Izquierda">‹</button><button id="right" aria-label="Derecha">›</button></div><div><button aria-label="Freno trasero" id="rear">Trasero</button><button aria-label="Freno delantero" id="front">Delant.</button><button id="go">Gas</button></div></footer>
+<div id="status">Preparando el circuito de Boyacá…<a href="barrio-jl.html?v=33&vista=esquina">Entrar al barrio y al restaurante</a></div>
+<script src="medir34.js"></script><script type="module">
+const msg=document.querySelector('#status')
+function fail(){msg.hidden=false;msg.firstChild.textContent='No se pudo iniciar el circuito en este navegador. '}
+window.addEventListener('error',fail)
+import('./motor34.js').then(m=>m.start()).catch(e=>{console.error(e);fail()})
+</script></html>

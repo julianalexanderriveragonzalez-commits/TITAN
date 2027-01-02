@@ -1,0 +1,13 @@
+{
+  "name": "circuito-jl",
+  "private": true,
+  "scripts": {
+    "build": "esbuild motor.mjs --bundle --minify --format=esm --outfile=../public-jl/experiencia-3d/motor34.js"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
