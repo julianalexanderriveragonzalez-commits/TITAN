@@ -1,0 +1,27 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>TITAN · Mapa de memoria</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1422;color:#eef3fb;font:15px/1.45 system-ui}main{max-width:900px;margin:auto;padding:22px 16px 60px}header,.row{display:flex;justify-content:space-between;gap:9px;align-items:center;flex-wrap:wrap}h1{font-size:clamp(26px,5vw,38px);letter-spacing:-1px;margin:18px 0 4px}p{margin:5px 0 15px;color:#b6c7de}strong{letter-spacing:3px;color:#80e4ce}small{color:#a4bad3}button,input,select,textarea{font:inherit;border-radius:11px;padding:11px;color:inherit;border:1px solid #354a65;background:#172639;min-width:0}button{cursor:pointer;font-weight:650}button.primary{background:#83ead2;color:#092327;border-color:transparent}input,select,textarea{width:100%;margin:5px 0 10px}textarea{min-height:108px;resize:vertical}label{display:block;color:#c8d7e8;font-size:14px}.row label{flex:1 1 130px}#map{display:block;width:100%;height:auto;margin:10px 0 18px;max-height:310px;background:radial-gradient(ellipse at center,#193249,#0b1422 69%)}svg text{font:600 12px system-ui;fill:#e1edf9}svg g{cursor:pointer}svg g:focus circle{stroke:white}article,dialog{border-radius:18px;padding:17px;background:#111f31;color:inherit;border:1px solid #2c4055;margin:11px 0}article p{white-space:pre-wrap;overflow-wrap:anywhere;color:#f0f4fa;margin:10px 0}dialog{margin:auto;width:min(94vw,510px);max-height:90dvh}dialog::backdrop{background:#020812cc}h2{font-size:20px;margin:0 0 13px}#cards button{padding:6px 10px;font-size:13px}#status{color:#ffda97}details{margin-top:22px}summary{color:#8bdfce;cursor:pointer;margin-bottom:12px}.due{color:#ffcc84}#context{height:35vh}button:focus-visible{outline:3px solid #ffcd70}hr{border:0;border-top:1px solid #263b52}
+</style>
+<main><header><strong>TITAN / JL</strong><small>Solo en este navegador</small></header>
+<h1>Mapa de memoria</h1><p>Organiza lo que cada IA debe saber. Selecciona un proyecto para ver sus conexiones.</p>
+<div class="row"><button class="primary" id="add">＋ Nueva memoria</button><button id="share">Preparar contexto</button></div>
+<svg id="map" viewBox="0 0 360 226" aria-label="Proyectos conectados a TITAN"></svg>
+<div class="row"><label>Proyecto<select id="filter"></select></label><label>Tipo<select id="kind"></select></label></div>
+<input type="search" id="q" placeholder="Buscar por tema, nota o IA…" aria-label="Buscar memorias">
+<div class="row"><small id="count"></small><button id="pending">Próximos seguimientos</button></div>
+<div role="status" id="status"></div><section id="cards"></section>
+<details><summary>Datos y respaldo</summary><p>Las notas quedan en este perfil del navegador. Otras personas que usen este perfil también pueden leerlas. No registres contraseñas ni datos identificables de clientes. Usa códigos como Venta 01. Si borras los datos del sitio perderás las notas.</p>
+<button id="backup">Descargar copia JSON</button><label>Importar copia JSON<input type="file" id="file" accept=".json"></label></details>
+<small>Los asistentes externos reciben únicamente lo que tú copies y pegues. El seguimiento es local y no envía mensajes ni confirma citas.</small></main>
+<dialog id="modal"><form id="edit">
+<h2>Guardar en TITAN</h2><div class="row"><label>Proyecto<select id="project"></select></label><label>Tipo<select id="type"></select></label></div>
+<label>Tema<input required maxlength="65" id="title" placeholder="Ej. Iluminación del barrio"></label>
+<label>Origen<input id="source" maxlength="36" placeholder="Ej. Yo, ChatGPT, Claude"></label>
+<label>Nota<textarea required id="body" maxlength="1400" placeholder="Qué se decidió y qué falta por hacer"></textarea></label>
+<div class="row"><label>Próxima revisión<input type="datetime-local" id="due"></label><label>Etapa de venta<select id="stage"></select></label></div>
+<label><input style="width:auto" type="checkbox" id="done"> Seguimiento completado</label>
+<div class="row"><button type="button" id="cancel">Cancelar</button><button class="primary">Guardar</button></div></form></dialog>
+<dialog id="preview"><h2>Contexto para otra IA</h2><p>Revisa y edita las notas filtradas antes de copiarlas. Ningún dato se envía automáticamente.</p>
+<textarea id="context" aria-label="Contexto editable"></textarea><div class="row"><button id="close">Cerrar</button><button id="copy" class="primary">Copiar contexto</button></div></dialog>
+<script src="mapa.js" defer></script></html>

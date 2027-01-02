@@ -1,3 +1,4 @@
+import {instalar} from './memoriaJL.js?v=1'
 import {consulta} from './consulta.js?v=31'
 import {parse} from './voiceCartParser.js?v=31'
 const $=id=>document.getElementById(id)
@@ -155,9 +156,11 @@ function refresh(){
  basket.hidden=confirm.hidden=!order.total
  basket.textContent=[...(order.lines||[]),order.message].join('\n')
 }
+let memory
 function apply(proceed=false){
  cancel()
  const t=field.value.trim()
+ if(memory?.(t))return
  const answer=consulta(t)
  if(answer){
   caption(answer);speak()
@@ -208,6 +211,7 @@ field.oninput=()=>{cancel();caption('Toca Aplicar para usar el texto editado.')}
 box.onclose=()=>{silence();cancel();field.value=''}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){silence();cancel()}})
 addEventListener('pagehide',()=>{silence();cancel();free()})
+try{memory=instalar({box,field,caption,cancel,refresh,game})}catch(e){console.warn('Memoria JL',e)}
 if(!game){
  window.recibirVozJL=text=>{open(text);apply()}
  if(location.hash.startsWith('#vozJL=')){
