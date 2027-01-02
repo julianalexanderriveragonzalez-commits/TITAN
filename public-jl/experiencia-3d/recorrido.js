@@ -316,7 +316,10 @@ async function init(){
    const base=asset.mesero.scene.getObjectByName('casual-walker')
    if(base?.isSkinnedMesh)for(const l of peatones)l.lod(base)
   }
-  if(n==='moto')motoJL.cargar(asset.moto,shadow)
+  if(n==='moto'){
+   motoJL.cargar(asset.moto,shadow)
+   if(!new URLSearchParams(location.search).has('editor'))$('repartir').hidden=false
+  }
   trafico.agregar(n,asset)
   performance.mark('listo-'+n)
   filtrar(asset[n].scene,render,movil)
@@ -374,7 +377,12 @@ async function init(){
  frame(0)
  render.render(scene,camera)
  await pausa()
+ let reparto=false
+ const salir=$('repartir')
+ salir.hidden=!motoJL.objetivo||new URLSearchParams(location.search).has('editor')
+ salir.onclick=()=>{reparto=true;$('entrar').click()}
  const listo=entrada(avance,()=>{
+  if(reparto){motoJL.iniciarReparto();return}
   if((!vista||vista==='esquina')&&!new URLSearchParams(location.search).has('editor')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)intro.empezar()
  });elapsed=0
  performance.mark('calle-lista')

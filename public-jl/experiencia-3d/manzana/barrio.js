@@ -94,8 +94,8 @@ export function radar(){
   if(meta){
    const dx=meta[0]-x,dz=meta[1]-z,r=Math.min(1.22,94/(Math.hypot(dx,dz)||1))
    const a=(dx*Math.cos(yaw)-dz*Math.sin(yaw))*r,b=(dx*Math.sin(yaw)+dz*Math.cos(yaw))*r
-   c.strokeStyle='#41ffe1';c.lineWidth=5;c.setLineDash([5,7]);c.beginPath();c.moveTo(0,0);c.lineTo(a,b);c.stroke();c.setLineDash([])
-   c.beginPath();c.arc(a,b,11,0,TAU);c.fillStyle='#41ffe1';c.fill();c.strokeStyle='#102425';c.lineWidth=3;c.stroke()
+   c.strokeStyle='#ffcb53';c.lineWidth=5;c.setLineDash([5,7]);c.beginPath();c.moveTo(0,0);c.lineTo(a,b);c.stroke();c.setLineDash([])
+   c.beginPath();c.arc(a,b-13,14,Math.PI*.8,Math.PI*2.2);c.lineTo(a,b+7);c.closePath();c.fillStyle='#ffcb53';c.fill();c.strokeStyle='#102425';c.lineWidth=3;c.stroke();c.beginPath();c.arc(a,b-13,5,0,TAU);c.fillStyle='#14292c';c.fill()
   }
   c.beginPath();c.moveTo(0,-14);c.lineTo(10,10);c.lineTo(0,6);c.lineTo(-10,10);c.closePath()
   c.fillStyle='#fff';c.strokeStyle='#162b30';c.lineWidth=2;c.stroke();c.fill()

@@ -15,7 +15,7 @@ footer{padding-bottom:max(22px,env(safe-area-inset-bottom))}#pad{flex-shrink:0;p
 @media(max-height:470px){#clima{top:60px}#pad{width:94px;height:94px}footer{padding-bottom:12px}}
 </style>
 <link rel="stylesheet" href="moto22.css">
-<link rel="stylesheet" href="inicio25.css"><link rel="stylesheet" href="intro32.css">
+<link rel="stylesheet" href="inicio25.css?v=33"><link rel="stylesheet" href="intro32.css">
 <section id="turno"><span id="reloj">5:20 p. m.</span><b id="saldo">$0</b></section>
 <div id="ruta"><span id="objetivo">Domicilios JL</span><strong><span id="km">0</span> km/h</strong></div>
 <div id="mandosMoto"><div><button id="pito">Pito</button><button id="montar" hidden>Subirse</button></div>
@@ -56,6 +56,7 @@ footer{padding-bottom:max(22px,env(safe-area-inset-bottom))}#pad{flex-shrink:0;p
 <progress id="avance" aria-label="Carga del barrio" max="100" value="0"></progress>
 <p><span id="estado25" role="status">Preparando el recorrido…</span><b id="pct">0 %</b></p>
 <button id="entrar" disabled>Entrar al Barrio</button>
+<button id="repartir" hidden>Salir en moto · Domicilios JL</button>
 <aside>Con sonido · Puedes silenciarlo en cualquier momento</aside>
 </article></section>
 <script>
@@ -77,4 +78,4 @@ setTimeout(window.reintentarJL,45000)
 <small>La primera vez se descargan unos 34 MB. Mientras tanto, el navegador puede procesar tu voz en línea.</small>
 </dialog>
 <script type="module" src="/voz/voz.js?v=31"></script>
-<script type="module" src="motor15/juego32.js" onerror="reintentarJL()"></script></html>
+<script type="module" src="motor15/juego33.js" onerror="reintentarJL()"></script></html>

@@ -6,12 +6,19 @@ const salida=[-4.7,-.103,9.05],destinos=[[-48,9.05,'Calle 4'],[-21,-24,'Carrera 
 function rotulo(){
  const c=document.createElement('canvas');c.width=512;c.height=384
  const t=c.getContext('2d')
- t.fillStyle='#a31215';t.fillRect(0,0,512,384)
- t.fillStyle='#ffca51';t.fillRect(0,294,512,90)
- t.textAlign='center';t.font='900 53px Arial';t.fillStyle='#fff5da';t.fillText('SURTIDORA',256,83)
- t.font='900 70px Arial';t.fillText('DE AVES',256,157)
- t.fillStyle='#ffcf58';t.font='italic 1000 134px Arial';t.fillText('JL',244,274)
- t.fillStyle='#481510';t.font='900 59px Arial';t.fillText('DOMICILIOS',256,360)
+ t.fillStyle='#941123';t.fillRect(0,0,512,384)
+ t.fillStyle='#f5dbc3'
+ for(const y of [8,357])for(const x of [14,336])t.fillRect(x,y,162,16)
+ function disco(x,y,r,color){
+  t.fillStyle=color;t.beginPath();t.arc(x,y,r,0,Math.PI*2);t.fill()
+ }
+ const oro='#ffc348'
+ for(const x of [223,255,287])disco(x,x===255?27:38,19,oro)
+ disco(254,91,49,oro);disco(274,80,7,'#941123')
+ t.fillStyle=oro;t.beginPath();t.moveTo(298,80);t.lineTo(329,93);t.lineTo(298,99);t.fill()
+ t.textAlign='center';t.font='900 74px Arial';t.fillText('SURTIDORA',256,214,476)
+ t.font='900 77px Arial';t.fillText('DE AVES JL',256,291,476)
+ t.fillStyle='#fff4dd';t.font='bold 38px Arial';t.fillText('DOMICILIOS',256,338)
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
  return new T.MeshBasicMaterial({map,toneMapped:false})
 }
@@ -52,6 +59,18 @@ export function domicilios(scene,pos,keys,joy,valid,soltar){
    m.position.set(s?0:-.293,-.01,s*.362);caja.add(m)
   }
   g.name='Surtidora de Aves JL · Domicilios';scene.add(g);reset()
+ }
+ function iniciarReparto(){
+  if(!moto||viaje)return
+  // Elige un espacio libre antes de llegar al frente de JL.
+  for(const x of [10,8,6,4]){
+   if([-1,0,1].every(d=>valid(x+d,salida[2]))){
+    moto.g.position.x=x
+    break
+   }
+  }
+  pos.copy(moto.g.position);modo(true)
+  mensaje('Calle 4 · Sigue el pin dorado')
  }
  function tocar(){
   if(!moto)return
@@ -119,12 +138,15 @@ export function domicilios(scene,pos,keys,joy,valid,soltar){
  }
  function camara(camera,eye,dt,ocupado){
   const x=Math.cos(angulo),z=-Math.sin(angulo)
-  let r=alto?0:4.05
+  let r=alto?0:4.15+vel*.038
   for(let i=.4;i<r;i+=.24)if(ocupado(pos.x-i*x,pos.z-i*z)){r=i-.28;break}
-  eye.set(pos.x-r*x,pos.y+(alto?32:2.27),pos.z-r*z)
-  camera.position.copy(eye);camera.lookAt(pos.x+x*(alto?.15:2.2),pos.y+.94,pos.z+z*(alto?.15:2.2))
+  const lateral=alto?0:Math.min(.45,r*.13)
+  const libre=!ocupado(pos.x-r*x+z*lateral,pos.z-r*z-x*lateral)
+  eye.set(pos.x-r*x+(libre?z*lateral:0),pos.y+(alto?32:2.28),pos.z-r*z-(libre?x*lateral:0))
+  const encuadre=alto?0:Math.max(0,1-Math.abs(pos.x-8)/12)*Math.max(0,1-Math.abs(pos.z-9)/6)*Math.max(0,-x)
+  camera.position.copy(eye);camera.lookAt(pos.x+x*(alto?.15:2.2),pos.y+1.29,pos.z+z*(alto?.15:2.2)-encuadre*1.25)
  }
- return {cargar,reset,paso,camara,limpiar,get activa(){return viaje},
+ return {cargar,iniciarReparto,reset,paso,camara,limpiar,get activa(){return viaje},
   get yaw(){return angulo-Math.PI/2},get objetivo(){return viaje?objetivo():moto?[moto.g.position.x,moto.g.position.z]:null},
   vista(){alto=!alto;$('camera').textContent=alto?'Moto':'Aérea'}}
 }

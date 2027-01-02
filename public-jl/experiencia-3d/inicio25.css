@@ -61,3 +61,32 @@ body{height:100dvh}
 .conduce #pad:after{content:'GIRAR'}
 #info a{color:#13272b}
 #info a.pedir{color:#fff}
+#loading #repartir{margin-top:8px;background:#213e44;color:#fff6dd;border:1px solid #ffcb6280;min-height:46px;font-size:15px}
+#radar{border-radius:50%;border:2px solid #fff9}
+body.conduce #turno{visibility:visible;top:calc(max(10px,env(safe-area-inset-top)) + 50px);border-radius:20px;background:#121b20ca;border:1px solid #fff4;font-size:14px}
+#turno #reloj{color:#fff9eb}
+#turno #saldo{color:#9af1a8;margin-left:8px;border-left:1px solid #fff4}
+body.conduce #ruta{background:#121b20da;border:1px solid #fff4;border-radius:22px;flex-direction:row;transform:none;right:12px;bottom:calc(var(--pie) + 136px);max-width:92vw}
+#ruta strong{white-space:nowrap;color:white}
+#km{font-size:20px;color:var(--oro)}
+#pedales button{border-radius:50%;width:76px;height:76px;padding:0;background:#121b20bf;border:2px solid #fff7;color:white}
+#mandosMoto #gas,#mandosMoto #freno{height:76px;width:76px;min-width:0;font-size:13px;padding:0;border-radius:50%;color:white;background:#121b20c9}
+#mandosMoto #gas{border-color:#ffcb62}
+#mandosMoto #freno:active{background:#a51e29}
+#mandosMoto #gas:active{background:#9a5c09}
+@media(max-height:490px) and (min-width:560px){
+ body.conduce #ruta{bottom:var(--pie);right:50%;transform:translateX(50%);max-width:36vw}
+ .conduce #local{bottom:calc(var(--pie) + 55px)}
+ #loading svg{height:14dvh}
+ #loading article{padding:5px 18px}
+}
+@media(max-height:490px) and (min-width:640px){
+ body.conduce #ruta{right:12px;transform:none;bottom:calc(var(--pie) + 138px)}
+ body.conduce #turno{right:10px}
+ .conduce #local{bottom:var(--pie);max-width:44vw;white-space:normal}
+}
+@media(max-height:410px){
+ :root{--pie:max(18px,env(safe-area-inset-bottom))}
+ #mandosMoto #gas,#mandosMoto #freno{width:66px;height:66px}
+ body.conduce #ruta{bottom:calc(var(--pie) + 125px);font-size:11px;padding:4px 9px}
+}
