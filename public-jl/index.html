@@ -568,6 +568,7 @@ main .promo{align-items:end;min-height:clamp(425px,114vw,550px);background:linea
 </dialog>
 <script>
 (()=>{
+ if(new URLSearchParams(location.search).get('video')==='volvimos')return
  const panel=document.getElementById('fiestaJL')
  if(!panel.showModal||location.hash||new URLSearchParams(location.search).has('jl3d'))return
  const inicio=Date.parse('2026-12-31T00:00:00-05:00'),fin=Date.parse('2027-01-01T00:00:00-05:00')
@@ -611,6 +612,72 @@ main .promo{align-items:end;min-height:clamp(425px,114vw,550px);background:linea
  }
  panel.showModal()
  if(!document.hidden)iniciar()
+})()
+</script>
+<style>
+#regresoJL{position:fixed;inset:0;margin:0;padding:0;border:none;border-radius:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;background:radial-gradient(ellipse at top,#762329,#220711 70%);color:#fff;overflow:hidden}
+#regresoJL::backdrop{background:#220711}
+#regresoJL video{width:100%;height:100%;display:block;object-fit:contain;cursor:pointer}
+#regresoJL button{min-height:46px;border:1px solid #ffffff60;background:#270710e8;color:white;font:700 15px/1.15 system-ui;cursor:pointer;padding:8px 15px;border-radius:30px}
+#regresoJL .cerrar{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;font-size:26px;width:46px;padding:0}
+#regresoJL .acciones{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 6px max(14px,env(safe-area-inset-bottom))}
+#regresoJL .carta{background:#ffce5b;color:#4d0912;border-color:transparent}
+#regresoJL .play{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);white-space:nowrap}
+#regresoJL [hidden]{display:none}
+html:has(#regresoJL[open]){overflow:hidden}
+@media(max-height:520px) and (orientation:landscape){#regresoJL .acciones{left:auto;flex-direction:column;right:1vw}}
+@media(max-width:345px){#regresoJL button{font-size:13px;padding-inline:10px}}
+</style>
+<dialog id="regresoJL" aria-label="¡Volvimos! Surtidora de Aves JL · Sábado 2 de enero de 2027">
+ <video muted playsinline webkit-playsinline preload="none" aria-label="Volvimos más fuertes y recargados para un nuevo año. Los esperamos en el barrio Boyacá, Duitama. Pedidos al 321 561 1353."></video>
+ <button class="cerrar" type="button" aria-label="Cerrar video">×</button>
+ <button class="play" type="button" hidden>▶ Ver video</button>
+ <div class="acciones"><button type="button" class="sonido">♫ Activar sonido</button><button class="carta" type="button" autofocus>Ver carta y pedir</button></div>
+</dialog>
+<script>
+(()=>{
+ const params=new URLSearchParams(location.search)
+ const previo=params.get('video')==='volvimos'
+ const inicio=Date.parse('2027-01-02T00:00:00-05:00'),fin=Date.parse('2027-01-03T00:00:00-05:00')
+ const panel=document.getElementById('regresoJL')
+ if(!panel.showModal||params.has('jl3d')||location.hash||!navigator.onLine||(!previo&&(Date.now()<inicio||Date.now()>=fin)))return
+ const v=panel.querySelector('video'),audio=panel.querySelector('.sonido'),play=panel.querySelector('.play')
+ function cerrar(){if(panel.open)panel.close()}
+ function mostrar(){if(panel.open)play.hidden=false}
+ function reproducir(){if(!panel.open)return;play.hidden=true;v.play().catch(mostrar)}
+ function detener(){if(document.hidden)v.pause();if(!previo&&Date.now()>=fin)cerrar()}
+ panel.querySelector('.cerrar').onclick=cerrar
+ panel.querySelector('.carta').onclick=()=>{
+   cerrar()
+   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ir,{once:true});else ir()
+   function ir(){document.getElementById('cartaJL')?.scrollIntoView({block:'start'})}
+ }
+ play.onclick=reproducir
+ audio.onclick=()=>{
+   v.muted=!v.muted
+   audio.textContent=v.muted?'♫ Activar sonido':'Silenciar'
+   if(v.paused)reproducir()
+ }
+ v.onclick=()=>v.paused?reproducir():v.pause()
+ v.onpause=mostrar
+ v.onended=v.onerror=cerrar
+ let timer
+ v.onplaying=()=>{play.hidden=true;clearTimeout(timer)}
+ panel.onclose=()=>{
+   clearTimeout(timer)
+   document.removeEventListener('visibilitychange',detener)
+   window.removeEventListener('pagehide',cerrar)
+   v.onpause=v.onerror=v.onended=null
+   v.pause();v.removeAttribute('src');v.load()
+ }
+ document.addEventListener('visibilitychange',detener)
+ window.addEventListener('pagehide',cerrar)
+ panel.showModal()
+ v.muted=true
+ v.src='/Volvimos-JL-2027.mp4'
+ timer=setTimeout(mostrar,4500)
+ if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)mostrar()
+ else reproducir()
 })()
 </script>
 <header id="inicio"><div role="img" class="brand" aria-label="Surtidora de Aves JL, un pollo muy diferente"></div><div><h1>Surtidora <span>de Aves JL</span></h1></div><button type="button" id="jlNav" aria-expanded="false" aria-controls="enlacesJL">☰ Menú</button>
